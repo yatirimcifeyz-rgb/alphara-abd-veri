@@ -83,12 +83,16 @@ const yuzde=(a,b)=>a&&b?Math.round((a/b-1)*1e4)/100:null;
 function ozetSatir(B,d){const n=B.length,c=B[n-1][4],g=B[n-1][0],at=gg=>{let i=n-1;while(i>0&&B[i][0]>gg)i--;return B[i][0]<=gg?B[i][4]:null};
   const yb=Math.floor(Date.UTC(new Date(g*864e5).getUTCFullYear(),0,1)/864e5)-1,y1=B.filter(x=>x[0]>g-365);
   const hac=B.slice(-20).reduce((s,x)=>s+(x[4]||0)*(x[5]||0),0)/Math.min(20,n)/1e6,tem=d.filter(x=>x[0]>g-365).reduce((s,x)=>s+x[1],0);
-  return [c,g,n>1?yuzde(c,B[n-2][4]):null,yuzde(c,at(g-7)),yuzde(c,at(g-30)),yuzde(c,at(yb)),yuzde(c,at(g-365)),r4(Math.max(...y1.map(x=>x[2]??x[4]))),r4(Math.min(...y1.map(x=>x[3]??x[4]))),Math.round(hac*10)/10,tem?Math.round(tem/c*1e4)/100:0]}
+  // Teknik: 50/200 günlük ortalamaya uzaklık %, RSI(14), yıllık oynaklık %
+  const C=B.map(x=>x[4]),ort=k=>n>=k?C.slice(-k).reduce((p,x)=>p+x,0)/k:null,uz=k=>{const o=ort(k);return o?Math.round((c/o-1)*1e4)/100:null};
+  let rsi=null;if(n>15){let u=0,d=0;for(let i=1;i<n;i++){const df=C[i]-C[i-1],up=df>0?df:0,dn=df<0?-df:0;if(i<=14){u+=up/14;d+=dn/14}else{u=(u*13+up)/14;d=(d*13+dn)/14}}rsi=Math.round((d?100-100/(1+u/d):100)*10)/10}
+  const R=[];for(let i=Math.max(1,n-252);i<n;i++)if(C[i-1])R.push(Math.log(C[i]/C[i-1]));const m=R.reduce((p,x)=>p+x,0)/(R.length||1),vol=R.length>50?Math.round(Math.sqrt(R.reduce((p,x)=>p+(x-m)**2,0)/(R.length-1)*252)*1e4)/100:null;
+  return [c,g,n>1?yuzde(c,B[n-2][4]):null,yuzde(c,at(g-7)),yuzde(c,at(g-30)),yuzde(c,at(yb)),yuzde(c,at(g-365)),r4(Math.max(...y1.map(x=>x[2]??x[4]))),r4(Math.min(...y1.map(x=>x[3]??x[4]))),Math.round(hac*10)/10,tem?Math.round(tem/c*1e4)/100:0,uz(50),uz(200),rsi,vol]}
 const oz={};for(const [k,x] of Object.entries(seri))try{oz[k]=ozetSatir(x.B,x.d)}catch(e){}
 for(const h of liste){const f=dosyaAd(h.s);if(!oz[f]){const E=oku("ozet.json")?.h?.[f];if(E)oz[f]=E}}
 const sonGun=Math.max(...Object.values(oz).map(x=>x[1]));
 yaz("son.json",{ay:new Date().toISOString().slice(0,7),h:son});
-yaz("ozet.json",{guncel:new Date().toISOString(),sonGun,alan:["fiyat","gun","g1","h1","a1","yb","y1","y52h","y52d","hacim","temettu"],h:oz});
+yaz("ozet.json",{guncel:new Date().toISOString(),sonGun,alan:["fiyat","gun","g1","h1","a1","yb","y1","y52h","y52d","hacim","temettu","sma50Uzak","sma200Uzak","rsi","vol"],h:oz});
 const eksik=liste.filter(h=>!oz[dosyaAd(h.s)]).map(h=>h.s);
 yaz("meta.json",{guncel:new Date().toISOString(),ay:new Date().toISOString().slice(0,7),sure:Math.round((Date.now()-T0)/1000),listeKaynak,degKaynak,
   liste,deg:deg.filter(x=>x.t>=g10),endeks:semb.endeks,sektorEtf:SEKTOR_ETF,cikan:semb.cikan.sort(),yokDeneme,eksik,hata:hatalar.slice(0,60),istek:say});
