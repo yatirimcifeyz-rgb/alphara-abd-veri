@@ -71,8 +71,11 @@ function pay(F){const donem=new Map();for(const v of Object.values(F?.facts?.["u
   const t=new Map();for(const {d,v} of g.values())if(!t.has(d))t.set(d,[...v.values()].reduce((p,x)=>p+x,0));
   for(const [d,v] of stok(F,["CommonStockSharesOutstanding"],"shares"))if(!t.has(d))t.set(d,v[0]);
   for(const x of kayitlar(F,"WeightedAverageNumberOfDilutedSharesOutstanding","shares"))if(x.start&&!t.has(x.end))t.set(x.end,x.val);return t}
+// Yedek pay sayısı: net kâr ÷ seyreltilmiş hisse başı kâr (sınıflı yapılarda pay sayısı etiketsiz verilmediğinde, ör. Visa, Berkshire)
+function payEps(F){const ni=new Map(kayitlar(F,"NetIncomeLoss","USD").filter(x=>x.start).map(x=>[x.start+"|"+x.end,x.val])),t=new Map();
+  for(const et of ["EarningsPerShareDiluted","EarningsPerShareBasic"])for(const x of kayitlar(F,et,"USD/shares")){const n=ni.get(x.start+"|"+x.end);if(n&&x.val&&!t.has(x.end)){const v=n/x.val;if(v>0)t.set(x.end,v)}}return t}
 const ISARET={Capex:-1,Dividends:-1,InterestExpense:-1,TaxProvision:-1,Buyback:-1};
-export function donustur(F){const o={a:{},q:{},f:{},kaynak:"SEC",cik:F.cik,ad:F.entityName};
+export function donustur(F,opt={}){const o={a:{},q:{},f:{},kaynak:"SEC",cik:F.cik,ad:F.entityName};
   const qSon=new Set(),aSon=new Set(),put=(tur,k,d,v)=>{if(v==null||!isFinite(v))return;(o[tur][k]=o[tur][k]||[]).push([d,v])};
   for(const [k,et] of Object.entries(AKIS)){const {q,a}=akis(F,et),s=ISARET[k]||1;for(const [d,[v,f]] of q){put("q",k,d,v*s);qSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}for(const [d,[v,f]] of a){put("a",k,d,v*s);aSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}}
   const ST={};for(const [k,et] of Object.entries(STOK))ST[k]=stok(F,et,k=="SharesBS"?"shares":"USD");
@@ -81,7 +84,11 @@ export function donustur(F){const o={a:{},q:{},f:{},kaynak:"SEC",cik:F.cik,ad:F.
       const gw=g("Goodwill"),it=g("IntangiblesExGw");if(gw!=null||it!=null)put(t,"Intangibles",d,(gw||0)+(it||0));
       const dc=ST.DebtCurrent.get(d)?.[0],lc=g("CurrentDebt"),sb=g("ShortBorrow");if(dc!=null)put(t,"CurrentDebt",d,dc);else if(lc!=null||sb!=null)put(t,"CurrentDebt",d,(lc||0)+(sb||0));
       if(g("TotalLiabilitiesNetMinorityInterest")==null&&g("TotalAssets")!=null&&g("TotalEquity")!=null)put(t,"TotalLiabilitiesNetMinorityInterest",d,g("TotalAssets")-g("TotalEquity"))}}
-  const P=pay(F);for(const t of ["q","a"])for(const d of (t=="q"?qSon:aSon)){const v=P.get(d);if(v)put(t,"OrdinarySharesNumber",d,v)}
+  // Sınıflı yapılarda (A/B) fiyatı alınan sınıfın karşılığı: Berkshire'ın hisse başı kârı A sınıfı içindir, 1 A = 1.500 B
+  const P=opt.epsCarpan?new Map([...payEps(F)].map(([d,v])=>[d,v*opt.epsCarpan])):pay(F),PE=payEps(F);
+  for(const t of ["q","a"])for(const d of (t=="q"?qSon:aSon)){let v=P.get(d);
+    // Etiketli pay sayısı bu dönem yoksa ya da 2 yıldan eskiyse kâr/HBK yedeği
+    if(!v&&PE.get(d)&&!opt.epsCarpan)v=PE.get(d);if(v)put(t,"OrdinarySharesNumber",d,v)}
   // Brüt kâr yoksa satış − satış maliyeti; serbest nakit akımı = işletme nakit akışı + yatırım harcaması (negatif)
   for(const t of ["q","a"]){const m=k=>new Map((o[t][k]||[]).map(x=>[x[0],x[1]]));const R=m("TotalRevenue"),C=m("CostOfRevenue"),G=m("GrossProfit"),OC=m("OperatingCashFlow"),CX=m("Capex");
     for(const [d,r] of R)if(!G.has(d)&&C.has(d))put(t,"GrossProfit",d,r-C.get(d));for(const [d,v] of OC)if(CX.has(d))put(t,"FreeCashFlow",d,v+CX.get(d));
@@ -106,7 +113,7 @@ if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
   const tekrar=async u=>{for(let i=0;i<3;i++){try{const r=await fetch(u,{headers:{"User-Agent":UA,"Accept-Encoding":"gzip, deflate"},signal:AbortSignal.timeout(60000)});if(r.ok)return await r.json();if(r.status==404)return null;if(r.status==403)throw new Error("SEC 403 (User-Agent reddedildi)");await bekle(2000*(i+1))}catch(e){if(/403/.test(e.message))throw e;await bekle(2000*(i+1))}}throw new Error("indirilemedi")};
   let i=0;await Promise.all(Array.from({length:3},async()=>{while(i<L.length){const h=L[i++];if(Date.now()-T0>SURE){son++;continue}const t0=Date.now();
     try{const F=await tekrar("https://data.sec.gov/api/xbrl/companyfacts/CIK"+String(h.cik).padStart(10,"0")+".json");if(!F){hata.push(h.s+": SEC'te yok");continue}
-      const o=donustur(F);o.s=h.s;if(yaz("t/"+dosya(h.s)+".json",o))yeni++;n++;durum[h.s]={t:new Date().toISOString(),q:(o.q.NetIncome||[]).length,a:(o.a.NetIncome||[]).length}}catch(e){hata.push(h.s+": "+e.message);if(/403/.test(e.message)){i=L.length}}
+      const o=donustur(F,{epsCarpan:{"BRK.B":1500}[h.s]});o.s=h.s;if(yaz("t/"+dosya(h.s)+".json",o))yeni++;n++;durum[h.s]={t:new Date().toISOString(),q:(o.q.NetIncome||[]).length,a:(o.a.NetIncome||[]).length}}catch(e){hata.push(h.s+": "+e.message);if(/403/.test(e.message)){i=L.length}}
     await bekle(Math.max(0,350-(Date.now()-t0)))}}));// 3 paralel × ≥350 ms → saniyede ≤ ~9 istek (SEC sınırı 10)
   yaz("sec_durum.json",durum);
   // Liste ekranı için güncel temel oranlar (son 4 çeyrek; son fiyat ozet.json'dan; pay sayısı sonraki bölünmelere göre düzeltilir)
