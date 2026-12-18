@@ -9,10 +9,12 @@ export function tabloCoz(html){const satir=[],bekleyen=[];for(const tr of html.m
     let j=0;const yerlestir=()=>{while(bekleyen[k]&&bekleyen[k].n>0){hucre[k]=bekleyen[k].v;bekleyen[k].n--;k++}};
     for(const m of ham){yerlestir();const rs=+(m[2].match(/rowspan="?(\d+)/)?.[1]||1),cs=+(m[2].match(/colspan="?(\d+)/)?.[1]||1),v=temiz(m[3]);
       for(let c=0;c<cs;c++){hucre[k]=v;if(rs>1)bekleyen[k]={v,n:rs-1};k++}j++}yerlestir();satir.push({th:ham.length&&ham.every(x=>x[1]=="h"),h:hucre})}return satir}
-export function wikiCoz(html){const tablo=id=>{const m=html.match(new RegExp('<table[^>]*id="'+id+'"[\\s\\S]*?</table>'));return m?tabloCoz(m[0]):null};
-  const C=tablo("constituents");if(!C)throw new Error("constituents tablosu yok");const bas=C.find(x=>x.th)?.h.map(x=>x.toLowerCase())||[];
-  const ix=ad=>bas.findIndex(x=>x.includes(ad)),iS=ix("symbol"),iA=ix("security"),iSek=ix("gics sector"),iAlt=ix("sub-industry"),iT=ix("date added"),iC=ix("cik");
+export function wikiCoz(html){const T=(html.match(/<table[\s\S]*?<\/table>/g)||[]).map(t=>({id:(t.match(/<table[^>]*id="([^"]+)"/)||[])[1]||"",S:tabloCoz(t)}));
+  const bas=S=>S.filter(x=>x.th).map(x=>x.h.join(" ").toLowerCase()).join(" ");
+  const C=(T.find(t=>t.id=="constituents")||T.find(t=>/symbol/.test(bas(t.S))&&/gics sector/.test(bas(t.S))))?.S;if(!C)throw new Error("constituents tablosu yok ("+T.map(t=>t.id||"?").join(",")+")");
+  const b0=C.find(x=>x.th)?.h.map(x=>x.toLowerCase())||[];
+  const ix=ad=>b0.findIndex(x=>x.includes(ad)),iS=ix("symbol"),iA=ix("security"),iSek=ix("gics sector"),iAlt=ix("sub-industry"),iT=ix("date added"),iC=ix("cik");
   const liste=C.filter(x=>!x.th&&x.h[iS]).map(x=>({s:x.h[iS].trim(),ad:x.h[iA]||"",sek:x.h[iSek]||"",alt:x.h[iAlt]||"",ek:tarihCoz(x.h[iT]),cik:(x.h[iC]||"").replace(/\D/g,"")||null}));
-  const D=tablo("changes")||[],deg=[];
-  for(const x of D){if(x.th)continue;const h=x.h;const t=tarihCoz(h[0]);if(!t)continue;deg.push({t,ekle:h[1]||null,ekleAd:h[2]||null,cikar:h[3]||null,cikarAd:h[4]||null,neden:h[5]||null})}
-  return {liste,deg}}
+  const D=(T.find(t=>t.id=="changes")||T.find(t=>t.S!==C&&/added/.test(bas(t.S))&&/removed/.test(bas(t.S))))?.S||[],deg=[];
+  for(const x of D){const h=x.h;const t=tarihCoz(h[0]);if(!t||x.th)continue;deg.push({t,ekle:h[1]||null,ekleAd:h[2]||null,cikar:h[3]||null,cikarAd:h[4]||null,neden:h[5]||null})}
+  return {liste,deg,tablolar:T.map(t=>t.id+":"+t.S.length+":"+bas(t.S).slice(0,80))}}
