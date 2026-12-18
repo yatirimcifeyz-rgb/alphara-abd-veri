@@ -88,6 +88,15 @@ export function donustur(F){const o={a:{},q:{},f:{},kaynak:"SEC",cik:F.cik,ad:F.
     for(const k in o[t])o[t][k].sort((x,y)=>x[0].localeCompare(y[0]))}
   delete o.q.Buyback;return o}
 
+// Güncel özet: [piyasa değeri (mlr $), F/K, PD/DD, ROE %, net marj %, satış büyümesi % (son 4 çeyrek, yıllık), kâr büyümesi %, borç/özkaynak, son dönem sonu, açıklama tarihi]
+export function temelOzet(t,fiyat,bol){const q=k=>t.q[k]||[],son=k=>q(k).at(-1),gunF=d=>Date.parse(d)/GUN,r=v=>v==null||!isFinite(v)?null:Math.round(v*100)/100;
+  const ttm=(k,kay=0)=>{const L=q(k);if(L.length<4+kay)return null;const s=L.slice(L.length-4-kay,L.length-kay);return gunF(s[3][0])-gunF(s[0][0])<300?s.reduce((p,x)=>p+x[1],0):null};
+  const ni=ttm("NetIncome"),ni0=ttm("NetIncome",4),rv=ttm("TotalRevenue"),rv0=ttm("TotalRevenue",4),eq=son("StockholdersEquity"),sh=son("OrdinarySharesNumber");
+  const carp=sh?bol.filter(b=>b[0]*GUN>Date.parse(sh[0])).reduce((p,b)=>p*b[1]/b[2],1):1,pd=sh&&fiyat?sh[1]*carp*fiyat:null;
+  const borc=(son("CurrentDebt")?.[1]||0)+(son("LongTermDebt")?.[1]||0),d=son("NetIncome")?.[0]||eq?.[0];
+  const taze=x=>x&&Date.now()-Date.parse(x[0])<550*GUN;if(!taze(eq)&&!taze(son("NetIncome")))return null;
+  return [pd?r(pd/1e9):null,ni>0&&pd?r(pd/ni):null,eq?.[1]>0&&pd?r(pd/eq[1]):null,ni!=null&&eq?.[1]>0?r(ni/eq[1]*100):null,ni!=null&&rv>0?r(ni/rv*100):null,
+    rv&&rv0>0?r((rv/rv0-1)*100):null,ni!=null&&ni0>0?r((ni/ni0-1)*100):null,eq?.[1]>0?r(borc/eq[1]):null,d||null,d?t.f?.[d]||null:null]}
 // ---------- Çalıştırma ----------
 if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
   const M=oku("meta.json");if(!M?.liste?.length){console.error("meta.json yok");process.exit(1)}
@@ -100,6 +109,10 @@ if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
       const o=donustur(F);o.s=h.s;if(yaz("t/"+dosya(h.s)+".json",o))yeni++;n++;durum[h.s]={t:new Date().toISOString(),q:(o.q.NetIncome||[]).length,a:(o.a.NetIncome||[]).length}}catch(e){hata.push(h.s+": "+e.message);if(/403/.test(e.message)){i=L.length}}
     await bekle(Math.max(0,350-(Date.now()-t0)))}}));// 3 paralel × ≥350 ms → saniyede ≤ ~9 istek (SEC sınırı 10)
   yaz("sec_durum.json",durum);
+  // Liste ekranı için güncel temel oranlar (son 4 çeyrek; son fiyat ozet.json'dan; pay sayısı sonraki bölünmelere göre düzeltilir)
+  const OZ=oku("ozet.json")?.h||{},TM={};
+  for(const h of M.liste){const f=dosya(h.s),t=oku("t/"+f+".json"),fy=OZ[f]?.[0];if(!t||!fy)continue;try{TM[h.s]=temelOzet(t,fy,oku("f/"+f+".json")?.b||[])}catch(e){}}
+  yaz("temel.json",{guncel:new Date().toISOString(),alan:["pd","fk","pddd","roe","netMarj","satisBuy","karBuy","borcOzk","sonBilanco","acik"],h:TM});
   console.log(`SEC bitti · ${dk()} · ${n}/${L.length} şirket, ${yeni} dosya değişti, süreden kalan ${son}, hata ${hata.length}`);if(hata.length)console.log(hata.slice(0,25).join("\n"));
   const M2=oku("meta.json");M2.sec={guncel:new Date().toISOString(),n,hata:hata.slice(0,40)};yaz("meta.json",M2);
 }
