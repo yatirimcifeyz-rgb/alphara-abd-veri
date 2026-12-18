@@ -6,7 +6,7 @@
 //   ozet.json      : liste ekranı için hisse başına son fiyat ve getiriler (telefon 500 dosya indirmesin diye)
 // Fiyatlar dolar, Yahoo'nun bölünmeye göre düzeltilmiş ham fiyatları (temettü düzeltmesi yok; temettüler d içinde).
 // Ortam: YAHOO (adresler, virgülle), API (Yahoo kapalıysa yedek: Alphara worker /chart), CIKTI (çıktı klasörü), SURE_MAKS (dk)
-import fs from "node:fs";import path from "node:path";import {wikiCoz,tarihCoz} from "./wiki.mjs";
+import fs from "node:fs";import path from "node:path";import {wikiCoz,degisimCoz as wikiCoz2,tarihCoz} from "./wiki.mjs";
 const YAHOO=(process.env.YAHOO||"https://query1.finance.yahoo.com,https://query2.finance.yahoo.com").split(",");
 const API=process.env.API||"https://lingering-king-1c1d.yatirimcifeyz.workers.dev";
 const CIKTI=process.env.CIKTI||"data";
@@ -24,9 +24,15 @@ async function havuz(liste,n,f,ad){let i=0,bitti=0,t=Date.now();await Promise.al
 
 // ---------- 1) S&P 500 listesi ve değişiklik geçmişi (Wikipedia; olmazsa datasets CSV; o da olmazsa eski liste) ----------
 function csvCoz(s){const satir=[];let h=[],v="",q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c=='"'&&s[i+1]=='"'){v+='"';i++}else if(c=='"')q=false;else v+=c}else if(c=='"')q=true;else if(c==","){h.push(v);v=""}else if(c=="\n"){h.push(v);satir.push(h);h=[];v=""}else if(c!="\r")v+=c}if(v||h.length){h.push(v);satir.push(h)}return satir}
-const eskiMeta=oku("meta.json");let liste=[],deg=eskiMeta?.deg||[],listeKaynak="";
+const eskiMeta=oku("meta.json");let liste=[],deg=eskiMeta?.deg||[],listeKaynak="",degKaynak="";
 try{const j=await getR("https://en.wikipedia.org/w/api.php?action=parse&page=List_of_S%26P_500_companies&prop=text&format=json&formatversion=2",3,30000,WIKI_UA);
-  const r=wikiCoz(j?.parse?.text||"");if(r.liste.length>=480){liste=r.liste;listeKaynak="Wikipedia"}else hatalar.push("Wikipedia listesi kısa: "+r.liste.length);if(r.deg.length>=100)deg=r.deg;else hatalar.push("Wikipedia değişiklik tablosu kısa: "+r.deg.length+" · tablolar: "+r.tablolar.join(" | "))}catch(e){hatalar.push("Wikipedia: "+e.message)}
+  const r=wikiCoz(j?.parse?.text||"");if(r.liste.length>=480){liste=r.liste;listeKaynak="Wikipedia"}else hatalar.push("Wikipedia listesi kısa: "+r.liste.length);if(r.deg.length>=100){deg=r.deg;degKaynak="ana sayfa"}else hatalar.push("Wikipedia değişiklik tablosu kısa: "+r.deg.length+" · tablolar: "+r.tablolar.join(" | "))}catch(e){hatalar.push("Wikipedia: "+e.message)}
+// Değişiklik tablosu ana sayfada yoksa: başka sayfalarda ara (Wikipedia tabloyu ayrı maddeye taşıyabiliyor)
+if(!deg.length||deg===eskiMeta?.deg&&!(eskiMeta?.deg?.length))try{const W="https://en.wikipedia.org/w/api.php?format=json&formatversion=2&";
+  const ara=await getR(W+"action=query&list=search&srlimit=8&srsearch="+encodeURIComponent("S&P 500 changes added removed components"),2,30000,WIKI_UA);
+  const adaylar=[...new Set(["Selected changes to the list of S&P 500 components","List of S&P 500 changes",...(ara?.query?.search||[]).map(x=>x.title)])];
+  const not=[];for(const ad of adaylar){try{const j=await getR(W+"action=parse&prop=text&page="+encodeURIComponent(ad),1,30000,WIKI_UA);const r=wikiCoz2(j?.parse?.text||"");not.push(ad+"="+r.deg.length);if(r.deg.length>=100){deg=r.deg;degKaynak=ad;break}}catch(e){not.push(ad+"=yok")}}
+  if(!degKaynak)hatalar.push("değişiklik tablosu aranan sayfalar: "+not.join(" | "))}catch(e){hatalar.push("değişiklik araması: "+e.message)}
 if(liste.length<480)try{const t=await getR("https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv",3,30000,UA,"text");const R=csvCoz(t),b=R[0].map(x=>x.toLowerCase()),ix=a=>b.findIndex(x=>x.includes(a));
   const L=R.slice(1).filter(x=>x[ix("symbol")]).map(x=>({s:x[ix("symbol")],ad:x[ix("security")]||"",sek:x[ix("gics sector")]||"",alt:x[ix("sub-industry")]||"",ek:tarihCoz(x[ix("date added")]),cik:(x[ix("cik")]||"").replace(/\D/g,"")||null}));
   if(L.length>=480){liste=L;listeKaynak="datasets CSV"}}catch(e){hatalar.push("CSV liste: "+e.message)}
@@ -84,7 +90,7 @@ const sonGun=Math.max(...Object.values(oz).map(x=>x[1]));
 yaz("son.json",{ay:new Date().toISOString().slice(0,7),h:son});
 yaz("ozet.json",{guncel:new Date().toISOString(),sonGun,alan:["fiyat","gun","g1","h1","a1","yb","y1","y52h","y52d","hacim","temettu"],h:oz});
 const eksik=liste.filter(h=>!oz[dosyaAd(h.s)]).map(h=>h.s);
-yaz("meta.json",{guncel:new Date().toISOString(),ay:new Date().toISOString().slice(0,7),sure:Math.round((Date.now()-T0)/1000),listeKaynak,
+yaz("meta.json",{guncel:new Date().toISOString(),ay:new Date().toISOString().slice(0,7),sure:Math.round((Date.now()-T0)/1000),listeKaynak,degKaynak,
   liste,deg:deg.filter(x=>x.t>=g10),endeks:semb.endeks,sektorEtf:SEKTOR_ETF,cikan:semb.cikan.sort(),yokDeneme,eksik,hata:hatalar.slice(0,60),istek:say});
 console.log(`Bitti · ${dk()} · hisse ${semb.hisse.length}/${liste.length}, endeks ${semb.endeks.length}, çıkan bulunan ${semb.cikan.length}/${cikanlar.length}, eksik ${eksik.length}, hata ${hatalar.length}`);
 if(hatalar.length)console.log(hatalar.slice(0,20).join("\n"));

@@ -18,3 +18,7 @@ export function wikiCoz(html){const T=(html.match(/<table[\s\S]*?<\/table>/g)||[
   const D=(T.find(t=>t.id=="changes")||T.find(t=>t.S!==C&&/added/.test(bas(t.S))&&/removed/.test(bas(t.S))))?.S||[],deg=[];
   for(const x of D){const h=x.h;const t=tarihCoz(h[0]);if(!t||x.th)continue;deg.push({t,ekle:h[1]||null,ekleAd:h[2]||null,cikar:h[3]||null,cikarAd:h[4]||null,neden:h[5]||null})}
   return {liste,deg,tablolar:T.map(t=>t.id+":"+t.S.length+":"+bas(t.S).slice(0,80))}}
+// Sadece değişiklik tablosu (başlığında "added" ve "removed" geçen herhangi bir tablo)
+export function degisimCoz(html){const T=(html.match(/<table[\s\S]*?<\/table>/g)||[]).map(t=>tabloCoz(t)),bas=S=>S.filter(x=>x.th).map(x=>x.h.join(" ").toLowerCase()).join(" ");const deg=[];
+  for(const S of T){if(!(/added/.test(bas(S))&&/removed/.test(bas(S))))continue;for(const x of S){const h=x.h,t=tarihCoz(h[0]);if(!t||x.th)continue;deg.push({t,ekle:h[1]||null,ekleAd:h[2]||null,cikar:h[3]||null,cikarAd:h[4]||null,neden:h[5]||null})}}
+  return {deg:deg.sort((a,b)=>b.t.localeCompare(a.t))}}
