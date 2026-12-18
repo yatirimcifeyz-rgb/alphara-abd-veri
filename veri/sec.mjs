@@ -107,7 +107,10 @@ export function temelOzet(t,fiyat,bol){const q=k=>t.q[k]||[],son=k=>q(k).at(-1),
 // ---------- Çalıştırma ----------
 if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
   const M=oku("meta.json");if(!M?.liste?.length){console.error("meta.json yok");process.exit(1)}
-  const L=M.liste.filter(h=>h.cik),hata=[],dosya=s=>s.replace(/[^A-Za-z0-9.-]/g,"_"),durum=oku("sec_durum.json")||{};let n=0,yeni=0,son=0;
+  // Hayatta kalma: endeksten çıkmış ama hâlâ işlem gören hisselerin (meta.cikan) bilançoları da alınır; CIK SEC'in ticker listesinden
+  let cikL=[];try{const r=await fetch("https://www.sec.gov/files/company_tickers.json",{headers:{"User-Agent":UA},signal:AbortSignal.timeout(30000)});if(r.ok){const j=await r.json(),C={};for(const x of Object.values(j))C[x.ticker]=x.cik_str;
+    const var_=new Set(M.liste.map(h=>h.s));cikL=(M.cikan||[]).filter(s=>!var_.has(s)&&C[s.replace(".","-")]).map(s=>({s,cik:C[s.replace(".","-")]}))}}catch(e){console.log("SEC ticker listesi alınamadı:",e.message)}
+  const L=[...M.liste.filter(h=>h.cik),...cikL],hata=[],dosya=s=>s.replace(/[^A-Za-z0-9.-]/g,"_"),durum=oku("sec_durum.json")||{};let n=0,yeni=0,son=0;
   // Sıra: hiç alınmamışlar, sonra en eski alınanlar. Her gün hepsi denenir; süre biterse kalanlar ertesi gün.
   L.sort((x,y)=>(durum[x.s]?.t||"").localeCompare(durum[y.s]?.t||""));
   const tekrar=async u=>{for(let i=0;i<3;i++){try{const r=await fetch(u,{headers:{"User-Agent":UA,"Accept-Encoding":"gzip, deflate"},signal:AbortSignal.timeout(60000)});if(r.ok)return await r.json();if(r.status==404)return null;if(r.status==403)throw new Error("SEC 403 (User-Agent reddedildi)");await bekle(2000*(i+1))}catch(e){if(/403/.test(e.message))throw e;await bekle(2000*(i+1))}}throw new Error("indirilemedi")};

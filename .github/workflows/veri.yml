@@ -32,6 +32,9 @@ jobs:
           SEC_SURE: "25"
           SEC_UA: ${{ secrets.SEC_UA }}
         run: node veri/sec.mjs
+      - name: Strateji testi özeti
+        continue-on-error: true
+        run: node veri/bt.mjs
       - name: Kaydet
         if: always()
         run: |
