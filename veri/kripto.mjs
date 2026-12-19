@@ -25,7 +25,8 @@ const HARIC=new Set(["tether","usd-coin","dai","first-digital-usd","ethena-usde"
 const turev=c=>/^(wrapped|staked|bridged|restaked|liquid staked|coinbase wrapped|binance staked|mantle staked|jito staked|marinade staked|rocket pool eth|kelp dao|ether\.fi staked|lido staked|renzo restaked|binance-peg|l2 standard bridged)/i.test(c.name)||/(^|-)(wrapped|staked|bridged|restaked)(-|$)/.test(c.id)||/^(w|st|cb|ws|we|r|m|j|b|sw|ez|rs|os|eth)?(eth|btc|sol)$/i.test(c.symbol)&&!["eth","btc","sol"].includes(c.symbol.toLowerCase());
 // Tokenleştirilmiş fonlar, tahvil ve altın tokenleri de hariç (kripto para değil)
 const fonMu=c=>/\b(fund|t-bills?|treasury|securities|bond|heloc|reinsurance|money market|clo|yield|gold|silver|tokenized|stables?)\b|usd/i.test(c.name);
-const sabit=c=>fonMu(c)||Math.abs((c.current_price||0)-1)<0.02&&Math.abs(c.price_change_percentage_24h||0)<0.6||/usd|eur|gbp|try|xau|gold/i.test(c.symbol)&&c.current_price>0.5&&c.current_price<1.5||/usd|eur/i.test(c.symbol)&&Math.abs((c.current_price||0)-1)<0.03||/\bdollar\b|stablecoin/i.test(c.name);
+const FON_SEMBOL=new Set(["usyc","ustb","buidl","ousg","jaaa","jtrsy","eutbl","safo","onyc","usdy","benji","kau","kag","xaut","paxg","syrupusdc","usdtb","usd0","usdg","rlusd","pyusd","fdusd","usde","usds"]);
+const sabit=c=>FON_SEMBOL.has((c.symbol||"").toLowerCase())||fonMu(c)||Math.abs((c.current_price||0)-1)<0.02&&Math.abs(c.price_change_percentage_24h||0)<0.6||/usd|eur|gbp|try|xau|gold/i.test(c.symbol)&&c.current_price>0.5&&c.current_price<1.5||/usd|eur/i.test(c.symbol)&&Math.abs((c.current_price||0)-1)<0.03||/\bdollar\b|stablecoin/i.test(c.name);
 const eskiMeta=oku("meta.json");let ham=[],listeKaynak="";
 try{for(const p of [1,2]){const j=await getR("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page="+p+"&price_change_percentage=24h,7d,30d,1y",4,30000);if(Array.isArray(j))ham=ham.concat(j);if(ham.length>=250&&ham.filter(c=>!HARIC.has(c.id)&&!turev(c)&&!sabit(c)).length>=ADET+10)break;await bekle(6000)}listeKaynak="CoinGecko"}catch(e){hatalar.push("CoinGecko liste: "+e.message)}
 let liste=[];const gorulen=new Set();
@@ -68,7 +69,7 @@ async function cgGecmis(x){const eski=oku("f/"+x.s+".json"),tam=!eski||!eski.t?.
   const once=A.filter(b=>b[0]<ayBas),bu=A.filter(b=>b[0]>=ayBas);if(once.length)yaz("f/"+x.s+".json",{s:x.s,k:"coingecko",t:once.map(b=>b[0]),c:once.map(b=>b[1]),v:once.map(b=>b[2])});
   son[x.s]={t:bu.map(b=>b[0]),c:bu.map(b=>b[1]),v:bu.map(b=>b[2])};x._A=A;x.k="coingecko";kay.coingecko=(kay.coingecko||0)+1;kay.yok--;return true}
 let i=0;await Promise.all(Array.from({length:4},async()=>{while(i<liste.length){const x=liste[i++];try{await coin(x)}catch(e){hatalar.push(x.s+": "+e.message)}}}));
-for(const x of liste.filter(x=>!x.k&&x.id)){try{await cgGecmis(x)}catch(e){hatalar.push(x.s+" coingecko: "+e.message)}await bekle(7000)}
+for(const x of liste.filter(x=>!x.k&&x.id)){try{await cgGecmis(x)}catch(e){hatalar.push(x.s+" coingecko: "+e.message)}await bekle(9000)}
 console.log(`Fiyatlar: Binance ${kay.binance}, Yahoo ${kay.yahoo}, CoinGecko ${kay.coingecko||0}, bulunamadı ${kay.yok} · ${dk()}`);
 yaz("son.json",{ay:ayBas,h:son});
 
