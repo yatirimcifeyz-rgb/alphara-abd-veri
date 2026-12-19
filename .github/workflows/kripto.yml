@@ -4,9 +4,6 @@ on:
     - cron: "20 0 * * *"    # her gün 03:20 (TR): UTC gün kapanışından sonra
     - cron: "20 12 * * *"   # 15:20 (TR): gün içi özet ve liste tazelenir
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-xx5wmk]
-    paths: [veri/kripto.mjs, .github/workflows/kripto.yml]
 permissions:
   contents: write
 concurrency:
