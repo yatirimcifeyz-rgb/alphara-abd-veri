@@ -23,7 +23,9 @@ const bugun=Math.floor(Date.now()/864e5),ayBas=(()=>{const d=new Date();return M
 // Sabit coinler (dolara ya da altına bağlı) ve başka bir coinin sarılmış/stake edilmiş hali yatırım kararı için ayrı varlık sayılmaz
 const HARIC=new Set(["tether","usd-coin","dai","first-digital-usd","ethena-usde","usds","paypal-usd","true-usd","frax","usdd","tether-gold","pax-gold","binance-usd","paxos-standard","gemini-dollar","ripple-usd","usd1-wlfi","falcon-finance","global-dollar","blackrock-usd-institutional-digital-liquidity-fund","ondo-us-dollar-yield","usual-usd","resolv-usr","eurc","stasis-eurs","bfusd","susds","sky-dollar","agora-dollar","lift-dollar","usdtb","ethena-staked-usde","syrupusdc","usdx-money-usdx"]);
 const turev=c=>/^(wrapped|staked|bridged|restaked|liquid staked|coinbase wrapped|binance staked|mantle staked|jito staked|marinade staked|rocket pool eth|kelp dao|ether\.fi staked|lido staked|renzo restaked|binance-peg|l2 standard bridged)/i.test(c.name)||/(^|-)(wrapped|staked|bridged|restaked)(-|$)/.test(c.id)||/^(w|st|cb|ws|we|r|m|j|b|sw|ez|rs|os|eth)?(eth|btc|sol)$/i.test(c.symbol)&&!["eth","btc","sol"].includes(c.symbol.toLowerCase());
-const sabit=c=>/usd|eur|gbp|try|xau|gold/i.test(c.symbol)&&c.current_price>0.5&&c.current_price<1.5||/usd|eur/i.test(c.symbol)&&Math.abs((c.current_price||0)-1)<0.03||/\bdollar\b|stablecoin/i.test(c.name);
+// Tokenleştirilmiş fonlar, tahvil ve altın tokenleri de hariç (kripto para değil)
+const fonMu=c=>/\b(fund|t-bills?|treasury|securities|bond|heloc|reinsurance|money market|clo|yield|gold|silver|tokenized|stables?)\b|usd/i.test(c.name);
+const sabit=c=>fonMu(c)||Math.abs((c.current_price||0)-1)<0.02&&Math.abs(c.price_change_percentage_24h||0)<0.6||/usd|eur|gbp|try|xau|gold/i.test(c.symbol)&&c.current_price>0.5&&c.current_price<1.5||/usd|eur/i.test(c.symbol)&&Math.abs((c.current_price||0)-1)<0.03||/\bdollar\b|stablecoin/i.test(c.name);
 const eskiMeta=oku("meta.json");let ham=[],listeKaynak="";
 try{for(const p of [1,2]){const j=await getR("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page="+p+"&price_change_percentage=24h,7d,30d,1y",4,30000);if(Array.isArray(j))ham=ham.concat(j);if(ham.length>=250&&ham.filter(c=>!HARIC.has(c.id)&&!turev(c)&&!sabit(c)).length>=ADET+10)break;await bekle(6000)}listeKaynak="CoinGecko"}catch(e){hatalar.push("CoinGecko liste: "+e.message)}
 let liste=[];const gorulen=new Set();
@@ -48,8 +50,8 @@ async function yahoo(s,range){const j=await getR(`https://query1.finance.yahoo.c
 const tutar=(B,p)=>!p||!B?.length||Math.abs(B.at(-1)[1]/p-1)<0.25;
 async function coin(x){const eski=oku("f/"+x.s+".json"),tam=!eski||!eski.t?.length||eski.t.at(-1)<ayBas-1||eski.k!=null&&eski.k!==x.k&&x.k;
   const bas=tam?0:ayBas-5;let B=null,k=null;
-  if(eski?.k!="yahoo"){try{B=await binance(x.s,bas);if(B?.length&&tutar(B,x._p))k="binance";else B=null}catch(e){hatalar.push(x.s+" binance: "+e.message)}}
-  if(!B){try{B=await yahoo(x.s,tam?"max":"3mo");if(B?.length&&tutar(B,x._p))k="yahoo";else B=null}catch(e){hatalar.push(x.s+" yahoo: "+e.message)}}
+  if(eski?.k!="yahoo"&&eski?.k!="coingecko"){try{B=await binance(x.s,bas);if(B?.length&&tutar(B,x._p))k="binance";else B=null}catch(e){hatalar.push(x.s+" binance: "+e.message)}}
+  if(!B&&eski?.k!="coingecko"){try{B=await yahoo(x.s,tam?"10y":"3mo");if(B?.length&&tutar(B,x._p))k="yahoo";else B=null}catch(e){hatalar.push(x.s+" yahoo: "+e.message)}}
   if(!B){kay.yok++;x.k=null;// geçmiş yoksa eski dosyalar korunur
     const S=ESKI_SON?.h?.[x.s];if(S&&ESKI_SON.ay==ayBas)son[x.s]=S;return}
   kay[k]++;x.k=k;
@@ -57,8 +59,17 @@ async function coin(x){const eski=oku("f/"+x.s+".json"),tam=!eski||!eski.t?.leng
   const once=A.filter(b=>b[0]<ayBas),bu=A.filter(b=>b[0]>=ayBas);
   if(once.length)yaz("f/"+x.s+".json",{s:x.s,k,t:once.map(b=>b[0]),c:once.map(b=>b[1]),v:once.map(b=>b[2])});
   son[x.s]={t:bu.map(b=>b[0]),c:bu.map(b=>b[1]),v:bu.map(b=>b[2])};x._A=A}
+// Binance ve Yahoo'da olmayanlar: CoinGecko günlük geçmişi (anahtarsız en fazla 365 gün; dakikada birkaç istek)
+async function cgGecmis(x){const eski=oku("f/"+x.s+".json"),tam=!eski||!eski.t?.length||eski.t.at(-1)<ayBas-1;
+  const j=await getR(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(x.id)}/market_chart?vs_currency=usd&days=${tam?365:45}&interval=daily`,3,30000);if(!j?.prices?.length)return false;
+  const m=new Map(),hv=new Map((j.total_volumes||[]).map(v=>[Math.floor(v[0]/864e5),v[1]]));for(const [t,p] of j.prices){const g=Math.floor(t/864e5);if(g<bugun&&p!=null)m.set(g,[g,r6(p),Math.round(hv.get(g)||0)])}
+  let A=[...m.values()].sort((a,b)=>a[0]-b[0]);if(!A.length||!tutar(A,x._p))return false;
+  if(!tam){const M=new Map();for(let i=0;i<eski.t.length;i++)M.set(eski.t[i],[eski.t[i],eski.c[i],eski.v?.[i]??0]);for(const b of A)M.set(b[0],b);A=[...M.values()].sort((a,b)=>a[0]-b[0])}
+  const once=A.filter(b=>b[0]<ayBas),bu=A.filter(b=>b[0]>=ayBas);if(once.length)yaz("f/"+x.s+".json",{s:x.s,k:"coingecko",t:once.map(b=>b[0]),c:once.map(b=>b[1]),v:once.map(b=>b[2])});
+  son[x.s]={t:bu.map(b=>b[0]),c:bu.map(b=>b[1]),v:bu.map(b=>b[2])};x._A=A;x.k="coingecko";kay.coingecko=(kay.coingecko||0)+1;kay.yok--;return true}
 let i=0;await Promise.all(Array.from({length:4},async()=>{while(i<liste.length){const x=liste[i++];try{await coin(x)}catch(e){hatalar.push(x.s+": "+e.message)}}}));
-console.log(`Fiyatlar: Binance ${kay.binance}, Yahoo ${kay.yahoo}, bulunamadı ${kay.yok} · ${dk()}`);
+for(const x of liste.filter(x=>!x.k&&x.id)){try{await cgGecmis(x)}catch(e){hatalar.push(x.s+" coingecko: "+e.message)}await bekle(7000)}
+console.log(`Fiyatlar: Binance ${kay.binance}, Yahoo ${kay.yahoo}, CoinGecko ${kay.coingecko||0}, bulunamadı ${kay.yok} · ${dk()}`);
 yaz("son.json",{ay:ayBas,h:son});
 
 // ---------- 3) Özet ----------
