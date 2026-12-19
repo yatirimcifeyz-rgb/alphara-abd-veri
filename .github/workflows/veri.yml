@@ -25,6 +25,9 @@ jobs:
         env:
           SURE_MAKS: "40"
         run: node veri/abd.mjs
+      - name: Piyasa genişliği
+        continue-on-error: true
+        run: node veri/genislik.mjs
       - name: SEC bilançoları
         timeout-minutes: 35
         continue-on-error: true
@@ -32,6 +35,13 @@ jobs:
           SEC_SURE: "25"
           SEC_UA: ${{ secrets.SEC_UA }}
         run: node veri/sec.mjs
+      - name: SEC bildirimleri (8-K haberleri, kâr takvimi)
+        timeout-minutes: 12
+        continue-on-error: true
+        env:
+          SEC_SURE: "10"
+          SEC_UA: ${{ secrets.SEC_UA }}
+        run: node veri/haber.mjs
       - name: Strateji testi özeti
         continue-on-error: true
         run: node veri/bt.mjs

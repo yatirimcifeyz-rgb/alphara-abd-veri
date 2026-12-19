@@ -5,6 +5,8 @@ Alphara uygulamasının ABD borsası bölümü için herkese açık veri deposu.
 - `data/meta.json`: S&P 500 listesi (sektör, CIK, eklenme tarihi), son 10 yılın endeks değişiklikleri, hata raporu
 - `data/ozet.json`: hisse başına son fiyat ve getiriler
 - `data/son.json`: bu ayın günlük fiyatları
+- `data/genislik.json`: piyasa genişliği (50/200 günlük ortalamanın üstündeki hisse oranı, 52 haftalık zirve/dip sayısı), son ~3 yıl
+- `data/haber.json`: SEC EDGAR'dan son 60 günün 8-K, 10-Q ve 10-K bildirimleri ile kâr açıklaması günleri (takvim tahmini için)
 - `data/f/SEMBOL.json`: 10 yıllık günlük fiyat (bu aydan önceki kısım), temettü ve bölünmeler
 
 Fiyatlar dolar cinsinden, bölünmeye göre düzeltilmiş, temettü düzeltmesi yok. Kaynaklar: Yahoo Finance (fiyat), Wikipedia (S&P 500 listesi). Kişisel kullanım içindir; yatırım tavsiyesi değildir.
