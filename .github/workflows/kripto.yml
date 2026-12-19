@@ -1,0 +1,37 @@
+name: Kripto verisi
+on:
+  schedule:
+    - cron: "20 0 * * *"    # her gün 03:20 (TR): UTC gün kapanışından sonra
+    - cron: "20 12 * * *"   # 15:20 (TR): gün içi özet ve liste tazelenir
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-xx5wmk]
+    paths: [veri/kripto.mjs, .github/workflows/kripto.yml]
+permissions:
+  contents: write
+concurrency:
+  group: kripto-veri
+  cancel-in-progress: false
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Kripto listesi, fiyatlar, korku endeksi
+        timeout-minutes: 15
+        run: node veri/kripto.mjs
+      - name: Kaydet
+        if: always()
+        run: |
+          git config user.name "alphara-veri"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/kripto
+          if git diff --cached --quiet; then echo "değişiklik yok"; exit 0; fi
+          git commit -q -m "Kripto verisi $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase -q; done; exit 1
