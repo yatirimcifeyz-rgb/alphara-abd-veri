@@ -86,12 +86,12 @@ const sira=(SADECE_CEVIR?meta.liste.filter(x=>B[x.s]):meta.liste).slice().sort((
 for(const x of sira){if(Date.now()-T0>SURE){hatalar.push("süre doldu, kalanlar sonraki çalışmada");break}
   const o=B[x.s]||{};o.id=x.id;o.ad=x.ad;koruAyarla(x.ad,x.s.length>=3?x.s:null,...x.ad.split(/\s+/).filter(w=>/^[A-Z][a-z]{3,}/.test(w)));
   // 1) künye (30 günde bir)
-  if(!SADECE_CEVIR&&(!o.t||simdi-o.t>30*864e5||zorla.has(x.s))){if(cg>=SINIR)continue;
+  if(!SADECE_CEVIR&&(!o.t||simdi-o.t>30*864e5||zorla.has(x.s)||!o.enTanim&&!o.tanim&&!o.tanimYok)){if(cg>=SINIR)continue;
     try{const j=await getJ(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(x.id)}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`);cg++;
       if(j){const L=j.links||{};o.cgWp=(L.whitepaper||"").trim()||null;o.site=(L.homepage||[]).find(Boolean)||null;o.gen=j.genesis_date||null;o.algo=j.hashing_algorithm||null;
         o.kat=(j.categories||[]).filter(Boolean).slice(0,6);o.kaynak=(L.repos_url?.github||[]).find(Boolean)||null;
-        const en=(j.description?.en||"").replace(/<[^>]+>/g,"").replace(/\r/g,"").trim();
-        if(en&&(en!=o.enTanim||!o.tanim)&&!KOTA){try{o.tanim=(await cevirListe(en.split(/\n\s*\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean).slice(0,12))).join("\n\n");o.enTanim=en}catch(e){hatalar.push(x.s+" tanım çevirisi: "+e.message)}}
+        const en=(j.description?.en||"").replace(/<[^>]+>/g,"").replace(/\r/g,"").trim();o.tanimYok=en?undefined:1;
+        if(en&&en!=o.enTanim){o.tanim=null;o.enTanim=en}if(en&&!o.tanim&&!KOTA){try{o.tanim=(await cevirListe(en.split(/\n\s*\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean).slice(0,12))).join("\n\n");o.enTanim=en}catch(e){hatalar.push(x.s+" tanım çevirisi: "+e.message)}}
         o.t=simdi}}catch(e){hatalar.push(x.s+" CoinGecko: "+e.message)}
     await bekle(9000)}
   // 2) whitepaper: önce elle doğrulanmış bağlantı, sonra CoinGecko'nunki
@@ -102,7 +102,8 @@ for(const x of sira){if(Date.now()-T0>SURE){hatalar.push("süre doldu, kalanlar 
   if(!SADECE_CEVIR&&adaylar.length&&(zorla.has(x.s)||!hataYeni&&!adaylar.includes((E||W)?.url))){
     let ok=false,son="";for(const u of adaylar){try{const r=await wpCek(u);E={s:x.s,ad:x.ad,url:u,tur:r.tur,sayfa:r.sayfa,kesildi:r.kesildi,t:simdi,p:r.P};yaz("wp_en/"+x.s+".json",E);
         o.wp=u;o.wpKar=r.kar;delete o.wpHata;ok=true;console.log(`  ${x.s}: ${r.tur} ${r.sayfa||""} ${r.P.length} paragraf, ${r.kar} karakter · ${dk()}`);break}catch(e){son=u+": "+e.message}}
-    if(!ok){o.wpHata=son;o.wpHataT=simdi;o.wpDen=adaylar.join(" ");hatalar.push(x.s+" whitepaper: "+son)}}
+    // geçici hatalar (429, 5xx, zaman aşımı) bir sonraki çalışmada yeniden denenir; kalıcı hatalar 14 gün beklenir
+    if(!ok){o.wpHata=son;o.wpHataT=/HTTP (429|5\d\d)|aborted|timeout|fetch failed|zaman/i.test(son)?0:simdi;o.wpDen=adaylar.join(" ");hatalar.push(x.s+" whitepaper: "+son)}}
   if(E&&(!W||W.url!=E.url||W.t<E.t)&&!KOTA){try{const tr=await cevirListe(E.p.map(p=>p[1]));W={...E,p:E.p.map((p,i)=>[p[0],tr[i]||p[1]]),tc:Date.now()};yaz("wp/"+x.s+".json",W);wpYeni++;console.log(`  ${x.s}: çevrildi · ${dk()}`)}catch(e){if(!KOTA)hatalar.push(x.s+" çeviri: "+e.message)}}
   if(SADECE_CEVIR&&o.enTanim&&!o.tanim&&!KOTA){try{o.tanim=(await cevirListe(o.enTanim.split(/\n\s*\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean).slice(0,12))).join("\n\n")}catch(e){}}
   if(W)o.wp=W.url;o.wpDurum=W?"tr":adaylar.length||E?"link":"yok";o.wpEn=E&&!W?1:undefined;
