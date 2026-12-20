@@ -31,7 +31,8 @@ try{const j=await getR("https://en.wikipedia.org/w/api.php?action=parse&page=Lis
 // Eski koşul eski liste doluyken aramayı hiç çalıştırmıyordu; ana sayfada tablo yoksa her çalışmada aranır, bulunamazsa eski liste kalır
 if(!degKaynak)try{const W="https://en.wikipedia.org/w/api.php?format=json&formatversion=2&";
   const ara=await getR(W+"action=query&list=search&srlimit=8&srsearch="+encodeURIComponent("S&P 500 changes added removed components"),2,30000,WIKI_UA);
-  const adaylar=[...new Set(["Selected changes to the list of S&P 500 components","List of S&P 500 changes",...(ara?.query?.search||[]).map(x=>x.title)])];
+  // Arama sonuçlarında S&P 400/600 sayfaları da çıkıyor (onların tabloları da "added/removed"); sadece S&P 500 başlıkları
+  const adaylar=[...new Set(["Historical components of the S&P 500","Selected changes to the list of S&P 500 components","List of S&P 500 changes",...(ara?.query?.search||[]).map(x=>x.title).filter(t=>/S&P 500/.test(t)&&!/aristocrat|dividend/i.test(t))])];
   const not=[];for(const ad of adaylar){try{const j=await getR(W+"action=parse&prop=text&page="+encodeURIComponent(ad),1,30000,WIKI_UA);const r=wikiCoz2(j?.parse?.text||"");not.push(ad+"="+r.deg.length);if(r.deg.length>=100){deg=r.deg;degKaynak=ad;for(let i=hatalar.length-1;i>=0;i--)if(hatalar[i].startsWith("Wikipedia değişiklik"))hatalar.splice(i,1);break}}catch(e){not.push(ad+"=yok")}}
   if(!degKaynak)hatalar.push("değişiklik tablosu aranan sayfalar: "+not.join(" | ")+(deg.length?" · önceki liste ("+deg.length+") kullanıldı":""))}catch(e){hatalar.push("değişiklik araması: "+e.message)}
 if(liste.length<480)try{const t=await getR("https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv",3,30000,UA,"text");const R=csvCoz(t),b=R[0].map(x=>x.toLowerCase()),ix=a=>b.findIndex(x=>x.includes(a));
