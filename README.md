@@ -21,3 +21,6 @@ Alphara'nın kripto bölümü için. `kripto.yml` günde iki kez (03:20 ve 15:20
 - `fng.json`: korku ve açgözlülük endeksi geçmişi
 
 Kaynaklar: CoinGecko (liste, piyasa değeri), Binance genel piyasa verisi (USDT paritesi), Binance'te olmayanlar için Yahoo Finance ya da CoinGecko (son 1 yıl), alternative.me (korku endeksi).
+- `hafta.json`: tüm coinlerin haftalık kapanışı ve haftalık dolar hacmi (model portföy testi için tek dosya; `kripto_hafta.mjs`)
+- `bilgi.json`: coin künyesi (whitepaper bağlantısı, site, çıkış tarihi, algoritma, kategoriler, Türkçe tanım, elle yazılmış özet `veri/kripto_ozet.txt`)
+- `wp/SEMBOL.json`: whitepaper metninin Türkçe makine çevirisi (`whitepaper.yml` haftada bir, `veri/whitepaper.mjs`; PDF ilk 40 sayfa). Bağlantılar önce `veri/kripto_wp.txt`, sonra CoinGecko.

@@ -23,6 +23,8 @@ jobs:
       - name: Kripto listesi, fiyatlar, korku endeksi
         timeout-minutes: 15
         run: node veri/kripto.mjs
+      - name: Model portföy için haftalık veri
+        run: node veri/kripto_hafta.mjs
       - name: Kaydet
         if: always()
         run: |
