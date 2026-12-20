@@ -49,6 +49,9 @@ function paragraflar(metin,pdf){
     if(/^(page )?\d+( of \d+)?$/i.test(t))continue;
     const baslik=bas||t.length<90&&!/[.,;:]$/.test(t)&&/^([0-9]+(\.[0-9]+)*\.?\s+)?[A-Z]/.test(t)&&t.split(" ").length<=12&&satir.length<=2;
     P.push([baslik?"b":"p",t])}
+  // PDF'te şekil/tablo etiketleri art arda kısa "başlıklar" olarak gelir: 3+ ardışık başlıktan numarasız olanlar atılır
+  if(pdf){const num=t=>/^(\d+(\.\d+)*\.?\s+\S|[IVX]+\.\s)/.test(t);for(let i=0;i<P.length;){if(P[i][0]!="b"){i++;continue}let j=i;while(j<P.length&&P[j][0]=="b")j++;if(j-i>=3)for(let k=i;k<j;k++)if(!num(P[k][1]))P[k][0]="x";i=j}
+    for(let i=P.length-1;i>=0;i--)if(P[i][0]=="x")P.splice(i,1)}
   // PDF'te bir cümle sayfa sonunda bölünür: küçük harfle başlayan paragrafı öncekine ekle
   const Q=[];for(const x of P){const o=Q.at(-1);if(pdf&&o&&o[0]=="p"&&x[0]=="p"&&/^[a-z(]/.test(x[1])&&!/[.!?:]$/.test(o[1]))o[1]+=" "+x[1];else Q.push(x)}
   // tekrar eden üst/alt bilgileri at (aynı satır 3+ kez)
