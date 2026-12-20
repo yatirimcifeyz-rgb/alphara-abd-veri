@@ -5,7 +5,7 @@
 // Kaynaklar: CoinGecko /coins/{id} (künye ve whitepaper bağlantısı), veri/kripto_wp.txt (elle doğrulanmış bağlantılar, önce denenir),
 // veri/kripto_ozet.txt (elle yazılmış Türkçe özet), Google Translate gtx ucu (anahtarsız). PDF ilk 40 sayfa, metin en fazla ~60 bin karakter.
 import fs from "node:fs";import path from "node:path";import {execFileSync} from "node:child_process";import os from "node:os";
-const CIKTI=process.env.CIKTI||"data/kripto",SINIR=+(process.env.SINIR||40),ZORLA=process.env.ZORLA||"";
+const CIKTI=process.env.CIKTI||"data/kripto",SINIR=+(process.env.SINIR||100),SADECE_CEVIR=!!process.env.SADECE_CEVIR,ZORLA=process.env.ZORLA||"";
 const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
 const T0=Date.now(),hatalar=[],bekle=ms=>new Promise(r=>setTimeout(r,ms)),dk=()=>((Date.now()-T0)/60e3).toFixed(1)+" dk",SURE=+(process.env.SURE||40)*60e3;
 const oku=f=>{try{return JSON.parse(fs.readFileSync(path.join(CIKTI,f),"utf8"))}catch(e){return null}};
@@ -82,11 +82,11 @@ const simdi=Date.now(),zorla=new Set(ZORLA.split(",").filter(Boolean));
 let cg=0,wpYeni=0;
 const kaydetB=()=>{yaz("bilgi.json",{guncel:new Date().toISOString(),h:Object.fromEntries(Object.entries(B).map(([s,{enTanim,...o}])=>[s,{...o,oz:OZET[s]||null}]))});
   yaz("wp/_en.json",Object.fromEntries(Object.entries(B).filter(x=>x[1].enTanim).map(([s,o])=>[s,o.enTanim])))};
-const sira=meta.liste.slice().sort((a,b)=>((B[a.s]?.t||0)-(B[b.s]?.t||0)));// en eski/eksik önce
+const sira=(SADECE_CEVIR?meta.liste.filter(x=>B[x.s]):meta.liste).slice().sort((a,b)=>((B[a.s]?.t||0)-(B[b.s]?.t||0)));// en eski/eksik önce
 for(const x of sira){if(Date.now()-T0>SURE){hatalar.push("süre doldu, kalanlar sonraki çalışmada");break}
   const o=B[x.s]||{};o.id=x.id;o.ad=x.ad;koruAyarla(x.ad,x.s.length>=3?x.s:null,...x.ad.split(/\s+/).filter(w=>/^[A-Z][a-z]{3,}/.test(w)));
   // 1) künye (30 günde bir)
-  if(!o.t||simdi-o.t>30*864e5||zorla.has(x.s)){if(cg>=SINIR)continue;
+  if(!SADECE_CEVIR&&(!o.t||simdi-o.t>30*864e5||zorla.has(x.s))){if(cg>=SINIR)continue;
     try{const j=await getJ(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(x.id)}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`);cg++;
       if(j){const L=j.links||{};o.cgWp=(L.whitepaper||"").trim()||null;o.site=(L.homepage||[]).find(Boolean)||null;o.gen=j.genesis_date||null;o.algo=j.hashing_algorithm||null;
         o.kat=(j.categories||[]).filter(Boolean).slice(0,6);o.kaynak=(L.repos_url?.github||[]).find(Boolean)||null;
@@ -96,14 +96,16 @@ for(const x of sira){if(Date.now()-T0>SURE){hatalar.push("süre doldu, kalanlar 
     await bekle(9000)}
   // 2) whitepaper: önce elle doğrulanmış bağlantı, sonra CoinGecko'nunki
   const adaylar=[...new Set([ELLE[x.s],o.cgWp].filter(u=>u&&/^https?:\/\//.test(u)))];o.wp=adaylar[0]||null;
-  const W=oku("wp/"+x.s+".json"),hataYeni=o.wpHata&&simdi-o.wpHataT<14*864e5&&o.wpDen==adaylar.join(" ");
-  if(adaylar.length&&!KOTA&&(zorla.has(x.s)||!hataYeni&&(!W||!adaylar.includes(W.url)))){
-    let ok=false,son="";for(const u of adaylar){try{const r=await wpCek(u);const tr=await cevirListe(r.P.map(p=>p[1]));
-        yaz("wp/"+x.s+".json",{s:x.s,ad:x.ad,url:u,tur:r.tur,sayfa:r.sayfa,kesildi:r.kesildi,t:simdi,p:r.P.map((p,i)=>[p[0],tr[i]||p[1]])});
-        o.wp=u;o.wpDurum="tr";o.wpKar=r.kar;delete o.wpHata;wpYeni++;ok=true;console.log(`  ${x.s}: ${r.tur} ${r.sayfa||""} ${r.P.length} paragraf, ${r.kar} karakter · ${dk()}`);break}catch(e){son=u+": "+e.message}}
-    if(!ok&&/kota|süre doldu/.test(son)){if(!W)o.wpDurum="link"}
-    else if(!ok){o.wpHata=son;o.wpHataT=simdi;o.wpDen=adaylar.join(" ");if(!W)o.wpDurum="link";hatalar.push(x.s+" whitepaper: "+son)}}
-  else if(W)o.wpDurum="tr";else if(!adaylar.length)o.wpDurum="yok";else o.wpDurum=o.wpDurum||"link";
+  // İki adım: (a) metni çıkar → wp_en/SEMBOL.json (İngilizce, her zaman), (b) Türkçeye çevir → wp/SEMBOL.json.
+  // Google çevirisi GitHub Actions IP'lerinde çabuk kotaya takılıyor; çeviri kalırsa sonraki çalışmada (ya da SADECE_CEVIR=1 ile başka bir makinede) tamamlanır.
+  let W=oku("wp/"+x.s+".json"),E=oku("wp_en/"+x.s+".json");const hataYeni=o.wpHata&&simdi-o.wpHataT<14*864e5&&o.wpDen==adaylar.join(" ");
+  if(!SADECE_CEVIR&&adaylar.length&&(zorla.has(x.s)||!hataYeni&&!adaylar.includes((E||W)?.url))){
+    let ok=false,son="";for(const u of adaylar){try{const r=await wpCek(u);E={s:x.s,ad:x.ad,url:u,tur:r.tur,sayfa:r.sayfa,kesildi:r.kesildi,t:simdi,p:r.P};yaz("wp_en/"+x.s+".json",E);
+        o.wp=u;o.wpKar=r.kar;delete o.wpHata;ok=true;console.log(`  ${x.s}: ${r.tur} ${r.sayfa||""} ${r.P.length} paragraf, ${r.kar} karakter · ${dk()}`);break}catch(e){son=u+": "+e.message}}
+    if(!ok){o.wpHata=son;o.wpHataT=simdi;o.wpDen=adaylar.join(" ");hatalar.push(x.s+" whitepaper: "+son)}}
+  if(E&&(!W||W.url!=E.url||W.t<E.t)&&!KOTA){try{const tr=await cevirListe(E.p.map(p=>p[1]));W={...E,p:E.p.map((p,i)=>[p[0],tr[i]||p[1]]),tc:Date.now()};yaz("wp/"+x.s+".json",W);wpYeni++;console.log(`  ${x.s}: çevrildi · ${dk()}`)}catch(e){if(!KOTA)hatalar.push(x.s+" çeviri: "+e.message)}}
+  if(SADECE_CEVIR&&o.enTanim&&!o.tanim&&!KOTA){try{o.tanim=(await cevirListe(o.enTanim.split(/\n\s*\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean).slice(0,12))).join("\n\n")}catch(e){}}
+  if(W)o.wp=W.url;o.wpDurum=W?"tr":adaylar.length||E?"link":"yok";o.wpEn=E&&!W?1:undefined;
   o.oz=OZET[x.s]||null;B[x.s]=o;kaydetB()}
 // Listeden çıkanların künyesi kalsın (takip listesinde olabilir); elle özeti güncelle
 for(const [s,o] of Object.entries(B))o.oz=OZET[s]||null;
