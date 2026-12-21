@@ -1,0 +1,50 @@
+name: Kripto whitepaper
+# Whitepaper'ları indirip Türkçeye çevirir (veri/whitepaper.mjs). Her gün eksikleri tamamlar; elle de çalıştırılabilir.
+on:
+  schedule:
+    - cron: "40 3 * * *"    # her gün 06:40 (TR): yalnızca eksikler işlenir, künye 30 günde bir
+  workflow_dispatch:
+    inputs:
+      zorla:
+        description: "Yeniden işlenecek semboller (virgülle, ör. BTC,ETH)"
+        required: false
+        default: ""
+  push:
+    paths:
+      - "veri/whitepaper.mjs"
+      - "veri/kripto_wp.txt"
+      - "veri/kripto_ozet.txt"
+      - ".github/workflows/whitepaper.yml"
+permissions:
+  contents: write
+concurrency:
+  group: kripto-veri
+  cancel-in-progress: false
+jobs:
+  wp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: PDF araçları
+        run: which pdftotext || (sudo apt-get update -q && sudo apt-get install -y -q poppler-utils)
+      - name: Whitepaper indir ve çevir
+        timeout-minutes: 45
+        env:
+          ZORLA: ${{ github.event.inputs.zorla }}
+          SURE: "40"
+        run: node veri/whitepaper.mjs
+      - name: Kaydet
+        if: always()
+        run: |
+          git config user.name "alphara-veri"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/kripto
+          if git diff --cached --quiet; then echo "değişiklik yok"; exit 0; fi
+          git commit -q -m "Kripto whitepaper $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase -q; done; exit 1

@@ -1,0 +1,29 @@
+# Elle seçilmiş whitepaper bağlantıları: SEMBOL|bağlantı. Önce bu denenir, olmazsa CoinGecko'daki bağlantı.
+# GitHub "blob" bağlantıları ham dosyaya, Google Drive/Docs indirilebilir bağlantıya otomatik çevrilir.
+BTC|https://bitcoin.org/bitcoin.pdf
+BCH|https://bitcoin.org/bitcoin.pdf
+BSV|https://bitcoin.org/bitcoin.pdf
+ETH|https://ethereum.org/en/whitepaper/
+ETC|https://ethereum.org/en/whitepaper/
+SOL|https://solana.com/solana-whitepaper.pdf
+XRP|https://ripple.com/files/ripple_consensus_whitepaper.pdf
+TRX|https://tron.network/static/doc/white_paper_v_2_0.pdf
+ADA|https://eprint.iacr.org/2016/889.pdf
+LINK|https://research.chain.link/whitepaper-v2.pdf
+UNI|https://uniswap.org/whitepaper-v3.pdf
+DOT|https://polkadot.network/PolkaDotPaper.pdf
+ZEC|http://zerocash-project.org/media/pdf/zerocash-extended-20140518.pdf
+XMR|https://github.com/monero-project/research-lab/blob/master/whitepaper/whitepaper.pdf
+FIL|https://filecoin.io/filecoin.pdf
+ATOM|https://github.com/cosmos/cosmos/blob/master/WHITEPAPER.md
+AAVE|https://github.com/aave/aave-protocol/blob/master/docs/Aave_Protocol_Whitepaper_v1_0.pdf
+SUI|https://docs.sui.io/paper/sui.pdf
+APT|https://aptosfoundation.org/whitepaper/aptos-whitepaper_en.pdf
+TIA|https://arxiv.org/pdf/1905.09274
+ICP|https://internetcomputer.org/whitepaper.pdf
+KAS|https://eprint.iacr.org/2018/104.pdf
+CRV|https://classic.curve.fi/files/stableswap-paper.pdf
+GRAM|https://ton.org/whitepaper.pdf
+XTZ|https://tezos.com/whitepaper.pdf
+LTC|https://bitcoin.org/bitcoin.pdf
+DOGE|https://bitcoin.org/bitcoin.pdf
