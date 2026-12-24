@@ -53,8 +53,10 @@ const GUN=864e5,gun=s=>Date.parse(s)/GUN;
 // Bir etiketin USD (pay için shares) birimindeki kayıtları; her (başlangıç,bitiş) için ilk gönderilen değer
 // Yabancı şirketler (ASML, PDD, AstraZeneca…) yalnız yıllık rapor (20-F, 40-F) verir; para birimi dolar değilse F._kur ile dönem sonu kurundan dolara çevrilir
 const FORM=/^(10-[KQ]|20-F|40-F)/,YILLIK=/^(10-K|20-F|40-F)/;
-export function paraBirimi(F){const n={};for(const ns of ["us-gaap","ifrs-full"])for(const et of ["Assets","StockholdersEquity","Equity"])for(const [b,L] of Object.entries(F?.facts?.[ns]?.[et]?.units||{}))n[b]=(n[b]||0)+new Set(L.filter(x=>FORM.test(x.form||"")).map(x=>x.end)).size;
-  return Object.entries(n).filter(x=>/^[A-Z]{3}$/.test(x[0])).sort((a,b)=>b[1]-a[1])[0]?.[0]||"USD"}
+// Raporlama birimi: son üç yılın bilançolarında en çok görülen (eşitlikte dolar dışı: Çin şirketleri son yılı kolaylık için ayrıca dolarla da verir)
+export function paraBirimi(F){const g={};let son="";for(const ns of ["us-gaap","ifrs-full"])for(const et of ["Assets","StockholdersEquity","Equity"])for(const [b,L] of Object.entries(F?.facts?.[ns]?.[et]?.units||{})){if(!/^[A-Z]{3}$/.test(b))continue;
+    for(const x of L)if(FORM.test(x.form||"")){(g[b]=g[b]||new Set()).add(x.end);if(x.end>son)son=x.end}}
+  const alt=(+son.slice(0,4)-3)+son.slice(4),n=b=>[...g[b]].filter(d=>d>alt).length;return Object.keys(g).sort((a,b)=>n(b)-n(a)||(a=="USD")-(b=="USD"))[0]||"USD"}
 function kayitlar(F,etiket,birim){const u=F?.facts?.["us-gaap"]?.[etiket]?.units||F?.facts?.["ifrs-full"]?.[etiket]?.units;if(!u)return [];const cev=birim=="USD"&&F._para&&F._para!="USD";
   if(cev)return kayitSec(u[F._para]||[]).map(x=>({...x,val:x.val*F._kur(x.end)})).filter(x=>isFinite(x.val));
   return kayitSec(u[birim]||u[Object.keys(u).find(k=>k.startsWith(birim))]||[])}
