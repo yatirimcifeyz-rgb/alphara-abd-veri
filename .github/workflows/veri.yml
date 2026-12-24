@@ -45,6 +45,10 @@ jobs:
       - name: Strateji testi özeti
         continue-on-error: true
         run: node veri/bt.mjs
+      - name: Gece denetimi (eksikleri tamamla, kalanları raporla)
+        timeout-minutes: 5
+        continue-on-error: true
+        run: node veri/denetim.mjs
       - name: Kaydet
         if: always()
         run: |
