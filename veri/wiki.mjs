@@ -22,3 +22,14 @@ export function wikiCoz(html){const T=(html.match(/<table[\s\S]*?<\/table>/g)||[
 export function degisimCoz(html){const T=(html.match(/<table[\s\S]*?<\/table>/g)||[]).map(t=>tabloCoz(t)),bas=S=>S.filter(x=>x.th).map(x=>x.h.join(" ").toLowerCase()).join(" ");const deg=[];
   for(const S of T){if(!(/added/.test(bas(S))&&/removed/.test(bas(S))))continue;for(const x of S){const h=x.h,t=tarihCoz(h[0]);if(!t||x.th)continue;deg.push({t,ekle:h[1]||null,ekleAd:h[2]||null,cikar:h[3]||null,cikarAd:h[4]||null,neden:h[5]||null})}}
   return {deg:deg.sort((a,b)=>b.t.localeCompare(a.t))}}
+
+// Nasdaq 100 (Wikipedia "Nasdaq-100"): üye tablosunda sektörler ICB sınıflamasıyla; uygulama GICS kullandığı için adlar çevrilir
+const ICB_GICS={"technology":"Information Technology","telecommunications":"Communication Services","health care":"Health Care","financials":"Financials","real estate":"Real Estate","consumer discretionary":"Consumer Discretionary","consumer staples":"Consumer Staples","industrials":"Industrials","basic materials":"Materials","energy":"Energy","utilities":"Utilities"};
+// Şirket aynı, kod değişmiş: çıkış satırındaki eski kod, fiyatı bulunan bugünkü koda çevrilir
+export const NDX_AD={NLOK:"GEN",MYL:"VTRS",DISCA:"WBD",CTRP:"TCOM",FI:"FISV",FB:"META",PCLN:"BKNG"};
+export function ndxCoz(html){const T=(html.match(/<table[\s\S]*?<\/table>/g)||[]).map(tabloCoz),bas=S=>(S.find(x=>x.th)?.h||[]).map(x=>x.toLowerCase());
+  const uygun=S=>{const b=bas(S);return b.some(x=>/ticker|symbol/.test(x))&&b.some(x=>/company|security/.test(x))&&b.some(x=>/icb|gics/.test(x))},C=T.find(uygun);if(!C)throw new Error("Nasdaq 100 tablosu yok");
+  const b=bas(C),ix=r=>b.findIndex(x=>r.test(x)),iS=ix(/ticker|symbol/),iA=ix(/company|security/),iSek=ix(/industry|gics sector/),iAlt=ix(/subsector|sub-industry/);
+  const liste=C.filter(x=>!x.th&&/^[A-Z][A-Z.]{0,5}$/.test((x.h[iS]||"").trim())).map(x=>{const k=(x.h[iSek]||"").trim();return {s:x.h[iS].trim(),ad:x.h[iA]||"",sek:ICB_GICS[k.toLowerCase()]||k,alt:x.h[iAlt]||""}});
+  const kod=s=>{s=(s||"").trim();return NDX_AD[s]||s||null};
+  return {liste,deg:degisimCoz(html).deg.map(x=>({...x,ekle:kod(x.ekle),cikar:kod(x.cikar)}))}}

@@ -1,12 +1,13 @@
 // Alphara ABD borsası veri toplayıcı (GitHub Actions, Node 20+, bağımlılık yok)
 // Üretir (data/ altında; uygulama bu dosyaları raw.githubusercontent.com üzerinden okur):
 //   meta.json      : güncelleme zamanı, S&P 500 listesi (sektör, CIK, eklenme tarihi), endeks değişiklikleri, hata raporu
+//                    ndx: {liste, deg, kaynak} = Nasdaq 100 üyeleri ve değişiklikleri (S&P 500 ile ortak hisseler iki listede de var, dosyası tek)
 //   f/SEMBOL.json  : 10 yıllık günlük fiyat (bu aydan önceki kısım) + temettü ve bölünmeler. Ayda bir değişir.
 //   son.json       : tüm sembollerin bu ayki günlük fiyatları (her gün değişen dosya)
 //   ozet.json      : liste ekranı için hisse başına son fiyat ve getiriler (telefon 500 dosya indirmesin diye)
 // Fiyatlar dolar, Yahoo'nun bölünmeye göre düzeltilmiş ham fiyatları (temettü düzeltmesi yok; temettüler d içinde).
 // Ortam: YAHOO (adresler, virgülle), API (Yahoo kapalıysa yedek: Alphara worker /chart), CIKTI (çıktı klasörü), SURE_MAKS (dk)
-import fs from "node:fs";import path from "node:path";import {wikiCoz,degisimCoz as wikiCoz2,tarihCoz} from "./wiki.mjs";
+import fs from "node:fs";import path from "node:path";import {wikiCoz,degisimCoz as wikiCoz2,tarihCoz,ndxCoz} from "./wiki.mjs";
 const YAHOO=(process.env.YAHOO||"https://query1.finance.yahoo.com,https://query2.finance.yahoo.com").split(",");
 const API=process.env.API||"https://lingering-king-1c1d.yatirimcifeyz.workers.dev";
 const CIKTI=process.env.CIKTI||"data";
@@ -42,9 +43,22 @@ if(liste.length<480&&eskiMeta?.liste?.length){liste=eskiMeta.liste;listeKaynak="
 if(!liste.length){console.error("S&P 500 listesi alınamadı");process.exit(1)}
 console.log(`Liste: ${liste.length} hisse (${listeKaynak}), ${deg.length} değişiklik · ${dk()}`);
 
+// ---------- 1b) Nasdaq 100 listesi ve değişiklikleri (Wikipedia; olmazsa önceki liste) ----------
+let ndx={liste:eskiMeta?.ndx?.liste||[],deg:eskiMeta?.ndx?.deg||[],kaynak:"önceki liste"};
+try{const j=await getR("https://en.wikipedia.org/w/api.php?action=parse&page=Nasdaq-100&prop=text&format=json&formatversion=2&redirects=1",3,30000,WIKI_UA),r=ndxCoz(j?.parse?.text||"");
+  if(r.liste.length>=95&&r.liste.length<=110){ndx.liste=r.liste;ndx.kaynak="Wikipedia"}else hatalar.push("Nasdaq 100 listesi beklenmedik uzunlukta: "+r.liste.length);
+  if(r.deg.length>=60)ndx.deg=r.deg;else hatalar.push("Nasdaq 100 değişiklik tablosu kısa: "+r.deg.length)}catch(e){hatalar.push("Nasdaq 100: "+e.message)}
+const spSet=new Map(liste.map(h=>[h.s,h]));
+{ // Ortak hisselerde ad, sektör ve CIK S&P listesinden; yalnız Nasdaq'takilerin CIK'i SEC'in kod listesinden (olmazsa önceki meta)
+  const eskiCik=Object.fromEntries((eskiMeta?.ndx?.liste||[]).map(h=>[h.s,h.cik]));let C={};
+  try{const j=await getR("https://www.sec.gov/files/company_tickers.json",2,30000,process.env.SEC_UA||"AlpharaVeri iletisim@example.com");for(const x of Object.values(j||{}))C[x.ticker]=String(x.cik_str).padStart(10,"0")}catch(e){hatalar.push("SEC kod listesi: "+e.message)}
+  ndx.liste=ndx.liste.map(h=>{const p=spSet.get(h.s);return p?{s:h.s,ad:p.ad,sek:p.sek,alt:p.alt,cik:p.cik}:{...h,cik:C[h.s.replace(".","-")]||eskiCik[h.s]||null}})}
+const ndxTek=ndx.liste.filter(h=>!spSet.has(h.s)),tumListe=[...liste,...ndxTek];
+console.log(`Nasdaq 100: ${ndx.liste.length} hisse (${ndx.kaynak}), ${ndxTek.length} tanesi S&P 500'de yok (${ndxTek.map(h=>h.s).join(" ")}), ${ndx.deg.length} değişiklik · ${dk()}`);
+
 // ---------- 2) Fiyatlar ----------
 const ys=s=>s.replace(/\./g,"-");// BRK.B → BRK-B
-const ENDEKS={GSPC:"^GSPC",NDX:"^NDX",DJI:"^DJI",RUT:"^RUT",VIX:"^VIX",SPY:"SPY",QQQ:"QQQ",RSP:"RSP",USDTRY:"USDTRY=X"};
+const ENDEKS={GSPC:"^GSPC",NDX:"^NDX",DJI:"^DJI",RUT:"^RUT",VIX:"^VIX",SPY:"SPY",QQQ:"QQQ",RSP:"RSP",QQQE:"QQQE",USDTRY:"USDTRY=X",EURUSD:"EURUSD=X",USDCNY:"CNY=X"};// QQQE: eşit ağırlıklı Nasdaq 100; EUR ve CNY: yabancı şirket bilançolarını dolara çevirmek için
 // Sektör ETF'leri (SPDR): sektör karşılaştırması için
 const SEKTOR_ETF={XLK:"Information Technology",XLF:"Financials",XLV:"Health Care",XLY:"Consumer Discretionary",XLP:"Consumer Staples",XLE:"Energy",XLI:"Industrials",XLB:"Materials",XLU:"Utilities",XLRE:"Real Estate",XLC:"Communication Services"};
 const ayBas=(()=>{const d=new Date();return Math.floor(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)/864e5)})();
@@ -67,17 +81,17 @@ async function fiyat(dosya,ysym,tur){const q="/v8/finance/chart/"+encodeURICompo
   yaz("f/"+dosya+".json",{s:dosya,...sut(B.filter(x=>x[0]<ayBas)),d,b});son[dosya]=sut(B.filter(x=>x[0]>=ayBas));semb[tur].push(dosya);seri[dosya]={B,d}}
 await havuz(Object.entries({...ENDEKS,...Object.fromEntries(Object.keys(SEKTOR_ETF).map(k=>[k,k]))}),2,([f,y])=>fiyat(f,y,"endeks"),"endeksler");
 const dosyaAd=s=>s.replace(/[^A-Za-z0-9.-]/g,"_");
-await havuz(liste.map(h=>h.s),4,s=>fiyat(dosyaAd(s),ys(s),"hisse"),"hisseler");
+await havuz(tumListe.map(h=>h.s),4,s=>fiyat(dosyaAd(s),ys(s),"hisse"),"hisseler");
 // Hayatta kalma: son 10 yılda endeksten çıkanlar. Yahoo'da çoğunun (birleşme, iflas) verisi yok; bulunamayanlar 30 gün sonra yeniden denenir.
-const listeSet=new Set(liste.map(h=>h.s)),g10=new Date(Date.now()-10.2*365.25*864e5).toISOString().slice(0,10);
+const listeSet=new Set(tumListe.map(h=>h.s)),g10=new Date(Date.now()-10.2*365.25*864e5).toISOString().slice(0,10);
 const eskiYok=eskiMeta?.yokDeneme||{},yokDeneme={},bugunG=Math.floor(Date.now()/864e5);
-const cikanlar=[...new Set(deg.filter(x=>x.cikar&&x.t>=g10).map(x=>x.cikar.trim()))].filter(s=>s&&!listeSet.has(s)&&/^[A-Z.]{1,6}$/.test(s));
+const cikanlar=[...new Set([...deg,...ndx.deg].filter(x=>x.cikar&&x.t>=g10).map(x=>x.cikar.trim()))].filter(s=>s&&!listeSet.has(s)&&/^[A-Z.]{1,6}$/.test(s));
 const denenecek=cikanlar.filter(s=>!(eskiYok[s]&&bugunG-eskiYok[s]<30)&&!(fs.existsSync(path.join(CIKTI,"f/"+dosyaAd(s)+".json"))&&new Date().getUTCDate()>3));
 await havuz(denenecek,3,async s=>{try{await fiyat(dosyaAd(s),ys(s),"cikan")}catch(e){yokDeneme[s]=bugunG}},"çıkanlar");
 // Denenmeyen ama dosyası olan çıkanlar listede kalsın; bulunamayanların deneme tarihi korunur
 for(const s of cikanlar){if(!semb.cikan.includes(s)&&fs.existsSync(path.join(CIKTI,"f/"+dosyaAd(s)+".json"))&&!yokDeneme[s]){semb.cikan.push(s);const E=ESKI_SON?.h?.[dosyaAd(s)];if(E)son[dosyaAd(s)]=E}if(!yokDeneme[s]&&eskiYok[s]&&!denenecek.includes(s))yokDeneme[s]=eskiYok[s]}
 // Bu çalışmada alınamayan liste hisseleri: eski son.json korunur (uygulama dünkü veriyle çalışır)
-for(const h of liste){const f=dosyaAd(h.s);if(!son[f]&&ESKI_SON?.h?.[f]&&ESKI_SON.ay==new Date().toISOString().slice(0,7))son[f]=ESKI_SON.h[f]}
+for(const h of tumListe){const f=dosyaAd(h.s);if(!son[f]&&ESKI_SON?.h?.[f]&&ESKI_SON.ay==new Date().toISOString().slice(0,7))son[f]=ESKI_SON.h[f]}
 
 // ---------- 3) Özet (liste ekranı) ----------
 // [son fiyat, son gün, 1g %, 1h %, 1a %, YB %, 1y %, 52h yüksek, 52h düşük, 20 gün ort. işlem hacmi (milyon $), 12 ay temettü verimi %]
@@ -91,13 +105,13 @@ function ozetSatir(B,d){const n=B.length,c=B[n-1][4],g=B[n-1][0],at=gg=>{let i=n
   const R=[];for(let i=Math.max(1,n-252);i<n;i++)if(C[i-1])R.push(Math.log(C[i]/C[i-1]));const m=R.reduce((p,x)=>p+x,0)/(R.length||1),vol=R.length>50?Math.round(Math.sqrt(R.reduce((p,x)=>p+(x-m)**2,0)/(R.length-1)*252)*1e4)/100:null;
   return [c,g,n>1?yuzde(c,B[n-2][4]):null,yuzde(c,at(g-7)),yuzde(c,at(g-30)),yuzde(c,at(yb)),yuzde(c,at(g-365)),r4(Math.max(...y1.map(x=>x[2]??x[4]))),r4(Math.min(...y1.map(x=>x[3]??x[4]))),Math.round(hac*10)/10,tem?Math.round(tem/c*1e4)/100:0,uz(50),uz(200),rsi,vol]}
 const oz={};for(const [k,x] of Object.entries(seri))try{oz[k]=ozetSatir(x.B,x.d)}catch(e){}
-for(const h of liste){const f=dosyaAd(h.s);if(!oz[f]){const E=oku("ozet.json")?.h?.[f];if(E)oz[f]=E}}
+for(const h of tumListe){const f=dosyaAd(h.s);if(!oz[f]){const E=oku("ozet.json")?.h?.[f];if(E)oz[f]=E}}
 const sonGun=Math.max(...Object.values(oz).map(x=>x[1]));
 yaz("son.json",{ay:new Date().toISOString().slice(0,7),h:son});
 yaz("ozet.json",{guncel:new Date().toISOString(),sonGun,alan:["fiyat","gun","g1","h1","a1","yb","y1","y52h","y52d","hacim","temettu","sma50Uzak","sma200Uzak","rsi","vol"],h:oz});
-const eksik=liste.filter(h=>!oz[dosyaAd(h.s)]).map(h=>h.s);
+const eksik=tumListe.filter(h=>!oz[dosyaAd(h.s)]).map(h=>h.s);
 yaz("meta.json",{guncel:new Date().toISOString(),ay:new Date().toISOString().slice(0,7),sure:Math.round((Date.now()-T0)/1000),listeKaynak,degKaynak,
-  liste,deg:deg.filter(x=>x.t>=g10),endeks:semb.endeks,sektorEtf:SEKTOR_ETF,cikan:semb.cikan.sort(),yokDeneme,eksik,hata:hatalar.slice(0,60),istek:say});
-console.log(`Bitti · ${dk()} · hisse ${semb.hisse.length}/${liste.length}, endeks ${semb.endeks.length}, çıkan bulunan ${semb.cikan.length}/${cikanlar.length}, eksik ${eksik.length}, hata ${hatalar.length}`);
+  liste,deg:deg.filter(x=>x.t>=g10),ndx:{...ndx,deg:ndx.deg.filter(x=>x.t>=g10)},endeks:semb.endeks,sektorEtf:SEKTOR_ETF,cikan:semb.cikan.sort(),yokDeneme,eksik,hata:hatalar.slice(0,60),istek:say});
+console.log(`Bitti · ${dk()} · hisse ${semb.hisse.length}/${tumListe.length}, endeks ${semb.endeks.length}, çıkan bulunan ${semb.cikan.length}/${cikanlar.length}, eksik ${eksik.length}, hata ${hatalar.length}`);
 if(hatalar.length)console.log(hatalar.slice(0,20).join("\n"));
 if(semb.hisse.length<liste.length*0.5&&!Object.keys(oz).length)process.exit(1);
