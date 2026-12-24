@@ -24,12 +24,13 @@ export function degisimCoz(html){const T=(html.match(/<table[\s\S]*?<\/table>/g)
   return {deg:deg.sort((a,b)=>b.t.localeCompare(a.t))}}
 
 // Nasdaq 100 (Wikipedia "Nasdaq-100"): üye tablosunda sektörler ICB sınıflamasıyla; uygulama GICS kullandığı için adlar çevrilir
-const ICB_GICS={"technology":"Information Technology","telecommunications":"Communication Services","health care":"Health Care","financials":"Financials","real estate":"Real Estate","consumer discretionary":"Consumer Discretionary","consumer staples":"Consumer Staples","industrials":"Industrials","basic materials":"Materials","energy":"Energy","utilities":"Utilities"};
+const ICB_GICS={"technology":"Information Technology","telecommunications":"Communication Services","health care":"Health Care","financials":"Financials","finance":"Financials","real estate":"Real Estate","consumer discretionary":"Consumer Discretionary","consumer staples":"Consumer Staples","industrials":"Industrials","basic materials":"Materials","energy":"Energy","utilities":"Utilities"};
+export const icbGics=k=>ICB_GICS[(k||"").trim().toLowerCase()]||(k||"").trim();
 // Şirket aynı, kod değişmiş: çıkış satırındaki eski kod, fiyatı bulunan bugünkü koda çevrilir
 export const NDX_AD={NLOK:"GEN",MYL:"VTRS",DISCA:"WBD",CTRP:"TCOM",FI:"FISV",FB:"META",PCLN:"BKNG"};
 export function ndxCoz(html){const T=(html.match(/<table[\s\S]*?<\/table>/g)||[]).map(tabloCoz),bas=S=>(S.find(x=>x.th)?.h||S[0]?.h||[]).map(x=>(x||"").toLowerCase());
   const uygun=S=>{const b=bas(S);return b.some(x=>/ticker|symbol/.test(x))&&b.some(x=>/company|security/.test(x))&&b.some(x=>/icb|gics|industry|sector/.test(x))},C=T.find(uygun)||[];
   const b=bas(C),ix=r=>b.findIndex(x=>r.test(x)),iS=ix(/ticker|symbol/),iA=ix(/company|security/),iSek=ix(/industry|gics sector/),iAlt=ix(/subsector|sub-industry/);
-  const liste=C.filter(x=>/^[A-Z][A-Z.]{0,5}$/.test((x.h[iS]||"").trim())).map(x=>{const k=(x.h[iSek]||"").trim();return {s:x.h[iS].trim(),ad:x.h[iA]||"",sek:ICB_GICS[k.toLowerCase()]||k,alt:x.h[iAlt]||""}});
+  const liste=C.filter(x=>/^[A-Z][A-Z.]{0,5}$/.test((x.h[iS]||"").trim())).map(x=>{return {s:x.h[iS].trim(),ad:x.h[iA]||"",sek:icbGics(x.h[iSek]),alt:x.h[iAlt]||""}});
   const kod=s=>{s=(s||"").trim();return NDX_AD[s]||s||null};
   return {liste,tablolar:T.map(S=>S.length+":"+bas(S).join(",").slice(0,70)),deg:degisimCoz(html).deg.map(x=>({...x,ekle:kod(x.ekle),cikar:kod(x.cikar)}))}}

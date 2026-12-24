@@ -7,7 +7,7 @@
 //   ozet.json      : liste ekranı için hisse başına son fiyat ve getiriler (telefon 500 dosya indirmesin diye)
 // Fiyatlar dolar, Yahoo'nun bölünmeye göre düzeltilmiş ham fiyatları (temettü düzeltmesi yok; temettüler d içinde).
 // Ortam: YAHOO (adresler, virgülle), API (Yahoo kapalıysa yedek: Alphara worker /chart), CIKTI (çıktı klasörü), SURE_MAKS (dk)
-import fs from "node:fs";import path from "node:path";import {wikiCoz,degisimCoz as wikiCoz2,tarihCoz,ndxCoz} from "./wiki.mjs";
+import fs from "node:fs";import path from "node:path";import {wikiCoz,degisimCoz as wikiCoz2,tarihCoz,ndxCoz,icbGics} from "./wiki.mjs";
 const YAHOO=(process.env.YAHOO||"https://query1.finance.yahoo.com,https://query2.finance.yahoo.com").split(",");
 const API=process.env.API||"https://lingering-king-1c1d.yatirimcifeyz.workers.dev";
 const CIKTI=process.env.CIKTI||"data";
@@ -43,19 +43,31 @@ if(liste.length<480&&eskiMeta?.liste?.length){liste=eskiMeta.liste;listeKaynak="
 if(!liste.length){console.error("S&P 500 listesi alınamadı");process.exit(1)}
 console.log(`Liste: ${liste.length} hisse (${listeKaynak}), ${deg.length} değişiklik · ${dk()}`);
 
-// ---------- 1b) Nasdaq 100 listesi ve değişiklikleri (Wikipedia; olmazsa önceki liste) ----------
-let ndx={liste:eskiMeta?.ndx?.liste||[],deg:eskiMeta?.ndx?.deg||[],kaynak:"önceki liste"};
+const adKisa=a=>a.replace(/\s+(Common Stock|Common Shares|Ordinary Shares?|Class [A-C]\b|American Depositary|New York Registry|Depositary|Capital Stock|Subordinate Voting|\(DE\)|\(The\)).*$/i,"").replace(/[ ,]+$/,"").trim();
+// ---------- 1b) Nasdaq 100 listesi (Wikipedia; yoksa Nasdaq'ın kendi listesi; o da yoksa önceki liste + değişiklikler) ve değişiklik geçmişi (Wikipedia) ----------
+const ndxEski=eskiMeta?.ndx?.liste||[];let ndx={liste:ndxEski,deg:eskiMeta?.ndx?.deg||[],kaynak:"önceki liste",degKaynak:eskiMeta?.ndx?.degKaynak||""};
 // Üye tablosu ya da değişiklik tablosu ana maddeden ayrı bir maddeye taşınabiliyor (S&P 500'de oldu): bulunana kadar ilgili maddeler sırayla denenir
-{const W="https://en.wikipedia.org/w/api.php?format=json&formatversion=2&",not=[];let lt=0,dt=0;const dene=async ad=>{try{const j=await getR(W+"action=parse&prop=text&redirects=1&page="+encodeURIComponent(ad),2,30000,WIKI_UA),r=ndxCoz(j?.parse?.text||"");
+{const W="https://en.wikipedia.org/w/api.php?format=json&formatversion=2&",not=[];let lt=0,dt=0;const bag=new Set(),dene=async ad=>{try{const j=await getR(W+"action=parse&prop=text&redirects=1&page="+encodeURIComponent(ad),2,30000,WIKI_UA),html=j?.parse?.text||"",r=ndxCoz(html);for(const m of html.matchAll(/title="([^":]*nasdaq[- ]?100[^":]*)"/gi))if(/component|compan|list/i.test(m[1]))bag.add(m[1].replace(/&amp;/g,"&"));
     not.push(`${ad}: ${r.liste.length} üye, ${r.deg.length} değişiklik [${r.tablolar.join(" | ")}]`);if(!lt&&r.liste.length>=95&&r.liste.length<=110){ndx.liste=r.liste;ndx.kaynak="Wikipedia: "+ad;lt=1}if(!dt&&r.deg.length>=60){ndx.deg=r.deg;ndx.degKaynak=ad;dt=1}}catch(e){not.push(ad+": "+e.message)}};
-  const adlar=["Nasdaq-100","List of Nasdaq-100 companies","Historical components of the Nasdaq-100"];for(const ad of adlar)if(!lt||!dt)await dene(ad);
+  const adlar=["Nasdaq-100","List of Nasdaq-100 companies","Historical components of the Nasdaq-100"];for(const ad of adlar)if(!lt||!dt)await dene(ad);for(const ad of bag)if((!lt||!dt)&&!adlar.includes(ad)){adlar.push(ad);await dene(ad)}
   if(!lt||!dt)try{const ara=await getR(W+"action=query&list=search&srlimit=8&srsearch="+encodeURIComponent("Nasdaq-100 components changes added removed"),2,30000,WIKI_UA);for(const x of ara?.query?.search||[])if((!lt||!dt)&&/nasdaq[- ]?100/i.test(x.title)&&!adlar.includes(x.title))await dene(x.title)}catch(e){not.push("arama: "+e.message)}
-  if(!lt||!dt)hatalar.push("Nasdaq 100 "+[lt?"":"üye listesi",dt?"":"değişiklikler"].filter(Boolean).join(" ve ")+" bulunamadı, önceki kullanıldı · "+not.join(" · ").slice(0,1500))}
+  // Nasdaq'ın kendi listesi (api.nasdaq.com): kod ve ad; sektör aşağıda tamamlanır
+  if(!lt)try{const j=await getR("https://api.nasdaq.com/api/quote/list-type/nasdaq100",2,30000),L=(j?.data?.data?.rows||[]).filter(x=>/^[A-Z][A-Z./]{0,6}$/.test(x.symbol||"")).map(x=>({s:x.symbol.replace("/","."),ad:adKisa(x.companyName||x.symbol),sek:"",alt:""}));
+    if(L.length>=95&&L.length<=110){ndx.liste=L;ndx.kaynak="Nasdaq";lt=1}else not.push("api.nasdaq.com: "+L.length+" hisse")}catch(e){not.push("api.nasdaq.com: "+e.message)}
+  // Hiçbiri yoksa önceki liste, o listenin gününden sonraki değişikliklerle ilerletilir
+  if(!lt&&ndxEski.length){const g0=(eskiMeta.guncel||"").slice(0,10),bugun=new Date().toISOString().slice(0,10),S=new Map(ndxEski.map(h=>[h.s,h]));for(const x of ndx.deg.filter(x=>x.t>g0&&x.t<=bugun).sort((a,b)=>a.t.localeCompare(b.t))){if(x.cikar)S.delete(x.cikar);if(x.ekle&&!S.has(x.ekle))S.set(x.ekle,{s:x.ekle,ad:x.ekleAd||x.ekle,sek:"",alt:""})}ndx.liste=[...S.values()]}
+  if(!lt||!dt)hatalar.push("Nasdaq 100 "+[lt?"":"üye listesi",dt?"":"değişiklikler"].filter(Boolean).join(" ve ")+" bulunamadı, önceki kullanıldı · "+not.join(" · ").slice(0,1500));
+  // Tutarlılık: listedeki her hissenin son değişikliği "eklendi" olmalı, listede olmayanınki "çıktı"
+  const sonD=new Map();for(const x of ndx.deg.slice().sort((a,b)=>a.t.localeCompare(b.t))){if(x.cikar)sonD.set(x.cikar,0);if(x.ekle)sonD.set(x.ekle,1)}const var_=new Set(ndx.liste.map(h=>h.s)),celiski=[...sonD].filter(([s,v])=>(v==1)!=var_.has(s)).map(([s,v])=>s+(v?" listede yok":" hâlâ listede"));
+  if(celiski.length){ndx.celiski=celiski;console.log("Nasdaq 100 liste/değişiklik çelişkisi: "+celiski.join(", "))}}
 const spSet=new Map(liste.map(h=>[h.s,h]));
 { // Ortak hisselerde ad, sektör ve CIK S&P listesinden; yalnız Nasdaq'takilerin CIK'i SEC'in kod listesinden (olmazsa önceki meta)
   const eskiCik=Object.fromEntries((eskiMeta?.ndx?.liste||[]).map(h=>[h.s,h.cik]));let C={};
   try{const j=await getR("https://www.sec.gov/files/company_tickers.json",2,30000,process.env.SEC_UA||"AlpharaVeri iletisim@example.com");for(const x of Object.values(j||{}))C[x.ticker]=String(x.cik_str).padStart(10,"0")}catch(e){hatalar.push("SEC kod listesi: "+e.message)}
-  ndx.liste=ndx.liste.map(h=>{const p=spSet.get(h.s);return p?{s:h.s,ad:p.ad,sek:p.sek,alt:p.alt,cik:p.cik}:{...h,cik:C[h.s.replace(".","-")]||eskiCik[h.s]||null}})}
+  ndx.liste=ndx.liste.map(h=>{const p=spSet.get(h.s);return p?{s:h.s,ad:p.ad,sek:p.sek,alt:p.alt,cik:p.cik}:{...h,cik:C[h.s.replace(".","-")]||eskiCik[h.s]||null}});
+  // Sektörü bilinmeyen (yalnız Nasdaq'taki) hisseler: önceki meta, sonra Nasdaq'ın şirket özeti (ICB adları GICS'e çevrilir)
+  for(const h of ndx.liste)if(!h.sek){const e=ndxEski.find(x=>x.s==h.s&&x.sek);if(e){h.sek=e.sek;h.alt=e.alt;continue}
+    try{const j=await getR("https://api.nasdaq.com/api/quote/"+encodeURIComponent(h.s)+"/summary?assetclass=stocks",2,20000),d=j?.data?.summaryData||{};h.sek=icbGics(d.Sector?.value);h.alt=d.Industry?.value||""}catch(e){hatalar.push("Nasdaq sektör "+h.s+": "+e.message)}}}
 const ndxTek=ndx.liste.filter(h=>!spSet.has(h.s)),tumListe=[...liste,...ndxTek];
 console.log(`Nasdaq 100: ${ndx.liste.length} hisse (${ndx.kaynak}), ${ndxTek.length} tanesi S&P 500'de yok (${ndxTek.map(h=>h.s).join(" ")}), ${ndx.deg.length} değişiklik · ${dk()}`);
 
