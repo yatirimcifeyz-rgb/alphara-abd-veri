@@ -25,7 +25,7 @@ function satirlar(S){const {B,d}=S,n=B.length;if(n<30)return null;const C=B.map(
     let mx=0;for(let q=Math.max(0,k-251);q<=k;q++)if(B[q][2]>mx)mx=B[q][2];let tm=0;for(const [dg,a] of d)if(dg>T[k]-365&&dg<=T[k])tm+=a;let hc=0,hn=0;for(let q=Math.max(0,k-19);q<=k;q++){hc+=C[q]*B[q][3];hn++}
     out[m]=[r(tr[j],6),r(C[k],4),uz(k,50),uz(k,200),rsi[k],vol,ger(21),ger(63),ger(126),ger(252),mx?r((C[k]/mx-1)*100):null,r(tm/C[k]*100),r(hc/hn/1e6,1)]}
   return out}
-const dosya=s=>s.replace(/[^A-Za-z0-9.-]/g,"_"),sembol=[...new Set([...M.liste.map(h=>dosya(h.s)),...(M.cikan||[]).map(dosya),"SPY","RSP","QQQ"])],h={},b={};let n=0;
+const dosya=s=>s.replace(/[^A-Za-z0-9.-]/g,"_"),sembol=[...new Set([...M.liste.map(h=>dosya(h.s)),...(M.ndx?.liste||[]).map(h=>dosya(h.s)),...(M.cikan||[]).map(dosya),"SPY","RSP","QQQ","QQQE"])],h={},b={};let n=0;
 for(const f of sembol){const S=seri(f);if(!S)continue;const o=satirlar(S);if(!o)continue;h[f]=o;if(S.b.length)b[f]=S.b;n++}
 // SEC bilançosu olan semboller (uygulama sadece bunları indirir)
 const tset=fs.existsSync(path.join(D,"t"))?fs.readdirSync(path.join(D,"t")).filter(x=>x.endsWith(".json")).map(x=>x.slice(0,-5)):[];

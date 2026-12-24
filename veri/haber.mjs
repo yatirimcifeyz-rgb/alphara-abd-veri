@@ -20,7 +20,8 @@ export function ayikla(s,J,bugun,gun=GUN){const R=J?.filings?.recent;if(!R?.form
   return {haber,kazanc:kaz.slice(0,12)}}
 if(process.argv[1]&&process.argv[1].endsWith("haber.mjs")){
   const M=oku("meta.json");if(!M?.liste?.length){console.error("meta.json yok");process.exit(1)}
-  const L=M.liste.filter(h=>h.cik),bugun=Math.floor(Date.now()/864e5),eski=oku("haber.json")||{},haber=[],kazanc={},hata=[];let n=0;
+  const LISTE=[...M.liste,...(M.ndx?.liste||[]).filter(h=>!M.liste.some(x=>x.s==h.s))];// S&P 500 + yalnız Nasdaq 100'dekiler
+  const L=LISTE.filter(h=>h.cik),bugun=Math.floor(Date.now()/864e5),eski=oku("haber.json")||{},haber=[],kazanc={},hata=[];let n=0;
   const al=async u=>{for(let i=0;i<3;i++){try{const r=await fetch(u,{headers:{"User-Agent":UA,"Accept-Encoding":"gzip, deflate"},signal:AbortSignal.timeout(30000)});if(r.ok)return await r.json();if(r.status==404)return null;if(r.status==403)throw new Error("SEC 403");await bekle(1500*(i+1))}catch(e){if(/403/.test(e.message))throw e;await bekle(1500*(i+1))}}throw new Error("indirilemedi")};
   let i=0,dur=0;await Promise.all(Array.from({length:3},async()=>{while(i<L.length){const h=L[i++];if(dur||Date.now()-T0>SURE){if(eski.kazanc?.[h.s])kazanc[h.s]=eski.kazanc[h.s];haber.push(...(eski.haber||[]).filter(x=>x[0]==h.s&&bugun-x[1]<=GUN));continue}const t0=Date.now();
     try{const J=await al("https://data.sec.gov/submissions/CIK"+String(h.cik).padStart(10,"0")+".json");if(J){const o=ayikla(h.s,J,bugun);haber.push(...o.haber);if(o.kazanc.length)kazanc[h.s]=o.kazanc;n++}else hata.push(h.s+": yok")}
