@@ -31,6 +31,8 @@ export function payOnar(K, bol = [], guncel = null) {
     const L = SIRA.map(t => S[i][t]?.find(z => !z[1])?.[0]).filter(Boolean); for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) if (uy(L[a], L[b], 1.25)) return yaz(L[a]);
     bos.push([d, ham]);
   });
+  // Son dönemin sayısı borsanınkiyle uyuşmuyor ama bir önceki uyuşuyorsa önceki sayı sürer (TKO 2026/6: ortalama hisse o çeyrekte B sınıfını saymıyor)
+  if (guncel > 0) for (let i = 1; i < D.length; i++) { const d = D[i], v = pay.get(d) * F(d), o = pay.get(D[i - 1]) * F(D[i - 1]); if (Date.now() / GUN - G(d) < 400 && v > 0 && !uy(v, guncel) && uy(o, guncel, 1.15)) { pay.set(d, o / F(d)); not.push([d, Math.round(v / F(d)), Math.round(o / F(d)), "önceki dönem"]); } }
   // Hiçbir kaynakla doğrulanamayan dönem yazılmaz (uygulama bir önceki dönemin sayısını kullanır)
   for (const [d, v] of bos) { not.push([d, v, null, "çıkarıldı"]); supheli.push([d, v]); }
   return { pay, not, supheli };
