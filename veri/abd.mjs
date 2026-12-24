@@ -45,9 +45,12 @@ console.log(`Liste: ${liste.length} hisse (${listeKaynak}), ${deg.length} deği�
 
 // ---------- 1b) Nasdaq 100 listesi ve değişiklikleri (Wikipedia; olmazsa önceki liste) ----------
 let ndx={liste:eskiMeta?.ndx?.liste||[],deg:eskiMeta?.ndx?.deg||[],kaynak:"önceki liste"};
-try{const j=await getR("https://en.wikipedia.org/w/api.php?action=parse&page=Nasdaq-100&prop=text&format=json&formatversion=2&redirects=1",3,30000,WIKI_UA),r=ndxCoz(j?.parse?.text||"");
-  if(r.liste.length>=95&&r.liste.length<=110){ndx.liste=r.liste;ndx.kaynak="Wikipedia"}else hatalar.push("Nasdaq 100 listesi beklenmedik uzunlukta: "+r.liste.length);
-  if(r.deg.length>=60)ndx.deg=r.deg;else hatalar.push("Nasdaq 100 değişiklik tablosu kısa: "+r.deg.length)}catch(e){hatalar.push("Nasdaq 100: "+e.message)}
+// Üye tablosu ya da değişiklik tablosu ana maddeden ayrı bir maddeye taşınabiliyor (S&P 500'de oldu): bulunana kadar ilgili maddeler sırayla denenir
+{const W="https://en.wikipedia.org/w/api.php?format=json&formatversion=2&",not=[];let lt=0,dt=0;const dene=async ad=>{try{const j=await getR(W+"action=parse&prop=text&redirects=1&page="+encodeURIComponent(ad),2,30000,WIKI_UA),r=ndxCoz(j?.parse?.text||"");
+    not.push(`${ad}: ${r.liste.length} üye, ${r.deg.length} değişiklik [${r.tablolar.join(" | ")}]`);if(!lt&&r.liste.length>=95&&r.liste.length<=110){ndx.liste=r.liste;ndx.kaynak="Wikipedia: "+ad;lt=1}if(!dt&&r.deg.length>=60){ndx.deg=r.deg;ndx.degKaynak=ad;dt=1}}catch(e){not.push(ad+": "+e.message)}};
+  const adlar=["Nasdaq-100","List of Nasdaq-100 companies","Historical components of the Nasdaq-100"];for(const ad of adlar)if(!lt||!dt)await dene(ad);
+  if(!lt||!dt)try{const ara=await getR(W+"action=query&list=search&srlimit=8&srsearch="+encodeURIComponent("Nasdaq-100 components changes added removed"),2,30000,WIKI_UA);for(const x of ara?.query?.search||[])if((!lt||!dt)&&/nasdaq[- ]?100/i.test(x.title)&&!adlar.includes(x.title))await dene(x.title)}catch(e){not.push("arama: "+e.message)}
+  if(!lt||!dt)hatalar.push("Nasdaq 100 "+[lt?"":"üye listesi",dt?"":"değişiklikler"].filter(Boolean).join(" ve ")+" bulunamadı, önceki kullanıldı · "+not.join(" · ").slice(0,1500))}
 const spSet=new Map(liste.map(h=>[h.s,h]));
 { // Ortak hisselerde ad, sektör ve CIK S&P listesinden; yalnız Nasdaq'takilerin CIK'i SEC'in kod listesinden (olmazsa önceki meta)
   const eskiCik=Object.fromEntries((eskiMeta?.ndx?.liste||[]).map(h=>[h.s,h.cik]));let C={};
