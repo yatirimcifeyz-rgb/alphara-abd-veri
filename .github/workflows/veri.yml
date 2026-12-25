@@ -2,8 +2,12 @@ name: ABD verisi
 on:
   schedule:
     - cron: "30 22 * * 1-5"   # hafta içi 01:30 (TR): New York kapanışından sonra
-    - cron: "0 12 * * 6"      # cumartesi 15:00 (TR): cuma eksik kaldıysa tamamlar
+    - cron: "0 12 * * 6"      # cumartesi 15:00 (TR): cuma eksik kaldıysa tamamlar, haftalık veri onarımı yapılır
   workflow_dispatch:
+    inputs:
+      duzelt:
+        description: "Haftalık veri onarımını da yap (1 = evet)"
+        default: "1"
 permissions:
   contents: write
 concurrency:
@@ -13,6 +17,8 @@ jobs:
   veri:
     runs-on: ubuntu-latest
     timeout-minutes: 95
+    env:
+      DUZELT: ${{ (github.event.schedule == '0 12 * * 6' || github.event.inputs.duzelt == '1') && '1' || '0' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -45,7 +51,7 @@ jobs:
       - name: Strateji testi özeti
         continue-on-error: true
         run: node veri/bt.mjs
-      - name: Gece denetimi (eksikleri tamamla, kalanları raporla)
+      - name: Veri denetimi (cumartesi eksikleri de tamamlar)
         timeout-minutes: 5
         continue-on-error: true
         run: node veri/denetim.mjs

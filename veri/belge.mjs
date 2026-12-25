@@ -13,6 +13,8 @@ export const sonDonem=F=>{let s="";for(const et of ["Assets","StockholdersEquity
 // submissions yanıtında, derlemenin son döneminden sonraki raporlar (eskiden yeniye)
 export function eksikRapor(J,son){const R=J?.filings?.recent,L=[];for(let i=0;i<(R?.form?.length||0);i++)if((R.form[i]=="10-Q"||R.form[i]=="10-K")&&R.reportDate[i]>son)L.push({form:R.form[i],end:R.reportDate[i],filed:R.filingDate[i],accn:R.accessionNumber[i],belge:R.primaryDocument[i]});return L.sort((a,b)=>a.end.localeCompare(b.end))}
 export function ekle(F,L,r){let n=0;for(const x of L){const u=((((F.facts[x.ns]||={})[x.etiket]||={units:{}}).units)[x.birim]||=[]);u.push({...(x.start?{start:x.start}:{}),end:x.end,val:x.val,form:r.form,filed:r.filed,accn:r.accn});n++}return n}
+// Rapordan tamamlama haftada bir yapılır; aradaki gecelerde derleme hâlâ gerideyse tamamlanmış dosya korunur (yoksa eklenen dönem kaybolurdu)
+export const korunur=(eski,F,ek)=>!ek.length&&!!eski?.belge?.length&&[...eski.belge].sort().at(-1)>sonDonem(F);
 // F'yi yerinde tamamlar; al(url, "json"|"text") → içerik ya da null. Dönüş: eklenen dönemler
 export async function raporTamamla(F,cik,al){const son=sonDonem(F);if(!son||Date.now()-Date.parse(son)<125*864e5||!F.facts["us-gaap"])return [];
   const J=await al("https://data.sec.gov/submissions/CIK"+String(cik).padStart(10,"0")+".json","json"),ek=[];

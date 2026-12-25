@@ -6,8 +6,9 @@
 // Aynı dönem sonradan düzeltilse de İLK açıklanan değer kullanılır (ileriye bakmamak için).
 // Ortam: SEC_UA (SEC kuralı: "Ad e-posta" biçiminde tanıtıcı), CIKTI, SEC_SURE (dk)
 import fs from "node:fs";import path from "node:path";import {payOnar,payKaynak} from "./pay.mjs";
-import {raporTamamla} from "./belge.mjs";
+import {raporTamamla,korunur} from "./belge.mjs";
 const CIKTI=process.env.CIKTI||"data",UA=process.env.SEC_UA||"AlpharaVeri iletisim@example.com";
+const DUZELT=process.env.DUZELT!="0";// haftalık onarım: derlemede olmayan raporlar kendi belgesinden okunur (veri.yml, cumartesi)
 const T0=Date.now(),SURE=+(process.env.SEC_SURE||25)*60e3,bekle=ms=>new Promise(r=>setTimeout(r,ms)),dk=()=>((Date.now()-T0)/60e3).toFixed(1)+" dk";
 const oku=f=>{try{return JSON.parse(fs.readFileSync(path.join(CIKTI,f),"utf8"))}catch(e){return null}};
 const yaz=(f,o)=>{const p=path.join(CIKTI,f);fs.mkdirSync(path.dirname(p),{recursive:true});const s=JSON.stringify(o);if(fs.existsSync(p)&&fs.readFileSync(p,"utf8")===s)return false;fs.writeFileSync(p,s);return true};
@@ -133,13 +134,14 @@ if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
   const borsa={};try{const r=await fetch("https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true",{headers:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",Accept:"application/json"},signal:AbortSignal.timeout(60000)}),j=await r.json();
     for(const x of j?.data?.rows||[]){const f=+String(x.lastsale||"").replace(/[$,]/g,""),pd=+x.marketCap;if(f>0&&pd>0)borsa[x.symbol.trim().replace("/",".")]=pd/f}}catch(e){console.log("Nasdaq hisse listesi alınamadı:",e.message)}
   console.log("Borsadaki hisse sayısı: "+Object.keys(borsa).length+" şirket");yaz("borsa_pay.json",{guncel:new Date().toISOString(),kaynak:"Nasdaq",h:Object.fromEntries(LISTE.filter(h=>borsa[h.s]).map(h=>[h.s,Math.round(borsa[h.s])]))});
-  const L=[...LISTE.filter(h=>h.cik),...cikL],hata=[],dosya=s=>s.replace(/[^A-Za-z0-9.-]/g,"_"),durum=oku("sec_durum.json")||{};let n=0,yeni=0,son=0;const belge=[];
+  const L=[...LISTE.filter(h=>h.cik),...cikL],hata=[],dosya=s=>s.replace(/[^A-Za-z0-9.-]/g,"_"),durum=oku("sec_durum.json")||{};let n=0,yeni=0,son=0,korunan=0;const belge=[];
   // Sıra: hiç alınmamışlar, sonra en eski alınanlar. Her gün hepsi denenir; süre biterse kalanlar ertesi gün.
   L.sort((x,y)=>(durum[x.s]?.t||"").localeCompare(durum[y.s]?.t||""));
   const tekrar=async (u,tur="json")=>{for(let i=0;i<3;i++){try{const r=await fetch(u,{headers:{"User-Agent":UA,"Accept-Encoding":"gzip, deflate"},signal:AbortSignal.timeout(60000)});if(r.ok)return await r[tur]();if(r.status==404)return null;if(r.status==403)throw new Error("SEC 403 (User-Agent reddedildi)");await bekle(2000*(i+1))}catch(e){if(/403/.test(e.message))throw e;await bekle(2000*(i+1))}}throw new Error("indirilemedi")};
   let i=0;await Promise.all(Array.from({length:3},async()=>{while(i<L.length){const h=L[i++];if(Date.now()-T0>SURE){son++;continue}const t0=Date.now();
     try{const F=await tekrar("https://data.sec.gov/api/xbrl/companyfacts/CIK"+String(h.cik).padStart(10,"0")+".json");if(!F){hata.push(h.s+": SEC'te yok");continue}
-      let ek=[];try{ek=await raporTamamla(F,h.cik,async(u,t)=>{await bekle(350);return tekrar(u,t)});if(ek.length)belge.push(h.s+" "+ek.join(" "))}catch(e){hata.push(h.s+": rapor belgesi, "+e.message)}
+      let ek=[];if(DUZELT)try{ek=await raporTamamla(F,h.cik,async(u,t)=>{await bekle(350);return tekrar(u,t)});if(ek.length)belge.push(h.s+" "+ek.join(" "))}catch(e){hata.push(h.s+": rapor belgesi, "+e.message)}
+      if(korunur(oku("t/"+dosya(h.s)+".json"),F,ek)){korunan++;n++;durum[h.s]={...durum[h.s],t:new Date().toISOString()};continue}
       const o=donustur(F,{epsCarpan:{"BRK.B":1500}[h.s],sym:h.s,kur,bol:oku("f/"+dosya(h.s)+".json")?.b||[],guncelPay:borsa[h.s]});o.s=h.s;if(ek.length)o.belge=ek;if(yaz("t/"+dosya(h.s)+".json",o))yeni++;n++;durum[h.s]={t:new Date().toISOString(),q:(o.q.NetIncome||[]).length,a:(o.a.NetIncome||[]).length}}catch(e){hata.push(h.s+": "+e.message);if(/403/.test(e.message)){i=L.length}}
     await bekle(Math.max(0,350-(Date.now()-t0)))}}));// 3 paralel × ≥350 ms → saniyede ≤ ~9 istek (SEC sınırı 10)
   yaz("sec_durum.json",durum);
@@ -148,6 +150,7 @@ if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
   for(const h of LISTE){const f=dosya(h.s),t=oku("t/"+f+".json"),fy=OZ[f]?.[0];if(!t||!fy)continue;try{TM[h.s]=temelOzet(t,fy,oku("f/"+f+".json")?.b||[])}catch(e){}}
   yaz("temel.json",{guncel:new Date().toISOString(),alan:["pd","fk","pddd","roe","netMarj","satisBuy","karBuy","borcOzk","sonBilanco","acik"],h:TM});
   console.log(`SEC bitti · ${dk()} · ${n}/${L.length} şirket, ${yeni} dosya değişti, süreden kalan ${son}, hata ${hata.length}`);if(hata.length)console.log(hata.slice(0,25).join("\n"));
+  if(korunan)console.log("Önceki haftalık onarımı korunan şirket: "+korunan);
   if(belge.length)console.log("Raporun kendi belgesinden tamamlanan: "+belge.join(", "));
   const M2=oku("meta.json");M2.sec={guncel:new Date().toISOString(),n,hata:hata.slice(0,40)};yaz("meta.json",M2);
 }
