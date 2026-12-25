@@ -1,6 +1,6 @@
 // ABD verisinin denetimi (her gece) ve otomatik düzeltmesi (haftada bir, cumartesi; DUZELT=0 iken yalnız denetim) (veri.yml, son adım). Ayrıntı: README.
 //  1) Son işlem günü ya da aradaki bir günü eksik hisse → Nasdaq'ın günlük geçmişinden tamamlanır (son.json, ozet.json).
-//  2) Hisse sayısı, satış gibi bilanço hataları → veri/pay.mjs ve veri/sec.mjs her çalışmada onarır; burada sayılır.
+//  2) Hisse sayısı, satış gibi bilanço hataları → veri/pay.mjs ve veri/sec.mjs haftalık çalışmada onarır; burada sayılır.
 //  3) Yine de düzelmeyenler meta.json'a yazılır: denetim {t, sorun:[], bilgi:[], duzeltme:[]}; uygulama "Veri sağlığı" kartında gösterir.
 // Tek başına: node veri/denetim.mjs (AG=0: ağa çıkmadan yalnız denetim)
 import fs from "node:fs";import path from "node:path";import {pathToFileURL} from "node:url";

@@ -1,4 +1,4 @@
-// SEC bilançolarındaki hisse sayısı hatalarını onarır (veri/sec.mjs her çalışmada kullanır; ağa çıkmaz).
+// SEC bilançolarındaki hisse sayısı hatalarını onarır (veri/sec.mjs haftalık onarımda, cumartesi kullanır; ağa çıkmaz). Diğer geceler payKoru.
 // Şirketlerin beyanlarında sık görülen hatalar: bin/milyon hatası (YUM 2016/9 bir milyon kat, GRMN 2016 bin kat), kuruluş dönemi yer tutucuları (1, 100, 1000 hisse),
 // eksik yazılan kapak (WFC 2023/6) ve dönem sonu ile bildirim günü arasındaki bölünme (GOOG 2022/6, WMT 2024/1: sayı bölünmüş hâliyle yazılır, dönem sonu ise öncesidir).
 // Yöntem: aynı dönem için dört ayrı sayı vardır (kapak, bilanço, ortalama hisse, net kâr ÷ hisse başı kâr). Hepsi bugünkü bölünme ölçeğine getirilir;
@@ -36,6 +36,16 @@ export function payOnar(K, bol = [], guncel = null) {
   // Hiçbir kaynakla doğrulanamayan dönem yazılmaz (uygulama bir önceki dönemin sayısını kullanır)
   for (const [d, v] of bos) { not.push([d, v, null, "çıkarıldı"]); supheli.push([d, v]); }
   return { pay, not, supheli };
+}
+
+// Onarımsız geceler: arşivdeki dönemlerin (haftalık onarımdan geçmiş) sayısı aynen kalır, çıkarılmış olanlar geri gelmez. Yeni dönemin beyan edilen sayısı
+// yalnız bir önceki dönemle uyumluysa yazılır; değilse hafta sonu onarımına kadar boş kalır (uygulama önceki dönemin sayısını kullanır).
+export function payKoru(K, eski, bol = []) {
+  const pay = new Map([...(eski.a?.OrdinarySharesNumber || []), ...(eski.q?.OrdinarySharesNumber || [])].map(x => [x[0], x[1]])), var_ = new Set(["q", "a"].flatMap(t => Object.values(eski[t] || {}).flatMap(L => L.map(x => x[0])))), bekleyen = [];
+  const F = d => bol.filter(b => b[1] > 0 && b[2] > 0 && !uy(b[1], b[2], 1.02) && b[0] > Date.parse(d) / GUN).reduce((p, b) => p * b[1] / b[2], 1);
+  for (const d of [...K.keys()].sort()) { if (var_.has(d) || pay.has(d)) continue; const v = SIRA.map(t => K.get(d)[t]?.[0]).find(v => v > 0), o = [...pay.keys()].filter(x => x < d).sort().at(-1); if (!v) continue;
+    if (!o || uy(v * F(d), pay.get(o) * F(o))) pay.set(d, v); else bekleyen.push([d, v]); }
+  return { pay, not: eski.onarim?.pay || [], bekleyen };
 }
 
 // SEC companyfacts → payOnar'ın beklediği kaynak tablosu. Aynı dönemin ilk gönderilen değeri kullanılır; kapakta birden fazla gün varsa en sonuncusu
