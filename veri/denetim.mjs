@@ -1,4 +1,4 @@
-// ABD verisinin gece denetimi ve otomatik düzeltmesi (veri.yml, son adım). Ayrıntı: README.
+// ABD verisinin denetimi (her gece) ve otomatik düzeltmesi (haftada bir, cumartesi; DUZELT=0 iken yalnız denetim) (veri.yml, son adım). Ayrıntı: README.
 //  1) Son işlem günü ya da aradaki bir günü eksik hisse → Nasdaq'ın günlük geçmişinden tamamlanır (son.json, ozet.json).
 //  2) Hisse sayısı, satış gibi bilanço hataları → veri/pay.mjs ve veri/sec.mjs her çalışmada onarır; burada sayılır.
 //  3) Yine de düzelmeyenler meta.json'a yazılır: denetim {t, sorun:[], bilgi:[], duzeltme:[]}; uygulama "Veri sağlığı" kartında gösterir.
@@ -37,5 +37,5 @@ export async function tamamla(C="data"){const M=oku(C,"meta.json"),S=oku(C,"son.
       const z=O?.h?.[f],c=y.c.at(-1),k=[...(x?.c||[]),...y.c];if(z&&y.t.at(-1)>z[1]){z[0]=c;z[1]=y.t.at(-1);z[2]=Math.round((c/k.at(-2)-1)*1e4)/100}}catch(e){console.log(s+": Nasdaq geçmişi alınamadı ("+e.message+")")}await new Promise(r=>setTimeout(r,400))}
   if(not.length){fs.writeFileSync(path.join(C,"son.json"),JSON.stringify(S));if(O)fs.writeFileSync(path.join(C,"ozet.json"),JSON.stringify(O))}
   return not.length?["Nasdaq'tan tamamlanan fiyat: "+not.join(", ")]:[]}
-if(process.argv[1]&&import.meta.url==pathToFileURL(process.argv[1]).href){const C=process.env.CIKTI||"data";let d=[];if(process.env.AG!="0")try{d=await tamamla(C)}catch(e){console.log("tamamlama: "+e.message)}
+if(process.argv[1]&&import.meta.url==pathToFileURL(process.argv[1]).href){const C=process.env.CIKTI||"data";let d=[];if(process.env.AG!="0"&&process.env.DUZELT!="0")try{d=await tamamla(C)}catch(e){console.log("tamamlama: "+e.message)}
   const R=denetle(C,d);for(const [k,A] of [["SORUN",R.sorun],["bilgi",R.bilgi],["düzeltildi",R.duzeltme]])for(const x of A)console.log(k+" · "+x);const m=oku(C,"meta.json");m.denetim=R;fs.writeFileSync(path.join(C,"meta.json"),JSON.stringify(m))}

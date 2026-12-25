@@ -9,7 +9,7 @@ Alphara uygulamasının ABD borsası bölümü için herkese açık veri deposu.
 - `data/haber.json`: SEC EDGAR'dan son 60 günün 8-K, 10-Q ve 10-K bildirimleri ile kâr açıklaması günleri (takvim tahmini için)
 - `data/t/SEMBOL.json`: SEC bilançoları. `onarim.pay` / `onarim.satis`: düzeltilen hisse sayıları ve satış tutarları [dönem, eski, yeni, neden]; `belge`: SEC derlemesinde olmayıp raporun kendi XBRL belgesinden okunan dönemler
 - `data/borsa_pay.json`: Nasdaq'a göre bugünkü hisse sayısı (hisse sayısını doğrulamak için)
-- `meta.json` içindeki `denetim`: her gece çalışan `veri/denetim.mjs` sonucu. Eksik günler Nasdaq'tan tamamlanır (`duzeltme`), düzeltilemeyenler `sorun` ve `bilgi` olarak yazılır
+- `meta.json` içindeki `denetim`: her gece çalışan `veri/denetim.mjs` sonucu. Onarım haftada birdir (cumartesi): eksik bilançolar raporun belgesinden, eksik günler Nasdaq'tan tamamlanır (`duzeltme`), düzeltilemeyenler `sorun` ve `bilgi` olarak yazılır
 - `data/f/SEMBOL.json`: 10 yıllık günlük fiyat (bu aydan önceki kısım), temettü ve bölünmeler
 
 Fiyatlar dolar cinsinden, bölünmeye göre düzeltilmiş, temettü düzeltmesi yok. Kaynaklar: Yahoo Finance (fiyat), Wikipedia (S&P 500 ve Nasdaq 100 listeleri). Kişisel kullanım içindir; yatırım tavsiyesi değildir.
