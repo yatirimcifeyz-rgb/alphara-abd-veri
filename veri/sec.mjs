@@ -78,8 +78,9 @@ function akis(F,etiketler){const q=new Map(),a=new Map(),yq=new Map(),ya=new Map
 // uyuşan diğer etiketin değeri alınır. Uyuşan yoksa dokunulmaz.
 export function etiketOnar(m,y){const D=[...m.keys()].sort(),not=[];for(let i=1;i<D.length-1;i++){const v=m.get(D[i])[0],o=m.get(D[i-1])[0],s=m.get(D[i+1])[0];if(!(o>0&&s>0)||!(o/s<3&&s/o<3))continue;const r=Math.sqrt(o*s);if(v>r/4&&v<r*4)continue;
     const z=(y.get(D[i])||[]).filter(x=>x[0]>r/2&&x[0]<r*2).sort((a,b)=>Math.abs(Math.log(a[0]/r))-Math.abs(Math.log(b[0]/r)))[0];if(z){not.push([D[i],v,z[0]]);m.set(D[i],z)}}return not}
-// Onarımsız geceler: haftalık onarımda düzeltilmiş satış tutarları (not: [[dönem, ham, düzeltilmiş]]) ham tutar değişmediyse yeniden uygulanır
-export function satisKoru(m,not){return (not||[]).filter(([d,ham,v])=>{const x=m.get(d);if(!x||x[0]!==ham)return false;m.set(d,[v,...x.slice(1)]);return true})}
+// Onarımsız geceler: haftalık onarımda düzeltilmiş satış tutarları (not: [[dönem, ham, düzeltilmiş]]) ham tutar değişmediyse yeniden uygulanır.
+// arsiv: aynı türün (çeyrek ya da yıllık) arşivdeki satışı; LHX ve ORCL'de aynı güne denk gelen doğru yıllık tutar çeyreğin düzeltmesiyle ezilmesin
+export function satisKoru(m,not,arsiv){const A=new Map(arsiv||[]);return (not||[]).filter(([d,ham,v])=>{const x=m.get(d);if(!x||x[0]!==ham||A.get(d)!==v)return false;m.set(d,[v,...x.slice(1)]);return true})}
 function stok(F,etiketler,birim="USD"){const m=new Map();for(const et of etiketler)for(const x of kayitlar(F,et,birim)){if(x.start)continue;const f=gun(x.filed)-gun(x.end);if(f<0||f>130)continue;if(!m.has(x.end))m.set(x.end,[x.val,x.filed])}return m}
 // Net kâr ÷ seyreltilmiş hisse başı kâr: yalnız Berkshire için (diğerlerinde veri/pay.mjs dört kaynağı karşılaştırır)
 function payEps(F){const ni=new Map(kayitlar(F,"NetIncomeLoss","USD").filter(x=>x.start).map(x=>[x.start+"|"+x.end,x.val])),t=new Map();
@@ -92,7 +93,7 @@ export const adsOran=(s,d)=>(ADS[s]||[]).find(x=>d<x[0])?.[1]||1;
 export function donustur(F,opt={}){F._para=opt.kur?paraBirimi(F):"USD";F._kur=d=>opt.kur(F._para,d);if(F._para!="USD"&&!(opt.kur(F._para,new Date().toISOString().slice(0,10))>0))throw new Error("kur yok: "+F._para);
   const o={a:{},q:{},f:{},kaynak:"SEC",cik:F.cik,ad:F.entityName};
   const satisNot=[],qSon=new Set(),aSon=new Set(),put=(tur,k,d,v)=>{if(v==null||!isFinite(v))return;(o[tur][k]=o[tur][k]||[]).push([d,v])};
-  for(const [k,et] of Object.entries(AKIS)){const {q,a,yq,ya}=akis(F,et),s=ISARET[k]||1;if(k=="TotalRevenue"){const n=opt.eski?[...satisKoru(q,opt.eski.onarim?.satis),...satisKoru(a,opt.eski.onarim?.satis)]:[...etiketOnar(q,yq),...etiketOnar(a,ya)];if(n.length)satisNot.push(...n)}for(const [d,[v,f]] of q){put("q",k,d,v*s);qSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}for(const [d,[v,f]] of a){put("a",k,d,v*s);aSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}}
+  for(const [k,et] of Object.entries(AKIS)){const {q,a,yq,ya}=akis(F,et),s=ISARET[k]||1;if(k=="TotalRevenue"){const n=opt.eski?[...satisKoru(q,opt.eski.onarim?.satis,opt.eski.q.TotalRevenue),...satisKoru(a,opt.eski.onarim?.satis,opt.eski.a.TotalRevenue)]:[...etiketOnar(q,yq),...etiketOnar(a,ya)];if(n.length)satisNot.push(...n)}for(const [d,[v,f]] of q){put("q",k,d,v*s);qSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}for(const [d,[v,f]] of a){put("a",k,d,v*s);aSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}}
   const ST={};for(const [k,et] of Object.entries(STOK))ST[k]=stok(F,et,k=="SharesBS"?"shares":"USD");
   for(const d of new Set([...qSon,...aSon])){const tur=[...(qSon.has(d)?["q"]:[]),...(aSon.has(d)?["a"]:[])];const g=k=>ST[k].get(d)?.[0];
     for(const t of tur){for(const k of ["CurrentAssets","CashAndCashEquivalents","ShortTermInvestments","AccountsReceivable","Inventory","NetPPE","TotalAssets","CurrentLiabilities","AccountsPayable","LongTermDebt","StockholdersEquity","TotalEquity","TotalLiabilitiesNetMinorityInterest","RetainedEarnings"])put(t,k,d,g(k));
@@ -100,7 +101,7 @@ export function donustur(F,opt={}){F._para=opt.kur?paraBirimi(F):"USD";F._kur=d=
       const dc=ST.DebtCurrent.get(d)?.[0],lc=g("CurrentDebt"),sb=g("ShortBorrow");if(dc!=null)put(t,"CurrentDebt",d,dc);else if(lc!=null||sb!=null)put(t,"CurrentDebt",d,(lc||0)+(sb||0));
       if(g("TotalLiabilitiesNetMinorityInterest")==null&&g("TotalAssets")!=null&&g("TotalEquity")!=null)put(t,"TotalLiabilitiesNetMinorityInterest",d,g("TotalAssets")-g("TotalEquity"))}}
   // Sınıflı yapılarda (A/B) fiyatı alınan sınıfın karşılığı: Berkshire'ın hisse başı kârı A sınıfı içindir, 1 A = 1.500 B
-  const P=opt.epsCarpan?{pay:new Map([...payEps(F)].map(([d,v])=>[d,v*opt.epsCarpan])),not:[]}:opt.eski?payKoru(payKaynak(F,d=>adsOran(opt.sym,d)),opt.eski,opt.bol||[]):payOnar(payKaynak(F,d=>adsOran(opt.sym,d)),opt.bol||[],opt.guncelPay);
+  const P=opt.eski&&opt.epsCarpan?payKoru(new Map([...payEps(F)].map(([d,v])=>[d,{eps:[v*opt.epsCarpan]}])),opt.eski,opt.bol||[]):opt.epsCarpan?{pay:new Map([...payEps(F)].map(([d,v])=>[d,v*opt.epsCarpan])),not:[]}:opt.eski?payKoru(payKaynak(F,d=>adsOran(opt.sym,d)),opt.eski,opt.bol||[]):payOnar(payKaynak(F,d=>adsOran(opt.sym,d)),opt.bol||[],opt.guncelPay);
   const son=[...qSon,...aSon].sort().at(-1),sonP=[...P.pay.keys()].sort().at(-1);
   // SEC'te hisse sayısı hiç ya da 400 günden beri yoksa (ERIE, STZ, Visa: sınıf bazında yazıyorlar) son döneme borsanın sayısı konur
   if(!opt.eski&&opt.guncelPay>0&&son&&(!sonP||Date.parse(son)-Date.parse(sonP)>400*GUN)){P.pay.set(son,opt.guncelPay/(opt.bol||[]).filter(b=>b[0]>Date.parse(son)/GUN).reduce((p,b)=>p*b[1]/b[2],1));P.not.push([son,null,Math.round(P.pay.get(son)),"borsa"])}
