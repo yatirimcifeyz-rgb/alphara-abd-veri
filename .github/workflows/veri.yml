@@ -51,6 +51,13 @@ jobs:
       - name: Strateji testi özeti
         continue-on-error: true
         run: node veri/bt.mjs
+      - name: Fırsatlar (trading skill'leri)
+        timeout-minutes: 6
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/skill"
+          "$RUNNER_TEMP/skill/bin/pip" install -q -r veri/skill/gereksinim.txt
+          PYTHONDONTWRITEBYTECODE=1 "$RUNNER_TEMP/skill/bin/python" veri/skill/firsat.py data
       - name: Veri denetimi (cumartesi eksikleri de tamamlar)
         timeout-minutes: 5
         continue-on-error: true
