@@ -50,6 +50,11 @@ jobs:
           node veri/kripto_denetim.mjs
         env:
           ELLE: ${{ github.event.inputs.capraz }}
+      - name: Vadeli işlem ve zincir üstü veriler
+        if: github.event.inputs.sadece_gecmis != '1'
+        timeout-minutes: 5
+        continue-on-error: true
+        run: node veri/kripto_zincir.mjs
       - name: Kaydet
         if: always()
         run: |
