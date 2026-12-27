@@ -38,6 +38,11 @@ jobs:
       - name: Teknik, risk, korelasyon ve döngü ölçüleri
         if: github.event.inputs.sadece_gecmis != '1'
         run: node veri/kripto_analiz.mjs
+      - name: Vadeli işlem ve zincir üstü veriler
+        if: github.event.inputs.sadece_gecmis != '1'
+        timeout-minutes: 5
+        continue-on-error: true
+        run: node veri/kripto_zincir.mjs
       - name: Kaydet
         if: always()
         run: |
