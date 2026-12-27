@@ -8,7 +8,7 @@ export const YENI_KOD = { ADS: "BFH", ARNC: "HWM", DPS: "KDP", DWDP: "DD", FBHS:
 // O günden önceki raporlar önceki numaradan alınır (yeni numaranın o günden önceki kayıtları boş kabuk şirkete ya da başka şirkete aittir), sonrakiler yenisinden.
 export const ONCEKI = {
   APA: [[6769, "2021-03-01"]], AVGO: [[1441634, "2016-02-01"], [1649338, "2018-04-04"]], BG: [[1144519, "2023-11-01"]], BLK: [[1364742, "2024-10-01"]],
-  CI: [[701221, "2018-12-20"]], DIS: [[1001039, "2019-03-20"]], FTI: [[1135152, "2017-01-17"]], LIN: [[884905, "2018-10-31"]], MRVL: [[1058057, "2021-04-20"]],
+  HFC: [[48039, "2022-03-14"]], CI: [[701221, "2018-12-20"]], DIS: [[1001039, "2019-03-20"]], FTI: [[1135152, "2017-01-17"]], LIN: [[884905, "2018-10-31"]], MRVL: [[1058057, "2021-04-20"]],
   SKYD: [[813828, "2025-08-07"]], VTRS: [[1623613, "2020-11-16"]], XOM: [[34088, "2026-07-01"]], XRX: [[108772, "2019-07-31"]],
 };
 // F: yeni numaranın companyfacts kaydı (yerinde değişir) · E: önceki numaraların kayıtları, T sırasıyla
@@ -42,9 +42,11 @@ export function satisTutar(q, a, yq, ya) {
     const c = D.filter(d => d <= y && G(y) - G(d) < 340); if (c.length != 4 || G(y) - G(c[3]) > 5) continue;
     const S = c.map(d => [q.get(d), ...(yq.get(d) || [])].slice(0, 5)), Y = [a.get(y), ...(ya.get(y) || [])].slice(0, 5), top = c.reduce((p, d) => p + q.get(d)[0], 0);
     if (!Y[0][0] || Math.abs(top / Y[0][0] - 1) <= 0.02) continue;
+    // Yeni çeyrekler artı olmalı ve birbirinden eskisinden belirgin daha çok sapmamalı (sonradan düzeltilmiş kümülatiflerden çıkan sahte çeyrek seçilmesin: AAP 2024/10)
+    const yay = L => Math.min(...L) > 0 ? Math.max(...L) / Math.min(...L) : Infinity, sinir = Math.max(1.5, yay(S.map(s => s[0][0])) * 1.05), uygun = sec => yay(sec.map((k, i) => S[i][k][0])) <= sinir;
     let en = null;
     Y.forEach((yy, yi) => { if (!(yy[0] > 0)) return;
-      const gez = (i, t, n, sec) => { if (en && n >= en.n) return; if (i == 4) { if (Math.abs(t / yy[0] - 1) <= 0.01) en = { n, sec: sec.slice(), yi }; return; }
+      const gez = (i, t, n, sec) => { if (en && n >= en.n) return; if (i == 4) { if (Math.abs(t / yy[0] - 1) <= 0.01 && uygun(sec)) en = { n, sec: sec.slice(), yi }; return; }
         S[i].forEach((v, k) => { sec[i] = k; gez(i + 1, t + v[0], n + (k ? 1 : 0), sec); }); };
       gez(0, 0, yi ? 1 : 0, []); });
     if (!en) continue;
@@ -58,4 +60,11 @@ export function satisTutar(q, a, yq, ya) {
 export function sifirKirp(B) {
   let s = -1, n = 0; const W = 20; for (let i = 0; i < B.length; i++) { if (!B[i][5]) n++; if (i >= W && !B[i - W][5]) n--; if (n > 5 && !B[i][5]) s = i; }
   return s < 0 || B.length - s < 60 ? B : B.slice(s + 1);
+}
+
+// Satış etiketi şirkette yan bir geliri gösteriyorsa (CPT: "Revenues" 13 milyon, kira geliri 1,6 milyar) atlanır: aynı yılların çoğunda
+// başka bir etiketin onda birinden küçük olan etiket. L: [[etiket, Map(yıl sonu → tutar)]]. Dönüş: atlanacak etiketler
+export function kucukEtiket(L) {
+  const at = new Set(); for (const [e, m] of L) { let n = 0, k = 0; for (const [d, v] of m) { const b = Math.max(...L.filter(x => x[0] != e).map(x => x[1].get(d) || 0)); if (b > 0) { n++; if (v < b / 10) k++; } } if (n >= 3 && k > n * 0.7) at.add(e); }
+  return at;
 }

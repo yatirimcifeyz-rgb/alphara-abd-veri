@@ -6,7 +6,7 @@
 // Aynı dönem sonradan düzeltilse de İLK açıklanan değer kullanılır (ileriye bakmamak için).
 // Ortam: SEC_UA (SEC kuralı: "Ad e-posta" biçiminde tanıtıcı), CIKTI, SEC_SURE (dk)
 import fs from "node:fs";import path from "node:path";import {payOnar,payKaynak,payKoru} from "./pay.mjs";
-import {raporTamamla,korunur} from "./belge.mjs";import {ONCEKI,YENI_KOD,birlestir,bankaGelir,satisTutar} from "./gecmis.mjs";
+import {raporTamamla,korunur} from "./belge.mjs";import {ONCEKI,YENI_KOD,birlestir,bankaGelir,satisTutar,kucukEtiket} from "./gecmis.mjs";
 const CIKTI=process.env.CIKTI||"data",UA=process.env.SEC_UA||"AlpharaVeri iletisim@example.com";
 const DUZELT=process.env.DUZELT!="0";// haftalık onarım (veri.yml, cumartesi): derlemede olmayan raporlar, hisse sayısı ve satış hataları; diğer geceler önceki onarımlar korunur
 const T0=Date.now(),SURE=+(process.env.SEC_SURE||25)*60e3,bekle=ms=>new Promise(r=>setTimeout(r,ms)),dk=()=>((Date.now()-T0)/60e3).toFixed(1)+" dk";
@@ -15,7 +15,7 @@ const yaz=(f,o)=>{const p=path.join(CIKTI,f);fs.mkdirSync(path.dirname(p),{recur
 
 // Alphara kalemi → SEC us-gaap (yabancı şirketlerde ifrs-full) etiketleri (öncelik sırasıyla; dönem bazında ilk bulunan kullanılır)
 export const AKIS={
-  TotalRevenue:["AlpharaBankaGeliri","Revenues","RevenueFromContractWithCustomerExcludingAssessedTax","RevenueFromContractWithCustomerIncludingAssessedTax","SalesRevenueNet","SalesRevenueGoodsNet","SalesRevenueServicesNet","RevenuesNetOfInterestExpense","RegulatedAndUnregulatedOperatingRevenue","ElectricUtilityRevenue","OperatingLeasesIncomeStatementLeaseRevenue","RealEstateRevenueNet","InterestAndDividendIncomeOperating","Revenue"],
+  TotalRevenue:["AlpharaBankaGeliri","Revenues","RevenueFromContractWithCustomerExcludingAssessedTax","RevenueFromContractWithCustomerIncludingAssessedTax","SalesRevenueNet","SalesRevenueGoodsNet","SalesRevenueServicesNet","RevenuesNetOfInterestExpense","RegulatedAndUnregulatedOperatingRevenue","ElectricUtilityRevenue","OperatingLeasesIncomeStatementLeaseRevenue","OperatingLeaseLeaseIncome","RealEstateRevenueNet","InterestAndDividendIncomeOperating","Revenue"],
   CostOfRevenue:["CostOfRevenue","CostOfGoodsAndServicesSold","CostOfGoodsSold","CostOfServices","CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization","CostOfSales"],
   GrossProfit:["GrossProfit"],
   MarketingExp:["SellingAndMarketingExpense","MarketingAndAdvertisingExpense","AdvertisingExpense"],
@@ -94,7 +94,8 @@ export const adsOran=(s,d)=>(ADS[s]||[]).find(x=>d<x[0])?.[1]||1;
 export function donustur(F,opt={}){F._para=opt.kur?paraBirimi(F):"USD";F._kur=d=>opt.kur(F._para,d);if(F._para!="USD"&&!(opt.kur(F._para,new Date().toISOString().slice(0,10))>0))throw new Error("kur yok: "+F._para);
   const o={a:{},q:{},f:{},kaynak:"SEC",cik:F.cik,ad:F.entityName};
   bankaGelir(F);const satisNot=[],qSon=new Set(),aSon=new Set(),put=(tur,k,d,v)=>{if(v==null||!isFinite(v))return;(o[tur][k]=o[tur][k]||[]).push([d,v])};
-  for(const [k,et] of Object.entries(AKIS)){const {q,a,yq,ya}=akis(F,et),s=ISARET[k]||1;if(k=="TotalRevenue"){const n=opt.eski?[...satisKoru(q,opt.eski.onarim?.satis,opt.eski.q.TotalRevenue),...satisKoru(a,opt.eski.onarim?.satis,opt.eski.a.TotalRevenue)]:[...etiketOnar(q,yq),...etiketOnar(a,ya)];if(n.length)satisNot.push(...n);const t=satisTutar(q,a,yq,ya);if(t.length)o.satisTutar=t}for(const [d,[v,f]] of q){put("q",k,d,v*s);qSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}for(const [d,[v,f]] of a){put("a",k,d,v*s);aSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}}
+  const yil=et=>new Map(kayitlar(F,et,"USD").filter(x=>x.start&&YILLIK.test(x.form)&&gun(x.end)-gun(x.start)>=350&&gun(x.end)-gun(x.start)<=380).map(x=>[x.end,x.val])),atla=kucukEtiket(AKIS.TotalRevenue.map(e=>[e,yil(e)]).filter(x=>x[1].size));
+  for(const [k,et0] of Object.entries(AKIS)){const et=k=="TotalRevenue"?et0.filter(e=>!atla.has(e)):et0,{q,a,yq,ya}=akis(F,et),s=ISARET[k]||1;if(k=="TotalRevenue"){const n=opt.eski?[...satisKoru(q,opt.eski.onarim?.satis,opt.eski.q.TotalRevenue),...satisKoru(a,opt.eski.onarim?.satis,opt.eski.a.TotalRevenue)]:[...etiketOnar(q,yq),...etiketOnar(a,ya)];if(n.length)satisNot.push(...n);const t=satisTutar(q,a,yq,ya);if(t.length)o.satisTutar=t}for(const [d,[v,f]] of q){put("q",k,d,v*s);qSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}for(const [d,[v,f]] of a){put("a",k,d,v*s);aSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}}
   const ST={};for(const [k,et] of Object.entries(STOK))ST[k]=stok(F,et,k=="SharesBS"?"shares":"USD");
   for(const d of new Set([...qSon,...aSon])){const tur=[...(qSon.has(d)?["q"]:[]),...(aSon.has(d)?["a"]:[])];const g=k=>ST[k].get(d)?.[0];
     for(const t of tur){for(const k of ["CurrentAssets","CashAndCashEquivalents","ShortTermInvestments","AccountsReceivable","Inventory","NetPPE","TotalAssets","CurrentLiabilities","AccountsPayable","LongTermDebt","StockholdersEquity","TotalEquity","TotalLiabilitiesNetMinorityInterest","RetainedEarnings"])put(t,k,d,g(k));

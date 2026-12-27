@@ -1,5 +1,5 @@
 // Hesap testleri (ağa çıkmaz): node veri/test.mjs
-import assert from "node:assert/strict";import {birlestir,bankaGelir,satisTutar,sifirKirp} from "./gecmis.mjs";import {birimDuzelt,cgOku,eskiOku,kaba,onceEkle} from "./kripto_gecmis_onar.mjs";import {fiyatKarsi,tabloOku} from "./capraz.mjs";import {iliski} from "./kripto_denetim.mjs";
+import assert from "node:assert/strict";import {birlestir,bankaGelir,satisTutar,sifirKirp,kucukEtiket} from "./gecmis.mjs";import {birimDuzelt,cgOku,eskiOku,kaba,onceEkle} from "./kripto_gecmis_onar.mjs";import {fiyatKarsi,tabloOku} from "./capraz.mjs";import {iliski} from "./kripto_denetim.mjs";
 import {donustur} from "./sec.mjs";
 const k=(end,val,filed,start)=>({end,val,filed,form:"10-Q",accn:"a"+filed,...(start?{start}:{})}),paket=(e,L)=>({facts:{"us-gaap":{[e]:{units:{USD:L}}}}});
 {const F=birlestir(paket("Assets",[k("2018-12-31",1,"2019-02-01"),k("2019-06-30",20,"2019-08-01")]),[paket("Assets",[k("2018-12-31",10,"2019-02-02"),k("2019-06-30",99,"2019-08-02")])],[[1,"2019-03-20"]]);
@@ -7,6 +7,9 @@ const k=(end,val,filed,start)=>({end,val,filed,form:"10-Q",accn:"a"+filed,...(st
 {const q=new Map([["2020-03-31",[10,"","","A"]],["2020-06-30",[10,"","","A"]],["2020-09-30",[10,"","","A"]],["2020-12-31",[10,"","","A"]]]),a=new Map([["2020-12-31",[24,"","","B"]]]),yq=new Map([...q.keys()].map(d=>[d,[[6,"","","B"]]]));
   assert.deepEqual(satisTutar(q,a,yq,new Map()),["2020-12-31"]);assert.equal([...q.values()].reduce((p,x)=>p+x[0],0),24);
   const q2=new Map([...q].map(([d])=>[d,[10,"","","A"]]));assert.deepEqual(satisTutar(q2,new Map(a),new Map(),new Map()),[]);assert.equal(q2.get("2020-03-31")[0],10)}
+{const D=["2020","2021","2022"],m=v=>new Map(D.map(d=>[d,v]));assert.deepEqual([...kucukEtiket([["A",m(13)],["B",m(1600)]])],["A"]);assert.equal(kucukEtiket([["A",m(900)],["B",m(1600)]]).size,0)}
+// Toplamı tutan ama çeyrekleri bozan seçim yapılmaz
+{const q=new Map(["03-31","06-30","09-30","12-31"].map(d=>["2024-"+d,[10,"","","A"]])),yq=new Map([["2024-09-30",[[1,"","","A"]]]]);assert.deepEqual(satisTutar(q,new Map([["2024-12-31",[31,"","","A"]]]),yq,new Map()),[])}
 {const L=[1,2,3,4].map(i=>k(`2020-0${i}-28`,i,"x"+i,`2020-0${i}-01`)),F={facts:{"us-gaap":{InterestIncomeExpenseNet:{units:{USD:L}},NoninterestIncome:{units:{USD:L}}}}};assert.equal(bankaGelir(F),4);assert.equal(F.facts["us-gaap"].AlpharaBankaGeliri.units.USD[3].val,8)}
 // 16 haftalık dördüncü çeyrek (COST): yıllık − 36 hafta
 {const s="2023-09-04",y=(e,v,f,form="10-Q")=>({start:s,end:e,val:v,filed:f,form,accn:f}),F={cik:1,entityName:"T",facts:{"us-gaap":{NetIncomeLoss:{units:{USD:[y("2023-11-26",10,"2023-12-20"),y("2024-02-18",22,"2024-03-13"),y("2024-05-12",35,"2024-06-06"),y("2024-09-01",55,"2024-10-09","10-K")]}}}}};

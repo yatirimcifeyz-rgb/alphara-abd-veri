@@ -26,6 +26,9 @@ export function denetle(C="data",duzeltme=[]){const sorun=[],bilgi=[],M=oku(C,"m
   ekle("Bilançosu olmayan hisse",bilYok,5);ekle("Bilançosu 200 günden eski hisse",eski,L.length*0.03);ekle("Piyasa değeri hesaplanamayan hisse",payYok,5);
   // Birleşme, sınıflı hisse ya da son bilançodan sonraki sermaye değişikliği yüzünden olabilir; bilanço yayımlanınca kendiliğinden düzelir
   ekle("Piyasa değeri Nasdaq'tan %30'dan çok farklı hisse",fark,L.length*0.03);
+  // Haftalık ikinci kaynak karşılaştırması (veri/capraz.mjs). Tek tük gün farkı iki kaynağın yuvarlamasıdır; bir hissede günlerin %3'ünden çoğu tutmuyorsa sorundur
+  const Z=oku(C,"capraz.json");if(Z?.hisse){const z=Z.fark.filter(f=>f[1]>Z.gun/Z.hisse*0.03).map(f=>f[0]+" "+f[1]);ekle("Fiyatı Nasdaq ile tutmayan hisse",z,3);
+    bilgi.push(`Nasdaq ile karşılaştırma (${Z.t.slice(0,10)}, ${Z.yil} yıl): ${Z.hisse} hissenin ${Z.gun.toLocaleString("tr-TR")} gününden ${Z.farkGun.toLocaleString("tr-TR")} tanesi farklı; ${Z.bilSay.toLocaleString("tr-TR")} bilanço tutarından ${(Z.satis.length+Z.kar.length).toLocaleString("tr-TR")} tanesi farklı (çoğu bankalarda gelir tanımı ve sonradan düzeltilmiş yıllar)`)}
   if(M.eksik?.length)ekle("Fiyatı alınamayan hisse",M.eksik,3);
   if(onar.length)duzeltme=[...duzeltme,"Hisse sayısı hatası onarılan şirket: "+onar.length+" ("+onar.slice(0,8).join(", ")+(onar.length>8?"…":"")+")"];if(belge.length)duzeltme=[...duzeltme,"SEC derlemesinde olmayan bilançosu raporun kendisinden tamamlanan şirket: "+belge.length+" ("+belge.slice(0,8).join(", ")+(belge.length>8?"…":"")+")"];if(satis)duzeltme=[...duzeltme,"Satış tutarı onarılan şirket: "+satis];
   return {t:new Date().toISOString(),sorun,bilgi,duzeltme,hisse:L.length,sonGun:g2(son)}}
