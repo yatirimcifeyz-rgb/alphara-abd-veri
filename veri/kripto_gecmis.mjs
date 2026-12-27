@@ -6,7 +6,7 @@
 import fs from "node:fs";import path from "node:path";
 const CIKTI=process.env.CIKTI||"data/kripto",UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36",API="https://data-api.binance.vision/api/v3/";
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
-async function getR(url,den=4){let son="";for(let i=0;i<den;i++){try{const r=await fetch(url,{headers:{"User-Agent":UA,Accept:"application/json"},signal:AbortSignal.timeout(30000)});if(r.ok)return await r.json();if(r.status==400||r.status==404)return null;son="HTTP "+r.status;if(r.status==429||r.status==418)await bekle(20000*(i+1))}catch(e){son=e.message}await bekle(1500*(i+1))}throw new Error(url.slice(0,90)+" ("+son+")")}
+async function getR(url,den=4,uzun=20000){let son="";for(let i=0;i<den;i++){try{const r=await fetch(url,{headers:{"User-Agent":UA,Accept:"application/json"},signal:AbortSignal.timeout(30000)});if(r.ok)return await r.json();if(r.status==400||r.status==404)return null;son="HTTP "+r.status;if(r.status==429||r.status==418)await bekle(uzun*(i+1))}catch(e){son=e.message}await bekle(1500*(i+1))}throw new Error(url.slice(0,90)+" ("+son+")")}
 // Kripto para olmayanlar: sabit coinler, itibari paralar, altın tokenleri, başka coinin sarılmış hali
 const HARIC=new Set("USDC BUSD TUSD USDP PAX USDS USDSB FDUSD DAI UST USTC SUSD EUR EURI AEUR GBP AUD TRY BRL RUB UAH BIDR IDRT NGN ZAR BKRW BVND VAI USD1 XUSD USDE BFUSD RLUSD RWUSD FRAX USDD U KRW PAXG XAUT WBTC WBETH BETH WETH STETH BNSOL WNXM BTCST LDUSDT".split(" "));
 const kaldiracli=s=>/^(.{2,}|)(UP|DOWN|BULL|BEAR)$/.test(s)&&!["JUP","SUP","SYRUP","PUMPUP"].includes(s);
@@ -28,8 +28,8 @@ if(hata.length>L.length*0.05){console.error("Çok hata: "+hata.length,hata.slice
 let eski=null;try{eski=JSON.parse(fs.readFileSync(path.join(CIKTI,"gecmis.json"),"utf8"))}catch(e){}
 if(W.BTC?.A.length){const w0=W.BTC.A[0][0],E=eski?.h?.BTC;let on=E?E.c.map((c,k)=>[hf(eski.t[E.i+k]),c,E.v[k]]).filter(x=>x[0]<w0):[];
   // Bu kısım değişmez: bir kez alınınca önceki dosyadan taşınır
-  if(on.length<100)for(const u of ["query1","query2"]){try{const j=await getR(`https://${u}.finance.yahoo.com/v8/finance/chart/BTC-USD?period1=1410825600&period2=1503014400&interval=1d`),R=j?.chart?.result?.[0],Q=R?.indicators.quote[0],m=new Map();
-    R?.timestamp.forEach((t,k)=>{if(Q.close[k]==null)return;const w=hf(Math.floor(t/86400)),o=m.get(w)||[w,0,0];o[1]=Q.close[k];o[2]+=(Q.volume[k]||0)/1e6;m.set(w,o)});
+  if(on.length<100)for(const u of ["https://query1.finance.yahoo.com/v8/finance/chart/BTC-USD?period1=1410825600&period2=1503014400&interval=1d","https://query2.finance.yahoo.com/v8/finance/chart/BTC-USD?period1=1410825600&period2=1503014400&interval=1d","https://lingering-king-1c1d.yatirimcifeyz.workers.dev/chart/BTC-USD?range=10y&interval=1d"]){try{const j=await getR(u,2,3000),R=j?.chart?.result?.[0],Q=R?.indicators.quote[0],m=new Map();
+    R?.timestamp.forEach((t,k)=>{if(Q.close[k]==null||t>=1503014400)return;const w=hf(Math.floor(t/86400)),o=m.get(w)||[w,0,0];o[1]=Q.close[k];o[2]+=(Q.volume[k]||0)/1e6;m.set(w,o)});
     on=[...m.values()].filter(x=>x[0]<w0).sort((a,b)=>a[0]-b[0]);if(on.length)break}catch(e){hata.push("BTC Yahoo: "+e.message)}}
   W.BTC.A=[...on,...W.BTC.A]}
 // Aynı sembolde yeni token (LUNA 2.0) ya da birleştirme (1000 eski = 1 yeni): fiyat bir haftada 20 kattan çok artarsa ya da 3 haftadan uzun ara varsa seri kesilir;
