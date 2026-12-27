@@ -6,6 +6,8 @@ export const YAHOO_KOD = { AERO: "AERO29270", APT: "APT21794", ARB: "ARB11841", 
   JUP: "JUP29210", MNT: "MNT27075", MORPHO: "MORPHO34104", PEPE: "PEPE24478", PI: "PI35697", PUMP: "PUMP36507", SKY: "SKY33038", SPX: "SPX28081", STRK: "STRK22691", STX: "STX4847",
   SUI: "SUI20947", TAO: "TAO22974", TIA: "TIA22861", UNI: "UNI7083", VVV: "VVV35509", ZRO: "ZRO26997" };
 // Kod değiştiren coinler: Binance'teki eski kod, eski 1 coin = kaç yeni coin
+// Binance'te başka kodla işlem gören coinler
+export const BINANCE_KOD = { BEAM: "BEAMX" };
 export const ONCUL = { POL: ["MATIC", 1], RENDER: ["RNDR", 1], SKY: ["MKR", 24000], GRAM: ["TON", 1] };
 // Kodu el değiştiren coinler: bu günden önceki fiyat başka bir coinindir
 export const BASLANGIC = { BEAM: G("2023-12-02") };
@@ -33,6 +35,10 @@ export function kaba(B) { const L = B.slice(-365); if (L.length < 30) return fal
 // O'nun A'dan önceki günlerini A'nın başına ekler. Koşul: en az 15 ortak günde fiyat farkının ortancası %2'nin altında ve günlerin %90'ı %8 içinde.
 // Hiç ortak gün yoksa (kod değişikliği) iki seri en çok 15 gün arayla ve %35 içinde devam etmeli. Hacim, ortak dönemdeki orana göre A'nın ölçeğine getirilir.
 export function onceEkle(A, O) {
+  // Listelenmeden önceki sahte dönem (vaat kâğıdı, aynı adlı başka token: MON, NIGHT, WLD) atılır: son hacimsiz gün, bir haftadan uzun son boşluk
+  // ya da 1 milyon dolardan az hacimle 8 kattan büyük son sıçramadan öncesi kullanılmaz
+  let bas = 0; for (let i = 0; i < O.length && O[i][0] < A[0][0]; i++) { const r = i ? O[i][1] / O[i - 1][1] : 1; if (!(O[i][2] > 0)) bas = i + 1; else if (i && (O[i][0] - O[i - 1][0] > 7 || ((r > 8 || r < 1 / 8) && O[i][2] < 1e6))) bas = i; }
+  O = O.slice(bas);
   const once = O.filter(b => b[0] < A[0][0] && b[1] > 0); if (once.length < 7) return null;
   const M = new Map(A.map(b => [b[0], b])), ort = O.filter(b => M.has(b[0])).slice(0, 200).map(b => [b, M.get(b[0])]);
   let kv = 1;

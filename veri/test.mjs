@@ -19,6 +19,7 @@ const k=(end,val,filed,start)=>({end,val,filed,form:"10-Q",accn:"a"+filed,...(st
 assert.deepEqual(eskiOku({k:"coingecko",t:[5],c:[1]}).t,[4]);assert.deepEqual(eskiOku({k:"coingecko",gd:1,t:[5],c:[1]}).t,[5]);
 {const g=Date.parse("2021-06-18")/864e5;assert.equal(birimDuzelt("SUN",[[g-4,27.572,1],[g,0.03305,1]])[0][1],0.027572);assert.equal(birimDuzelt("SUN",[[g-4,0.0276,1],[g,0.033,1]])[0][1],0.0276)}
 {const A=Array.from({length:40},(_,i)=>[100+i,10+i%3,20]),O=Array.from({length:60},(_,i)=>[60+i,i<40?9:10+(i-40)%3,100]),z=onceEkle(A,O);assert.equal(z.length,80);assert.equal(z[0][2],20);assert.equal(onceEkle(A,O.map(b=>[b[0],b[1]*2,b[2]])),null)}
+{const A=Array.from({length:40},(_,i)=>[100+i,10,20]),O=Array.from({length:80},(_,i)=>[40+i,i<30?500:10,i<30?0:9]);assert.equal(onceEkle(A,O)[0][0],70)}
 assert.equal(kaba(Array.from({length:100},(_,i)=>[i,1+(i>>2)])),true);
 {const A=Array.from({length:60},(_,i)=>[i,i<30?90:100]),N=A.map(([g],i)=>[g,0,0,0,i==45?104:100]);const z=fiyatKarsi(A,N);assert.deepEqual(z.fark.map(f=>f[0]),[45]);assert.equal(z.oran.length,1)}
 assert.deepEqual(tabloOku({data:{incomeStatementTable:{headers:{value2:"9/27/2025"},rows:[{value1:"Total Revenue",value2:"$416,161,000"},{value1:"Net Income",value2:"-$5"}]}}}).get("2025-09"),{satis:416161e6,kar:-5e3});

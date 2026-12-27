@@ -9,7 +9,7 @@
 // (data-api.binance.vision, USDT paritesi ≈ dolar), Binance'te olmayanlar için Yahoo Finance (SEMBOL-USD).
 // Günler UTC; bugünün henüz kapanmamış mumu dosyalara yazılmaz, güncel fiyat ozet.json'da.
 import fs from "node:fs";import path from "node:path";
-import {YAHOO_KOD,ONCUL,BASLANGIC,birimDuzelt,cgOku,eskiOku,kaba,onceEkle} from "./kripto_gecmis_onar.mjs";
+import {YAHOO_KOD,BINANCE_KOD,ONCUL,BASLANGIC,birimDuzelt,cgOku,eskiOku,kaba,onceEkle} from "./kripto_gecmis_onar.mjs";
 const CIKTI=process.env.CIKTI||"data/kripto",ADET=+(process.env.ADET||100);
 const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
 const T0=Date.now(),hatalar=[],bekle=ms=>new Promise(r=>setTimeout(r,ms)),dk=()=>((Date.now()-T0)/60e3).toFixed(1)+" dk";
@@ -44,9 +44,9 @@ try{const g=(await getR("https://api.coingecko.com/api/v3/global",3))?.data;if(g
 // ---------- 2) Fiyat geçmişi ----------
 // Dosya alanları: k kaynak, t gün, c kapanış, v dolar hacmi; sr veri sürümü (değişince geçmiş baştan alınır); gd:1 CoinGecko günleri düzeltilmiş;
 // on: [kaynak, gün]: bu günden öncesi başka kaynaktan (Binance'te listelenmeden önceki dönem) eklendi
-const SR=2,ESKI_SON=oku("son.json"),son={},kay={binance:0,yahoo:0,yok:0};
+const SR=3,ESKI_SON=oku("son.json"),son={},kay={binance:0,yahoo:0,yok:0};
 // Binance: günlük mumlar [açılış zamanı, açılış, yüksek, düşük, kapanış, hacim, kapanış zamanı, dolar hacmi, ...]
-async function binance(s,baslangic){const out=[];let st=baslangic*864e5;for(let i=0;i<8;i++){const j=await getR(`https://data-api.binance.vision/api/v3/klines?symbol=${s}USDT&interval=1d&limit=1000&startTime=${st}`,3);if(!j)return out.length?out:null;
+async function binance(s,baslangic){const out=[];let st=baslangic*864e5;for(let i=0;i<8;i++){const j=await getR(`https://data-api.binance.vision/api/v3/klines?symbol=${BINANCE_KOD[s]||s}USDT&interval=1d&limit=1000&startTime=${st}`,3);if(!j)return out.length?out:null;
     for(const k of j){const g=Math.floor(k[0]/864e5);if(g<bugun)out.push([g,r6(+k[4]),Math.round(+k[7])])}if(j.length<1000)break;st=j.at(-1)[0]+864e5}return out}
 async function yahoo(s,range){const j=await getR(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent((YAHOO_KOD[s]||s)+"-USD")}?range=${range}&interval=1d`,2);const res=j?.chart?.result?.[0];if(!res?.timestamp)return null;
   const Q=res.indicators.quote[0],m=new Map();res.timestamp.forEach((t,i)=>{const g=Math.floor(t/86400);if(Q.close[i]==null||g>=bugun)return;m.set(g,[g,r6(Q.close[i]),Math.round((Q.volume?.[i]||0))])});return [...m.values()].sort((a,b)=>a[0]-b[0])}
