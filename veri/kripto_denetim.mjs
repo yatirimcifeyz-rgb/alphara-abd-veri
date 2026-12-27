@@ -23,5 +23,6 @@ async function capraz(M,S,bugun){const R={t:new Date().toISOString(),coin:0,gun:
   return R}
 if(process.argv[1]&&import.meta.url==pathToFileURL(process.argv[1]).href){const M=oku("meta.json"),S=oku("son.json")?.h||{},bugun=Math.floor(Date.now()/GUN),D={t:new Date().toISOString(),...denetle(M,S,bugun)},onceki=(()=>{try{return JSON.parse(fs.readFileSync(path.join(C,"capraz.json"),"utf8"))}catch(e){return null}})();
   let c=onceki;if(process.env.CAPRAZ=="1"){c=await capraz(M,S,bugun);if(c.coin<10)c=onceki;else fs.writeFileSync(path.join(C,"capraz.json"),JSON.stringify(c))}
-  if(c)(c.uyumsuz.length?D.sorun:D.bilgi).push(`Borsa karşılaştırması (${c.t.slice(0,10)}): ${c.coin} coin, ${c.gun} gün; `+(c.uyumsuz.length?"uyuşmayan: "+c.uyumsuz.map(u=>`${u[0]} (${u[1]}, ortanca fark %${u[2]})`).join(", "):"hepsi uyumlu"));
+  // Bir iki coinin iki borsada farklı fiyatlanması olağandır (M: az işlem gören Kraken paritesi); üç ve üstü bizim verimizdeki bir hatayı gösterir
+  if(c)(c.uyumsuz.length>2?D.sorun:D.bilgi).push(`Borsa karşılaştırması (${c.t.slice(0,10)}): ${c.coin} coin, ${c.gun} gün; `+(c.uyumsuz.length?"uyuşmayan: "+c.uyumsuz.map(u=>`${u[0]} (${u[1]}, ortanca fark %${u[2]})`).join(", "):"hepsi uyumlu"));
   for(const [k,A] of [["SORUN",D.sorun],["bilgi",D.bilgi]])for(const x of A)console.log(k+" · "+x);M.denetim=D;fs.writeFileSync(path.join(C,"meta.json"),JSON.stringify(M))}
