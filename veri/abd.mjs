@@ -73,7 +73,7 @@ console.log(`Nasdaq 100: ${ndx.liste.length} hisse (${ndx.kaynak}), ${ndxTek.len
 
 // ---------- 2) Fiyatlar ----------
 const ys=s=>s.replace(/\./g,"-");// BRK.B → BRK-B
-const ENDEKS={GSPC:"^GSPC",NDX:"^NDX",DJI:"^DJI",RUT:"^RUT",VIX:"^VIX",SPY:"SPY",QQQ:"QQQ",RSP:"RSP",QQQE:"QQQE",USDTRY:"USDTRY=X",EURUSD:"EURUSD=X",USDCNY:"CNY=X"};// QQQE: eşit ağırlıklı Nasdaq 100; EUR ve CNY: yabancı şirket bilançolarını dolara çevirmek için
+const ENDEKS={GSPC:"^GSPC",NDX:"^NDX",DJI:"^DJI",RUT:"^RUT",VIX:"^VIX",SPY:"SPY",QQQ:"QQQ",RSP:"RSP",QQQE:"QQQE",BIL:"BIL",IEF:"IEF",GLD:"GLD",USDTRY:"USDTRY=X",EURUSD:"EURUSD=X",USDCNY:"CNY=X"};// QQQE: eşit ağırlıklı Nasdaq 100; BIL: 1-3 aylık hazine bonosu (nakit getirisi), IEF: 7-10 yıllık tahvil, GLD: altın; EUR ve CNY: yabancı şirket bilançolarını dolara çevirmek için
 // Sektör ETF'leri (SPDR): sektör karşılaştırması için
 const SEKTOR_ETF={XLK:"Information Technology",XLF:"Financials",XLV:"Health Care",XLY:"Consumer Discretionary",XLP:"Consumer Staples",XLE:"Energy",XLI:"Industrials",XLB:"Materials",XLU:"Utilities",XLRE:"Real Estate",XLC:"Communication Services"};
 const ayBas=(()=>{const d=new Date();return Math.floor(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)/864e5)})();
