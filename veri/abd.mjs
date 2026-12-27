@@ -7,7 +7,7 @@
 //   ozet.json      : liste ekranı için hisse başına son fiyat ve getiriler (telefon 500 dosya indirmesin diye)
 // Fiyatlar dolar, Yahoo'nun bölünmeye göre düzeltilmiş ham fiyatları (temettü düzeltmesi yok; temettüler d içinde).
 // Ortam: YAHOO (adresler, virgülle), API (Yahoo kapalıysa yedek: Alphara worker /chart), CIKTI (çıktı klasörü), SURE_MAKS (dk)
-import fs from "node:fs";import path from "node:path";import {wikiCoz,degisimCoz as wikiCoz2,tarihCoz,ndxCoz,icbGics} from "./wiki.mjs";
+import fs from "node:fs";import path from "node:path";import {YENI_KOD,sifirKirp} from "./gecmis.mjs";import {wikiCoz,degisimCoz as wikiCoz2,tarihCoz,ndxCoz,icbGics} from "./wiki.mjs";
 const YAHOO=(process.env.YAHOO||"https://query1.finance.yahoo.com,https://query2.finance.yahoo.com").split(",");
 const API=process.env.API||"https://lingering-king-1c1d.yatirimcifeyz.workers.dev";
 const CIKTI=process.env.CIKTI||"data";
@@ -81,13 +81,15 @@ const ESKI_SON=oku("son.json");
 const r4=v=>v==null||!isFinite(v)?null:Math.abs(v)>=1000?Math.round(v*100)/100:Math.round(v*1e4)/1e4;
 const haftaSonu=g=>{const w=(g+4)%7;return w==0||w==6};
 const son={},seri={},semb={hisse:[],endeks:[],cikan:[]};let yi=0,yArd=0,yKapali=false;
-async function fiyat(dosya,ysym,tur){const q="/v8/finance/chart/"+encodeURIComponent(ysym)+"?range=10y&interval=1d&events=div%7Csplit&includeAdjustedClose=false";
+async function fiyat(dosya,ysym,tur,enGec=null){const q="/v8/finance/chart/"+encodeURIComponent(ysym)+"?range=10y&interval=1d&events=div%7Csplit&includeAdjustedClose=false";
   let j=null;if(!yKapali){try{j=await getR(YAHOO[(yi++)%YAHOO.length]+q,2)}catch(e){if(++yArd>=25&&!yKapali){yKapali=true;console.log("Yahoo yanıt vermiyor; kalanlar worker üzerinden · "+dk())}}if(j)yArd=0}
   if(!j?.chart?.result?.[0]?.timestamp)j=await getR(API+"/chart/"+encodeURIComponent(ysym)+"?range=10y&interval=1d&events=div%7Csplit",2,40000);
   const res=j?.chart?.result?.[0];if(!res?.timestamp)throw new Error("veri yok");
   const off=res.meta?.gmtoffset??-18000,Q=res.indicators.quote[0],gun=new Map();
   res.timestamp.forEach((t,i)=>{if(Q.close[i]==null)return;const g=Math.floor((t+off)/86400);if(haftaSonu(g))return;gun.set(g,[g,r4(Q.open[i]),r4(Q.high[i]),r4(Q.low[i]),r4(Q.close[i]),Math.round(Q.volume?.[i]||0)])});
-  const B=[...gun.values()].sort((a,b)=>a[0]-b[0]);if(B.length<5)throw new Error("çok az veri");
+  const B=tur=="endeks"?[...gun.values()].sort((a,b)=>a[0]-b[0]):sifirKirp([...gun.values()].sort((a,b)=>a[0]-b[0]));if(B.length<5)throw new Error("çok az veri");
+  // El değiştirmiş kod: şirket endeksten çıktıktan sonra başlayan fiyat başka bir şirketindir (ANSS, APC, SPLS, STI…)
+  if(enGec!=null&&B[0][0]>=enGec)throw new Error("kod başka şirkete geçmiş");
   // Yahoo son günü geçmişte bazen vermiyor: önceki son.json'daki daha yeni günler korunur
   const son0=B.at(-1)[0],E=ESKI_SON?.h?.[dosya];if(E?.t)for(let i=0;i<E.t.length;i++)if(E.t[i]>son0&&E.c[i]!=null)B.push([E.t[i],E.o[i],E.h[i],E.l[i],E.c[i],E.v[i]||0]);
   const sut=a=>({t:a.map(x=>x[0]),o:a.map(x=>x[1]),h:a.map(x=>x[2]),l:a.map(x=>x[3]),c:a.map(x=>x[4]),v:a.map(x=>x[5])});
@@ -101,8 +103,9 @@ await havuz(tumListe.map(h=>h.s),4,s=>fiyat(dosyaAd(s),ys(s),"hisse"),"hisseler"
 const listeSet=new Set(tumListe.map(h=>h.s)),g10=new Date(Date.now()-10.2*365.25*864e5).toISOString().slice(0,10);
 const eskiYok=eskiMeta?.yokDeneme||{},yokDeneme={},bugunG=Math.floor(Date.now()/864e5);
 const cikanlar=[...new Set([...deg,...ndx.deg].filter(x=>x.cikar&&x.t>=g10).map(x=>x.cikar.trim()))].filter(s=>s&&!listeSet.has(s)&&/^[A-Z.]{1,6}$/.test(s));
-const denenecek=cikanlar.filter(s=>!(eskiYok[s]&&bugunG-eskiYok[s]<30)&&!(fs.existsSync(path.join(CIKTI,"f/"+dosyaAd(s)+".json"))&&new Date().getUTCDate()>3));
-await havuz(denenecek,3,async s=>{try{await fiyat(dosyaAd(s),ys(s),"cikan")}catch(e){yokDeneme[s]=bugunG}},"çıkanlar");
+const cikisGun=s=>Math.max(...[...deg,...ndx.deg].filter(x=>x.cikar?.trim()==s).map(x=>Math.floor(Date.parse(x.t)/864e5)));
+const denenecek=cikanlar.filter(s=>!(eskiYok[s]&&bugunG-eskiYok[s]<30&&!(YENI_KOD[s]&&!eskiMeta?.kodSurum)));
+await havuz(denenecek,3,async s=>{try{await fiyat(dosyaAd(s),ys(YENI_KOD[s]||s),"cikan",cikisGun(s))}catch(e){if(/başka şirkete/.test(e.message)){yokDeneme[s]=bugunG;for(const k of ["f/","t/"])fs.rmSync(path.join(CIKTI,k+dosyaAd(s)+".json"),{force:true})}else if(!fs.existsSync(path.join(CIKTI,"f/"+dosyaAd(s)+".json")))yokDeneme[s]=bugunG}},"çıkanlar");
 // Denenmeyen ama dosyası olan çıkanlar listede kalsın; bulunamayanların deneme tarihi korunur
 for(const s of cikanlar){if(!semb.cikan.includes(s)&&fs.existsSync(path.join(CIKTI,"f/"+dosyaAd(s)+".json"))&&!yokDeneme[s]){semb.cikan.push(s);const E=ESKI_SON?.h?.[dosyaAd(s)];if(E)son[dosyaAd(s)]=E}if(!yokDeneme[s]&&eskiYok[s]&&!denenecek.includes(s))yokDeneme[s]=eskiYok[s]}
 // Bu çalışmada alınamayan liste hisseleri: eski son.json korunur (uygulama dünkü veriyle çalışır)
@@ -126,7 +129,7 @@ yaz("son.json",{ay:new Date().toISOString().slice(0,7),h:son});
 yaz("ozet.json",{guncel:new Date().toISOString(),sonGun,alan:["fiyat","gun","g1","h1","a1","yb","y1","y52h","y52d","hacim","temettu","sma50Uzak","sma200Uzak","rsi","vol"],h:oz});
 const eksik=tumListe.filter(h=>!oz[dosyaAd(h.s)]).map(h=>h.s);
 yaz("meta.json",{guncel:new Date().toISOString(),ay:new Date().toISOString().slice(0,7),sure:Math.round((Date.now()-T0)/1000),listeKaynak,degKaynak,
-  liste,deg:deg.filter(x=>x.t>=g10),ndx:{...ndx,deg:ndx.deg.filter(x=>x.t>=g10)},endeks:semb.endeks,sektorEtf:SEKTOR_ETF,cikan:semb.cikan.sort(),yokDeneme,eksik,hata:hatalar.slice(0,60),istek:say});
+  liste,deg:deg.filter(x=>x.t>=g10),ndx:{...ndx,deg:ndx.deg.filter(x=>x.t>=g10)},endeks:semb.endeks,sektorEtf:SEKTOR_ETF,cikan:semb.cikan.sort(),yokDeneme,eksik,hata:hatalar.slice(0,60),istek:say,kodSurum:1});
 console.log(`Bitti · ${dk()} · hisse ${semb.hisse.length}/${tumListe.length}, endeks ${semb.endeks.length}, çıkan bulunan ${semb.cikan.length}/${cikanlar.length}, eksik ${eksik.length}, hata ${hatalar.length}`);
 if(hatalar.length)console.log(hatalar.slice(0,20).join("\n"));
 if(semb.hisse.length<liste.length*0.5&&!Object.keys(oz).length)process.exit(1);

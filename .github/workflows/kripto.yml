@@ -5,6 +5,9 @@ on:
     - cron: "20 12 * * *"   # 15:20 (TR): gün içi özet ve liste tazelenir
   workflow_dispatch:
     inputs:
+      capraz:
+        description: "Borsalarla karşılaştır (1 = evet)"
+        default: "1"
       sadece_gecmis:
         description: "Yalnızca gecmis.json üretilsin (1 = evet)"
         default: "0"
@@ -16,7 +19,7 @@ concurrency:
 jobs:
   veri:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -26,7 +29,7 @@ jobs:
           node-version: 22
       - name: Kripto listesi, fiyatlar, korku endeksi
         if: github.event.inputs.sadece_gecmis != '1'
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: node veri/kripto.mjs
       - name: Model portföy için haftalık veri
         if: github.event.inputs.sadece_gecmis != '1'
@@ -38,6 +41,15 @@ jobs:
       - name: Teknik, risk, korelasyon ve döngü ölçüleri
         if: github.event.inputs.sadece_gecmis != '1'
         run: node veri/kripto_analiz.mjs
+      - name: Veri denetimi (pazar günü borsalarla karşılaştırma da yapılır)
+        if: github.event.inputs.sadece_gecmis != '1'
+        timeout-minutes: 8
+        continue-on-error: true
+        run: |
+          if [ "$ELLE" = "1" ] || { [ "$(date -u +%u)" = "7" ] && [ "$(date -u +%H)" -lt 12 ]; }; then export CAPRAZ=1; fi
+          node veri/kripto_denetim.mjs
+        env:
+          ELLE: ${{ github.event.inputs.capraz }}
       - name: Vadeli işlem ve zincir üstü veriler
         if: github.event.inputs.sadece_gecmis != '1'
         timeout-minutes: 5

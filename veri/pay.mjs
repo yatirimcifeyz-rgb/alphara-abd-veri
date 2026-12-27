@@ -62,7 +62,7 @@ export function payKaynak(F, oran = () => 1) {
   for (const et of ["CommonStockSharesOutstanding", "NumberOfSharesOutstanding"]) for (const x of L(et, "shares")) if (!x.start && gec(x, 130)) koy(x.end, "bilanco", x.val, x.filed);
   // Ortalama hisse: önce o dönemin kendi bildirimi, yoksa sonraki yılın karşılaştırma sütunu
   for (const et of ["WeightedAverageNumberOfDilutedSharesOutstanding", "AdjustedWeightedAverageShares", "WeightedAverageNumberOfSharesOutstandingBasic", "WeightedAverageShares"]) { const T = L(et, "shares");
-    for (const n of [130, 500]) for (const uzun of [0, 1]) for (const x of T) if (gec(x, n) && (uzun ? sure(x) > 100 : sure(x) >= 80 && sure(x) <= 100)) koy(x.end, "ortalama", x.val, x.filed); }
+    for (const n of [130, 500]) for (const uzun of [0, 1]) for (const x of T) if (gec(x, n) && (uzun ? sure(x) > 120 : sure(x) >= 80 && sure(x) <= 120)) koy(x.end, "ortalama", x.val, x.filed); }
   const ni = new Map(L("NetIncomeLoss", "USD").map(x => [x.start + "|" + x.end, x.val]));
   for (const et of ["EarningsPerShareDiluted", "EarningsPerShareBasic"]) for (const x of L(et, "USD/shares")) { const k = ni.get(x.start + "|" + x.end); if (k && gec(x, 130) && Math.abs(x.val) >= 0.1) koy(x.end, "eps", k / x.val, x.filed); }
   return K;

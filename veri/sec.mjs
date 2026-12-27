@@ -6,7 +6,7 @@
 // Aynı dönem sonradan düzeltilse de İLK açıklanan değer kullanılır (ileriye bakmamak için).
 // Ortam: SEC_UA (SEC kuralı: "Ad e-posta" biçiminde tanıtıcı), CIKTI, SEC_SURE (dk)
 import fs from "node:fs";import path from "node:path";import {payOnar,payKaynak,payKoru} from "./pay.mjs";
-import {raporTamamla,korunur} from "./belge.mjs";
+import {raporTamamla,korunur} from "./belge.mjs";import {ONCEKI,YENI_KOD,birlestir,bankaGelir,satisTutar,kucukEtiket} from "./gecmis.mjs";
 const CIKTI=process.env.CIKTI||"data",UA=process.env.SEC_UA||"AlpharaVeri iletisim@example.com";
 const DUZELT=process.env.DUZELT!="0";// haftalık onarım (veri.yml, cumartesi): derlemede olmayan raporlar, hisse sayısı ve satış hataları; diğer geceler önceki onarımlar korunur
 const T0=Date.now(),SURE=+(process.env.SEC_SURE||25)*60e3,bekle=ms=>new Promise(r=>setTimeout(r,ms)),dk=()=>((Date.now()-T0)/60e3).toFixed(1)+" dk";
@@ -15,7 +15,7 @@ const yaz=(f,o)=>{const p=path.join(CIKTI,f);fs.mkdirSync(path.dirname(p),{recur
 
 // Alphara kalemi → SEC us-gaap (yabancı şirketlerde ifrs-full) etiketleri (öncelik sırasıyla; dönem bazında ilk bulunan kullanılır)
 export const AKIS={
-  TotalRevenue:["Revenues","RevenueFromContractWithCustomerExcludingAssessedTax","RevenueFromContractWithCustomerIncludingAssessedTax","SalesRevenueNet","SalesRevenueGoodsNet","SalesRevenueServicesNet","RevenuesNetOfInterestExpense","RegulatedAndUnregulatedOperatingRevenue","ElectricUtilityRevenue","OperatingLeasesIncomeStatementLeaseRevenue","RealEstateRevenueNet","InterestAndDividendIncomeOperating","Revenue"],
+  TotalRevenue:["AlpharaBankaGeliri","Revenues","RevenueFromContractWithCustomerExcludingAssessedTax","RevenueFromContractWithCustomerIncludingAssessedTax","SalesRevenueNet","SalesRevenueGoodsNet","SalesRevenueServicesNet","RevenuesNetOfInterestExpense","RegulatedAndUnregulatedOperatingRevenue","ElectricUtilityRevenue","OperatingLeasesIncomeStatementLeaseRevenue","OperatingLeaseLeaseIncome","RealEstateRevenueNet","InterestAndDividendIncomeOperating","Revenue"],
   CostOfRevenue:["CostOfRevenue","CostOfGoodsAndServicesSold","CostOfGoodsSold","CostOfServices","CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization","CostOfSales"],
   GrossProfit:["GrossProfit"],
   MarketingExp:["SellingAndMarketingExpense","MarketingAndAdvertisingExpense","AdvertisingExpense"],
@@ -65,14 +65,15 @@ function kayitlar(F,etiket,birim){const u=F?.facts?.["us-gaap"]?.[etiket]?.units
 function kayitSec(L){
   const m=new Map();for(const x of L){if(!FORM.test(x.form||""))continue;const k=(x.start||"")+"|"+x.end,e=m.get(k);if(!e||x.filed<e.filed)m.set(k,x)}return [...m.values()]}
 // Akış kalemi: tek çeyrekler (doğrudan ~3 aylık kayıt ya da kümülatiflerin farkı) ve yıllıklar
-function akis(F,etiketler){const q=new Map(),a=new Map(),yq=new Map(),ya=new Map(),yedek=(m,d,v)=>(m.get(d)||m.set(d,[]).get(d)).push(v);
-  for(const et of etiketler){const K=kayitlar(F,et,"USD");if(!K.length)continue;const sure=x=>x.start?gun(x.end)-gun(x.start):null;
-    const Y=K.filter(x=>{const s=sure(x);return s>=350&&s<=380&&YILLIK.test(x.form)});for(const x of Y)if(!a.has(x.end))a.set(x.end,[x.val,x.filed]);else yedek(ya,x.end,[x.val,x.filed]);
-    const C=K.filter(x=>{const s=sure(x);return s>=80&&s<=100});for(const x of C)if(!q.has(x.end))q.set(x.end,[x.val,x.filed,x.start]);else yedek(yq,x.end,[x.val,x.filed,x.start]);
+function akis(F,etiketler,atla){const q=new Map(),a=new Map(),yq=new Map(),ya=new Map(),yedek=(m,d,v)=>(m.get(d)||m.set(d,[]).get(d)).push(v);
+  for(const et of etiketler){const K=kayitlar(F,et,"USD").filter(x=>!atla?.(et,x.end));if(!K.length)continue;const sure=x=>x.start?gun(x.end)-gun(x.start):null;
+    const Y=K.filter(x=>{const s=sure(x);return s>=350&&s<=380&&YILLIK.test(x.form)});for(const x of Y)if(!a.has(x.end))a.set(x.end,[x.val,x.filed,x.start,et]);else yedek(ya,x.end,[x.val,x.filed,x.start,et]);
+    // 120 gün: COST, PEP, KR, AZO, DPZ ve AAP yılda bir çeyreği 16-17 hafta tutar
+    const C=K.filter(x=>{const s=sure(x);return s>=80&&s<=120});for(const x of C)if(!q.has(x.end))q.set(x.end,[x.val,x.filed,x.start,et]);else yedek(yq,x.end,[x.val,x.filed,x.start,et]);
     // Kümülatif (6/9/12 ay) − bir önceki kümülatif (aynı başlangıç) = çeyrek
     const bas=new Map();for(const x of K){const s=sure(x);if(s==null||s<80)continue;(bas.get(x.start)||bas.set(x.start,[]).get(x.start)).push(x)}
-    for(const L of bas.values()){L.sort((p,r)=>p.end.localeCompare(r.end));for(let i=1;i<L.length;i++){const b=L[i],o=L[i-1],d=gun(b.end)-gun(o.end);if(d<80||d>100)continue;
-      const v=[b.val-o.val,b.filed>o.filed?b.filed:o.filed,o.end];if(q.has(b.end))yedek(yq,b.end,v);else q.set(b.end,v)}}}
+    for(const L of bas.values()){L.sort((p,r)=>p.end.localeCompare(r.end));for(let i=1;i<L.length;i++){const b=L[i],o=L[i-1],d=gun(b.end)-gun(o.end);if(d<80||d>120)continue;
+      const v=[b.val-o.val,b.filed>o.filed?b.filed:o.filed,o.end,et];if(q.has(b.end))yedek(yq,b.end,v);else q.set(b.end,v)}}}
   return {q,a,yq,ya}}
 // Satışta tek dönemlik sapma: şirket o dönem genel etiketi başka bir kalem için kullanmışsa (NWS 2018/9: 2,5 milyar yerine 12 milyon) komşu dönemlerle
 // uyuşan diğer etiketin değeri alınır. Uyuşan yoksa dokunulmaz.
@@ -92,8 +93,9 @@ const ADS={PDD:[["9999",4]],JD:[["9999",2]],NTES:[["2020-10-01",25],["9999",5]],
 export const adsOran=(s,d)=>(ADS[s]||[]).find(x=>d<x[0])?.[1]||1;
 export function donustur(F,opt={}){F._para=opt.kur?paraBirimi(F):"USD";F._kur=d=>opt.kur(F._para,d);if(F._para!="USD"&&!(opt.kur(F._para,new Date().toISOString().slice(0,10))>0))throw new Error("kur yok: "+F._para);
   const o={a:{},q:{},f:{},kaynak:"SEC",cik:F.cik,ad:F.entityName};
-  const satisNot=[],qSon=new Set(),aSon=new Set(),put=(tur,k,d,v)=>{if(v==null||!isFinite(v))return;(o[tur][k]=o[tur][k]||[]).push([d,v])};
-  for(const [k,et] of Object.entries(AKIS)){const {q,a,yq,ya}=akis(F,et),s=ISARET[k]||1;if(k=="TotalRevenue"){const n=opt.eski?[...satisKoru(q,opt.eski.onarim?.satis,opt.eski.q.TotalRevenue),...satisKoru(a,opt.eski.onarim?.satis,opt.eski.a.TotalRevenue)]:[...etiketOnar(q,yq),...etiketOnar(a,ya)];if(n.length)satisNot.push(...n)}for(const [d,[v,f]] of q){put("q",k,d,v*s);qSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}for(const [d,[v,f]] of a){put("a",k,d,v*s);aSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}}
+  bankaGelir(F);const satisNot=[],qSon=new Set(),aSon=new Set(),put=(tur,k,d,v)=>{if(v==null||!isFinite(v))return;(o[tur][k]=o[tur][k]||[]).push([d,v])};
+  const yil=et=>new Map(kayitlar(F,et,"USD").filter(x=>x.start&&YILLIK.test(x.form)&&gun(x.end)-gun(x.start)>=350&&gun(x.end)-gun(x.start)<=380).map(x=>[x.end,x.val])),atla=kucukEtiket(AKIS.TotalRevenue.map(e=>[e,yil(e)]).filter(x=>x[1].size));
+  for(const [k,et] of Object.entries(AKIS)){const {q,a,yq,ya}=akis(F,et,k=="TotalRevenue"?atla:null),s=ISARET[k]||1;if(k=="TotalRevenue"){const n=opt.eski?[...satisKoru(q,opt.eski.onarim?.satis,opt.eski.q.TotalRevenue),...satisKoru(a,opt.eski.onarim?.satis,opt.eski.a.TotalRevenue)]:[...etiketOnar(q,yq),...etiketOnar(a,ya)];if(n.length)satisNot.push(...n);const t=satisTutar(q,a,yq,ya);if(t.length)o.satisTutar=t}for(const [d,[v,f]] of q){put("q",k,d,v*s);qSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}for(const [d,[v,f]] of a){put("a",k,d,v*s);aSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}}
   const ST={};for(const [k,et] of Object.entries(STOK))ST[k]=stok(F,et,k=="SharesBS"?"shares":"USD");
   for(const d of new Set([...qSon,...aSon])){const tur=[...(qSon.has(d)?["q"]:[]),...(aSon.has(d)?["a"]:[])];const g=k=>ST[k].get(d)?.[0];
     for(const t of tur){for(const k of ["CurrentAssets","CashAndCashEquivalents","ShortTermInvestments","AccountsReceivable","Inventory","NetPPE","TotalAssets","CurrentLiabilities","AccountsPayable","LongTermDebt","StockholdersEquity","TotalEquity","TotalLiabilitiesNetMinorityInterest","RetainedEarnings"])put(t,k,d,g(k));
@@ -132,7 +134,7 @@ if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
   const kur=(p,d)=>{const K=kurlar[p],g=Math.floor(Date.parse(d)/GUN);if(p=="USD")return 1;if(!K)return NaN;let i=K.t.findLastIndex(t=>t<=g);if(i<0)i=0;const c=K.c[i];return K.ters?1/c:c};
   // Hayatta kalma: endeksten çıkmış ama hâlâ işlem gören hisselerin (meta.cikan) bilançoları da alınır; CIK SEC'in ticker listesinden
   let cikL=[];try{const r=await fetch("https://www.sec.gov/files/company_tickers.json",{headers:{"User-Agent":UA},signal:AbortSignal.timeout(30000)});if(r.ok){const j=await r.json(),C={};for(const x of Object.values(j))C[x.ticker]=x.cik_str;
-    const var_=new Set(LISTE.map(h=>h.s));cikL=(M.cikan||[]).filter(s=>!var_.has(s)&&C[s.replace(".","-")]).map(s=>({s,cik:C[s.replace(".","-")]}))}}catch(e){console.log("SEC ticker listesi alınamadı:",e.message)}
+    const var_=new Set(LISTE.map(h=>h.s)),kod=s=>(YENI_KOD[s]||s).replace(".","-");cikL=(M.cikan||[]).filter(s=>!var_.has(s)&&C[kod(s)]).map(s=>({s,cik:C[kod(s)]}))}}catch(e){console.log("SEC ticker listesi alınamadı:",e.message)}
   // Borsanın bugünkü hisse sayısı (Nasdaq'ın bütün hisseler listesi: piyasa değeri ÷ fiyat): son dönemin sayısını doğrulamak ve SEC'te olmayanı tamamlamak için
   const borsa={};try{const r=await fetch("https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true",{headers:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",Accept:"application/json"},signal:AbortSignal.timeout(60000)}),j=await r.json();
     for(const x of j?.data?.rows||[]){const f=+String(x.lastsale||"").replace(/[$,]/g,""),pd=+x.marketCap;if(f>0&&pd>0)borsa[x.symbol.trim().replace("/",".")]=pd/f}}catch(e){console.log("Nasdaq hisse listesi alınamadı:",e.message)}
@@ -143,6 +145,8 @@ if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
   const tekrar=async (u,tur="json")=>{for(let i=0;i<3;i++){try{const r=await fetch(u,{headers:{"User-Agent":UA,"Accept-Encoding":"gzip, deflate"},signal:AbortSignal.timeout(60000)});if(r.ok)return await r[tur]();if(r.status==404)return null;if(r.status==403)throw new Error("SEC 403 (User-Agent reddedildi)");await bekle(2000*(i+1))}catch(e){if(/403/.test(e.message))throw e;await bekle(2000*(i+1))}}throw new Error("indirilemedi")};
   let i=0;await Promise.all(Array.from({length:3},async()=>{while(i<L.length){const h=L[i++];if(Date.now()-T0>SURE){son++;continue}const t0=Date.now();
     try{const F=await tekrar("https://data.sec.gov/api/xbrl/companyfacts/CIK"+String(h.cik).padStart(10,"0")+".json");if(!F){hata.push(h.s+": SEC'te yok");continue}
+      // Holding kurunca SEC numarası değişen şirketler (XOM, DIS, BLK…): önceki numaranın raporları eklenir; alınamazsa eski dosya kalır
+      if(ONCEKI[h.s]){const E=[];for(const [c] of ONCEKI[h.s]){const x=await tekrar("https://data.sec.gov/api/xbrl/companyfacts/CIK"+String(c).padStart(10,"0")+".json");if(!x)throw new Error("önceki SEC numarası alınamadı ("+c+")");E.push(x)}birlestir(F,E,ONCEKI[h.s])}
       let ek=[];if(DUZELT)try{ek=await raporTamamla(F,h.cik,async(u,t)=>{await bekle(350);return tekrar(u,t)});if(ek.length)belge.push(h.s+" "+ek.join(" "))}catch(e){hata.push(h.s+": rapor belgesi, "+e.message)}
       const eski=oku("t/"+dosya(h.s)+".json");if(korunur(eski,F,ek)){korunan++;n++;durum[h.s]={...durum[h.s],t:new Date().toISOString()};continue}
       const o=donustur(F,{epsCarpan:{"BRK.B":1500}[h.s],sym:h.s,kur,bol:oku("f/"+dosya(h.s)+".json")?.b||[],guncelPay:borsa[h.s],eski:!DUZELT&&eski?.q?eski:null});o.s=h.s;if(ek.length)o.belge=ek;if(yaz("t/"+dosya(h.s)+".json",o))yeni++;n++;durum[h.s]={t:new Date().toISOString(),q:(o.q.NetIncome||[]).length,a:(o.a.NetIncome||[]).length}}catch(e){hata.push(h.s+": "+e.message);if(/403/.test(e.message)){i=L.length}}
