@@ -65,8 +65,8 @@ function kayitlar(F,etiket,birim){const u=F?.facts?.["us-gaap"]?.[etiket]?.units
 function kayitSec(L){
   const m=new Map();for(const x of L){if(!FORM.test(x.form||""))continue;const k=(x.start||"")+"|"+x.end,e=m.get(k);if(!e||x.filed<e.filed)m.set(k,x)}return [...m.values()]}
 // Akış kalemi: tek çeyrekler (doğrudan ~3 aylık kayıt ya da kümülatiflerin farkı) ve yıllıklar
-function akis(F,etiketler){const q=new Map(),a=new Map(),yq=new Map(),ya=new Map(),yedek=(m,d,v)=>(m.get(d)||m.set(d,[]).get(d)).push(v);
-  for(const et of etiketler){const K=kayitlar(F,et,"USD");if(!K.length)continue;const sure=x=>x.start?gun(x.end)-gun(x.start):null;
+function akis(F,etiketler,atla){const q=new Map(),a=new Map(),yq=new Map(),ya=new Map(),yedek=(m,d,v)=>(m.get(d)||m.set(d,[]).get(d)).push(v);
+  for(const et of etiketler){const K=kayitlar(F,et,"USD").filter(x=>!atla?.(et,x.end));if(!K.length)continue;const sure=x=>x.start?gun(x.end)-gun(x.start):null;
     const Y=K.filter(x=>{const s=sure(x);return s>=350&&s<=380&&YILLIK.test(x.form)});for(const x of Y)if(!a.has(x.end))a.set(x.end,[x.val,x.filed,x.start,et]);else yedek(ya,x.end,[x.val,x.filed,x.start,et]);
     // 120 gün: COST, PEP, KR, AZO, DPZ ve AAP yılda bir çeyreği 16-17 hafta tutar
     const C=K.filter(x=>{const s=sure(x);return s>=80&&s<=120});for(const x of C)if(!q.has(x.end))q.set(x.end,[x.val,x.filed,x.start,et]);else yedek(yq,x.end,[x.val,x.filed,x.start,et]);
@@ -95,7 +95,7 @@ export function donustur(F,opt={}){F._para=opt.kur?paraBirimi(F):"USD";F._kur=d=
   const o={a:{},q:{},f:{},kaynak:"SEC",cik:F.cik,ad:F.entityName};
   bankaGelir(F);const satisNot=[],qSon=new Set(),aSon=new Set(),put=(tur,k,d,v)=>{if(v==null||!isFinite(v))return;(o[tur][k]=o[tur][k]||[]).push([d,v])};
   const yil=et=>new Map(kayitlar(F,et,"USD").filter(x=>x.start&&YILLIK.test(x.form)&&gun(x.end)-gun(x.start)>=350&&gun(x.end)-gun(x.start)<=380).map(x=>[x.end,x.val])),atla=kucukEtiket(AKIS.TotalRevenue.map(e=>[e,yil(e)]).filter(x=>x[1].size));
-  for(const [k,et0] of Object.entries(AKIS)){const et=k=="TotalRevenue"?et0.filter(e=>!atla.has(e)):et0,{q,a,yq,ya}=akis(F,et),s=ISARET[k]||1;if(k=="TotalRevenue"){const n=opt.eski?[...satisKoru(q,opt.eski.onarim?.satis,opt.eski.q.TotalRevenue),...satisKoru(a,opt.eski.onarim?.satis,opt.eski.a.TotalRevenue)]:[...etiketOnar(q,yq),...etiketOnar(a,ya)];if(n.length)satisNot.push(...n);const t=satisTutar(q,a,yq,ya);if(t.length)o.satisTutar=t}for(const [d,[v,f]] of q){put("q",k,d,v*s);qSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}for(const [d,[v,f]] of a){put("a",k,d,v*s);aSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}}
+  for(const [k,et] of Object.entries(AKIS)){const {q,a,yq,ya}=akis(F,et,k=="TotalRevenue"?atla:null),s=ISARET[k]||1;if(k=="TotalRevenue"){const n=opt.eski?[...satisKoru(q,opt.eski.onarim?.satis,opt.eski.q.TotalRevenue),...satisKoru(a,opt.eski.onarim?.satis,opt.eski.a.TotalRevenue)]:[...etiketOnar(q,yq),...etiketOnar(a,ya)];if(n.length)satisNot.push(...n);const t=satisTutar(q,a,yq,ya);if(t.length)o.satisTutar=t}for(const [d,[v,f]] of q){put("q",k,d,v*s);qSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}for(const [d,[v,f]] of a){put("a",k,d,v*s);aSon.add(d);if(!o.f[d]||f<o.f[d])o.f[d]=f}}
   const ST={};for(const [k,et] of Object.entries(STOK))ST[k]=stok(F,et,k=="SharesBS"?"shares":"USD");
   for(const d of new Set([...qSon,...aSon])){const tur=[...(qSon.has(d)?["q"]:[]),...(aSon.has(d)?["a"]:[])];const g=k=>ST[k].get(d)?.[0];
     for(const t of tur){for(const k of ["CurrentAssets","CashAndCashEquivalents","ShortTermInvestments","AccountsReceivable","Inventory","NetPPE","TotalAssets","CurrentLiabilities","AccountsPayable","LongTermDebt","StockholdersEquity","TotalEquity","TotalLiabilitiesNetMinorityInterest","RetainedEarnings"])put(t,k,d,g(k));

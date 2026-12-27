@@ -7,7 +7,7 @@ const k=(end,val,filed,start)=>({end,val,filed,form:"10-Q",accn:"a"+filed,...(st
 {const q=new Map([["2020-03-31",[10,"","","A"]],["2020-06-30",[10,"","","A"]],["2020-09-30",[10,"","","A"]],["2020-12-31",[10,"","","A"]]]),a=new Map([["2020-12-31",[24,"","","B"]]]),yq=new Map([...q.keys()].map(d=>[d,[[6,"","","B"]]]));
   assert.deepEqual(satisTutar(q,a,yq,new Map()),["2020-12-31"]);assert.equal([...q.values()].reduce((p,x)=>p+x[0],0),24);
   const q2=new Map([...q].map(([d])=>[d,[10,"","","A"]]));assert.deepEqual(satisTutar(q2,new Map(a),new Map(),new Map()),[]);assert.equal(q2.get("2020-03-31")[0],10)}
-{const D=["2020","2021","2022"],m=v=>new Map(D.map(d=>[d,v]));assert.deepEqual([...kucukEtiket([["A",m(13)],["B",m(1600)]])],["A"]);assert.equal(kucukEtiket([["A",m(900)],["B",m(1600)]]).size,0)}
+{const y=(a,b)=>new Map([["2018-12-31",a],["2020-12-31",b]]),z=kucukEtiket([["A",y(900,13)],["B",y(0,1600)]]);assert.equal(z("A","2018-09-30"),false);assert.equal(z("A","2020-06-30"),true);assert.equal(z("A","2021-03-31"),true);assert.equal(z("B","2020-12-31"),false)}
 // Toplamı tutan ama çeyrekleri bozan seçim yapılmaz
 {const q=new Map(["03-31","06-30","09-30","12-31"].map(d=>["2024-"+d,[10,"","","A"]])),yq=new Map([["2024-09-30",[[1,"","","A"]]]]);assert.deepEqual(satisTutar(q,new Map([["2024-12-31",[31,"","","A"]]]),yq,new Map()),[])}
 {const L=[1,2,3,4].map(i=>k(`2020-0${i}-28`,i,"x"+i,`2020-0${i}-01`)),F={facts:{"us-gaap":{InterestIncomeExpenseNet:{units:{USD:L}},NoninterestIncome:{units:{USD:L}}}}};assert.equal(bankaGelir(F),4);assert.equal(F.facts["us-gaap"].AlpharaBankaGeliri.units.USD[3].val,8)}

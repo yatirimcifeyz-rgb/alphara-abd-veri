@@ -62,9 +62,11 @@ export function sifirKirp(B) {
   return s < 0 || B.length - s < 60 ? B : B.slice(s + 1);
 }
 
-// Satış etiketi şirkette yan bir geliri gösteriyorsa (CPT: "Revenues" 13 milyon, kira geliri 1,6 milyar) atlanır: aynı yılların çoğunda
-// başka bir etiketin onda birinden küçük olan etiket. L: [[etiket, Map(yıl sonu → tutar)]]. Dönüş: atlanacak etiketler
+// Satış etiketi bazı yıllarda yan bir geliri gösteriyorsa (CPT 2019'dan beri: "Revenues" 13 milyon, kira geliri 1,6 milyar) o yıllarda atlanır:
+// aynı yıl başka bir etiketin onda birinden küçük olan etiket. Son yılın kararı, yıllığı henüz çıkmamış yeni çeyrekler için de geçerlidir.
+// L: [[etiket, Map(yıl sonu → tutar)]]. Dönüş: (etiket, dönem sonu) → atlansın mı
 export function kucukEtiket(L) {
-  const at = new Set(); for (const [e, m] of L) { let n = 0, k = 0; for (const [d, v] of m) { const b = Math.max(...L.filter(x => x[0] != e).map(x => x[1].get(d) || 0)); if (b > 0) { n++; if (v < b / 10) k++; } } if (n >= 3 && k > n * 0.7) at.add(e); }
-  return at;
+  const S = [...new Set(L.flatMap(x => [...x[1].keys()]))].sort(), at = new Map();
+  for (const [e, m] of L) at.set(e, S.filter(d => m.get(d) > 0 && L.some(x => x[0] != e && x[1].get(d) > m.get(d) * 10)));
+  return (e, d) => { const y = S.find(x => x >= d) || S.at(-1); return !!y && at.get(e)?.includes(y) || false; };
 }
