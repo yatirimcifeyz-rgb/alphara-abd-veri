@@ -9,6 +9,7 @@
 // (data-api.binance.vision, USDT paritesi ≈ dolar), Binance'te olmayanlar için Yahoo Finance (SEMBOL-USD).
 // Günler UTC; bugünün henüz kapanmamış mumu dosyalara yazılmaz, güncel fiyat ozet.json'da.
 import fs from "node:fs";import path from "node:path";
+import {YAHOO_KOD,ONCUL,BASLANGIC,birimDuzelt,cgOku,eskiOku,kaba,onceEkle} from "./kripto_gecmis_onar.mjs";
 const CIKTI=process.env.CIKTI||"data/kripto",ADET=+(process.env.ADET||100);
 const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
 const T0=Date.now(),hatalar=[],bekle=ms=>new Promise(r=>setTimeout(r,ms)),dk=()=>((Date.now()-T0)/60e3).toFixed(1)+" dk";
@@ -41,36 +42,44 @@ let kuresel=eskiMeta?.kuresel||null;
 try{const g=(await getR("https://api.coingecko.com/api/v3/global",3))?.data;if(g?.total_market_cap?.usd)kuresel={mc:g.total_market_cap.usd,hacim:g.total_volume?.usd,mcDeg:g.market_cap_change_percentage_24h_usd,dom:{btc:g.market_cap_percentage?.btc,eth:g.market_cap_percentage?.eth},coin:g.active_cryptocurrencies,t:Date.now()}}catch(e){hatalar.push("CoinGecko küresel: "+e.message)}
 
 // ---------- 2) Fiyat geçmişi ----------
-const ESKI_SON=oku("son.json"),son={},kay={binance:0,yahoo:0,yok:0};
+// Dosya alanları: k kaynak, t gün, c kapanış, v dolar hacmi; sr veri sürümü (değişince geçmiş baştan alınır); gd:1 CoinGecko günleri düzeltilmiş;
+// on: [kaynak, gün]: bu günden öncesi başka kaynaktan (Binance'te listelenmeden önceki dönem) eklendi
+const SR=2,ESKI_SON=oku("son.json"),son={},kay={binance:0,yahoo:0,yok:0};
 // Binance: günlük mumlar [açılış zamanı, açılış, yüksek, düşük, kapanış, hacim, kapanış zamanı, dolar hacmi, ...]
 async function binance(s,baslangic){const out=[];let st=baslangic*864e5;for(let i=0;i<8;i++){const j=await getR(`https://data-api.binance.vision/api/v3/klines?symbol=${s}USDT&interval=1d&limit=1000&startTime=${st}`,3);if(!j)return out.length?out:null;
     for(const k of j){const g=Math.floor(k[0]/864e5);if(g<bugun)out.push([g,r6(+k[4]),Math.round(+k[7])])}if(j.length<1000)break;st=j.at(-1)[0]+864e5}return out}
-async function yahoo(s,range){const j=await getR(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s+"-USD")}?range=${range}&interval=1d`,2);const res=j?.chart?.result?.[0];if(!res?.timestamp)return null;
+async function yahoo(s,range){const j=await getR(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent((YAHOO_KOD[s]||s)+"-USD")}?range=${range}&interval=1d`,2);const res=j?.chart?.result?.[0];if(!res?.timestamp)return null;
   const Q=res.indicators.quote[0],m=new Map();res.timestamp.forEach((t,i)=>{const g=Math.floor(t/86400);if(Q.close[i]==null||g>=bugun)return;m.set(g,[g,r6(Q.close[i]),Math.round((Q.volume?.[i]||0))])});return [...m.values()].sort((a,b)=>a[0]-b[0])}
+async function coingecko(id,gun){const j=await getR(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=${gun}&interval=daily`,3,30000);return j?.prices?.length?cgOku(j,bugun,r6):null}
 // Kaynağın gerçekten aynı coin olduğunu doğrula: son kapanış CoinGecko fiyatına yakın olmalı (aynı sembollü başka coin olmasın)
 const tutar=(B,p)=>!p||!B?.length||Math.abs(B.at(-1)[1]/p-1)<0.25;
-async function coin(x){const eski=oku("f/"+x.s+".json"),tam=!eski||!eski.t?.length||eski.t.at(-1)<ayBas-1||eski.k!=null&&eski.k!==x.k&&x.k;
-  const bas=tam?0:ayBas-5;let B=null,k=null;
-  if(eski?.k!="yahoo"&&eski?.k!="coingecko"){try{B=await binance(x.s,bas);if(B?.length&&tutar(B,x._p))k="binance";else B=null}catch(e){hatalar.push(x.s+" binance: "+e.message)}}
-  if(!B&&eski?.k!="coingecko"){try{B=await yahoo(x.s,tam?"10y":"3mo");if(B?.length&&tutar(B,x._p))k="yahoo";else B=null}catch(e){hatalar.push(x.s+" yahoo: "+e.message)}}
-  if(!B){kay.yok++;x.k=null;// geçmiş yoksa eski dosyalar korunur
-    const S=ESKI_SON?.h?.[x.s];if(S&&ESKI_SON.ay==ayBas)son[x.s]=S;return}
-  kay[k]++;x.k=k;
-  let A=B;if(!tam){const m=new Map();for(let i=0;i<eski.t.length;i++)m.set(eski.t[i],[eski.t[i],eski.c[i],eski.v?.[i]??0]);for(const b of B)m.set(b[0],b);A=[...m.values()].sort((a,b)=>a[0]-b[0])}
-  const once=A.filter(b=>b[0]<ayBas),bu=A.filter(b=>b[0]>=ayBas);
-  if(once.length)yaz("f/"+x.s+".json",{s:x.s,k,t:once.map(b=>b[0]),c:once.map(b=>b[1]),v:once.map(b=>b[2])});
-  son[x.s]={t:bu.map(b=>b[0]),c:bu.map(b=>b[1]),v:bu.map(b=>b[2])};x._A=A}
-// Binance ve Yahoo'da olmayanlar: CoinGecko günlük geçmişi (anahtarsız en fazla 365 gün; dakikada birkaç istek)
-async function cgGecmis(x){const eski=oku("f/"+x.s+".json"),tam=!eski||!eski.t?.length||eski.t.at(-1)<ayBas-1;
-  const j=await getR(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(x.id)}/market_chart?vs_currency=usd&days=${tam?365:45}&interval=daily`,3,30000);if(!j?.prices?.length)return false;
-  const m=new Map(),hv=new Map((j.total_volumes||[]).map(v=>[Math.floor(v[0]/864e5),v[1]]));for(const [t,p] of j.prices){const g=Math.floor(t/864e5);if(g<bugun&&p!=null)m.set(g,[g,r6(p),Math.round(hv.get(g)||0)])}
-  let A=[...m.values()].sort((a,b)=>a[0]-b[0]);if(!A.length||!tutar(A,x._p))return false;
-  if(!tam){const M=new Map();for(let i=0;i<eski.t.length;i++)M.set(eski.t[i],[eski.t[i],eski.c[i],eski.v?.[i]??0]);for(const b of A)M.set(b[0],b);A=[...M.values()].sort((a,b)=>a[0]-b[0])}
-  const once=A.filter(b=>b[0]<ayBas),bu=A.filter(b=>b[0]>=ayBas);if(once.length)yaz("f/"+x.s+".json",{s:x.s,k:"coingecko",t:once.map(b=>b[0]),c:once.map(b=>b[1]),v:once.map(b=>b[2])});
-  son[x.s]={t:bu.map(b=>b[0]),c:bu.map(b=>b[1]),v:bu.map(b=>b[2])};x._A=A;x.k="coingecko";kay.coingecko=(kay.coingecko||0)+1;kay.yok--;return true}
-let i=0;await Promise.all(Array.from({length:4},async()=>{while(i<liste.length){const x=liste[i++];try{await coin(x)}catch(e){hatalar.push(x.s+": "+e.message)}}}));
-for(const x of liste.filter(x=>!x.k&&x.id)){try{await cgGecmis(x)}catch(e){hatalar.push(x.s+" coingecko: "+e.message)}await bekle(9000)}
-console.log(`Fiyatlar: Binance ${kay.binance}, Yahoo ${kay.yahoo}, CoinGecko ${kay.coingecko||0}, bulunamadı ${kay.yok} · ${dk()}`);
+const SONRA=[];// Binance ve Yahoo'da olmayanlar: CoinGecko (anahtarsız en fazla 365 gün; dakikada birkaç istek)
+async function coin(x){const eski=eskiOku(oku("f/"+x.s+".json")),tam=!eski||eski.sr!==SR||eski.t.at(-1)<ayBas-1,bas=tam?0:ayBas-5;let B=null,k=null;
+  if(tam||eski.k=="binance"){try{B=await binance(x.s,bas);if(B?.length&&tutar(B,x._p))k="binance";else B=null}catch(e){hatalar.push(x.s+" binance: "+e.message);if(eski?.k=="binance")return koru(x)}}
+  if(!B&&(tam||eski.k=="yahoo")){try{B=await yahoo(x.s,tam?"10y":"3mo");if(B?.length&&tutar(B,x._p)&&!kaba(B))k="yahoo";else B=null}catch(e){hatalar.push(x.s+" yahoo: "+e.message);if(eski?.k=="yahoo")return koru(x)}}
+  if(!B){if(x.id)SONRA.push(x);else koru(x);return}
+  await kaydet(x,k,B,tam?null:eski)}
+// Alınamayan coinde eski dosyalar ve bu ayın eski kapanışları korunur
+function koru(x){kay.yok++;const S=ESKI_SON?.h?.[x.s];x.k=oku("f/"+x.s+".json")?.k||null;if(S&&ESKI_SON.ay==ayBas)son[x.s]=x.k=="coingecko"&&!S.gd?{...S,gd:1,t:S.t.map(t=>t-1)}:S}
+async function kaydet(x,k,B,eski){let A=B,on=eski?.on;
+  if(eski){const m=new Map(eski.t.map((t,i)=>[t,[t,eski.c[i],eski.v?.[i]??0]]));for(const b of B)m.set(b[0],b);A=[...m.values()].sort((a,b)=>a[0]-b[0])}
+  else{A=birimDuzelt(x.s,A);
+    // Listelenmeden önceki dönem: önce Binance'teki eski kod (MATIC → POL), sonra Yahoo, son olarak arşivdeki eski dosya; ortak günlerde fiyat tutmuyorsa eklenmez
+    const ad=[];if(k=="binance"&&ONCUL[x.s])ad.push([ONCUL[x.s][0],async()=>(await binance(ONCUL[x.s][0],0))?.map(b=>[b[0],r6(b[1]/ONCUL[x.s][1]),b[2]])]);if(k!="yahoo")ad.push(["yahoo",()=>yahoo(x.s,"10y")]);
+    const E=eskiOku(oku("f/"+x.s+".json"));if(E&&!BASLANGIC[x.s])ad.push(["arsiv",async()=>birimDuzelt(x.s,E.t.map((t,i)=>[t,E.c[i],E.v?.[i]??0]))]);
+    for(const [n,al] of ad)try{const O=await al(),g=A[0][0],Z=O?.length?onceEkle(A,birimDuzelt(x.s,O)):null;if(Z){A=Z;on=[n,g]}}catch(e){hatalar.push(x.s+" önceki dönem ("+n+"): "+e.message)}
+    if(BASLANGIC[x.s])A=A.filter(b=>b[0]>=BASLANGIC[x.s])}
+  kay[k]=(kay[k]||0)+1;x.k=k;const once=A.filter(b=>b[0]<ayBas),bu=A.filter(b=>b[0]>=ayBas),ek={...(k=="coingecko"?{gd:1}:{}),sr:SR,...(on?{on}:{})};
+  if(once.length)yaz("f/"+x.s+".json",{s:x.s,k,...ek,t:once.map(b=>b[0]),c:once.map(b=>b[1]),v:once.map(b=>b[2])});
+  son[x.s]={...(k=="coingecko"?{gd:1}:{}),t:bu.map(b=>b[0]),c:bu.map(b=>b[1]),v:bu.map(b=>b[2])};x._A=A}
+async function cgCoin(x){const eski=eskiOku(oku("f/"+x.s+".json")),tam=!eski||eski.sr!==SR||eski.k!="coingecko"||eski.t.at(-1)<ayBas-1,B=await coingecko(x.id,tam?365:45);if(!B?.length||!tutar(B,x._p))return false;await kaydet(x,"coingecko",B,tam?null:eski);return true}
+// Listeden düşen coinler de güncellenir (model portföy testinde yok olmuş sayılmasınlar); fon ve emtia tokenleri hariç
+const LISTEDE=new Set(liste.map(x=>x.s)),dusen=fs.existsSync(path.join(CIKTI,"f"))?fs.readdirSync(path.join(CIKTI,"f")).map(f=>f.slice(0,-5)).filter(s=>!LISTEDE.has(s)&&!["USYC","USTB","BUIDL","USDY","WTIC"].includes(s)).map(s=>({s,dusen:1})):[];
+const hepsi=[...liste,...dusen];
+let i=0;await Promise.all(Array.from({length:4},async()=>{while(i<hepsi.length){const x=hepsi[i++];try{await coin(x)}catch(e){hatalar.push(x.s+": "+e.message)}}}));
+// CoinGecko sık sorguda 429 veriyor: alınamayanlar sonda bir tur daha denenir
+{let kalan=SONRA;for(const tur of [1,2]){const L=kalan;kalan=[];for(const x of L){let ok=false,not="kayıt yok ya da fiyat uyuşmuyor";try{ok=await cgCoin(x)}catch(e){not=e.message;kalan.push(x)}if(!ok&&(tur==2||!kalan.includes(x))){hatalar.push(x.s+" coingecko: "+not);koru(x)}await bekle(9000)}if(!kalan.length)break;if(tur==1)await bekle(45000)}}
+console.log(`Fiyatlar: Binance ${kay.binance}, Yahoo ${kay.yahoo}, CoinGecko ${kay.coingecko||0}, bulunamadı ${kay.yok}, listeden düşen ${dusen.length} · ${dk()}`);
 yaz("son.json",{ay:ayBas,h:son});
 
 // ---------- 3) Özet ----------

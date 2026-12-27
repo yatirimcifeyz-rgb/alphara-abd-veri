@@ -4,6 +4,10 @@ on:
     - cron: "20 0 * * *"    # her gün 03:20 (TR): UTC gün kapanışından sonra
     - cron: "20 12 * * *"   # 15:20 (TR): gün içi özet ve liste tazelenir
   workflow_dispatch:
+    inputs:
+      capraz:
+        description: "Borsalarla karşılaştır (1 = evet)"
+        default: "1"
 permissions:
   contents: write
 concurrency:
@@ -12,7 +16,7 @@ concurrency:
 jobs:
   veri:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -21,10 +25,18 @@ jobs:
         with:
           node-version: 22
       - name: Kripto listesi, fiyatlar, korku endeksi
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: node veri/kripto.mjs
       - name: Model portföy için haftalık veri
         run: node veri/kripto_hafta.mjs
+      - name: Veri denetimi (pazar günü borsalarla karşılaştırma da yapılır)
+        timeout-minutes: 8
+        continue-on-error: true
+        run: |
+          if [ "$ELLE" = "1" ] || { [ "$(date -u +%u)" = "7" ] && [ "$(date -u +%H)" -lt 12 ]; }; then export CAPRAZ=1; fi
+          node veri/kripto_denetim.mjs
+        env:
+          ELLE: ${{ github.event.inputs.capraz }}
       - name: Kaydet
         if: always()
         run: |

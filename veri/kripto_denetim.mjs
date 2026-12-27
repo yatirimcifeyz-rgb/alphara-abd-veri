@@ -1,0 +1,26 @@
+// Kripto verisinin denetimi (kripto.yml, her çalışmada) ve borsalarla karşılaştırması (CAPRAZ=1, haftada bir). Sonuç data/kripto/meta.json → denetim {t, sorun, bilgi, capraz}.
+//  Denetim: eksik gün, eski kalan coin, açıklanamayan sıçrama (birim değişikliği ya da başka coin), donmuş fiyat, gün kayması (Bitcoin ile ilişki bir gün kayınca belirgin artıyorsa).
+//  Karşılaştırma: son 300 günün kapanışı Coinbase'in, orada yoksa Kraken'in USD paritesiyle.
+import fs from "node:fs";import path from "node:path";import {pathToFileURL} from "node:url";
+const C=process.env.CIKTI||"data/kripto",GUN=864e5,g2=g=>new Date(g*GUN).toISOString().slice(0,10),oku=f=>{try{return JSON.parse(fs.readFileSync(path.join(C,f),"utf8"))}catch(e){return null}},med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],bekle=ms=>new Promise(r=>setTimeout(r,ms));
+export function seriOku(s,S){const f=oku("f/"+s+".json"),y=S?.[s];if(!f&&!y)return null;return {k:f?.k,on:f?.on,t:[...(f?.t||[]),...(y?.t||[])],c:[...(f?.c||[]),...(y?.c||[])],v:[...(f?.v||[]),...(y?.v||[])]}}
+const getiri=x=>{const m=new Map();for(let i=1;i<x.t.length;i++)if(x.t[i]-x.t[i-1]==1&&x.c[i]>0&&x.c[i-1]>0)m.set(x.t[i],Math.log(x.c[i]/x.c[i-1]));return m};
+export function iliski(a,b,kay,bas){const X=[],Y=[];for(const [t,v] of a)if(t>=bas&&b.has(t+kay)){X.push(v);Y.push(b.get(t+kay))}const n=X.length;if(n<90)return null;const o=L=>L.reduce((p,v)=>p+v,0)/n,mx=o(X),my=o(Y);let xy=0,xx=0,yy=0;for(let i=0;i<n;i++){xy+=(X[i]-mx)*(Y[i]-my);xx+=(X[i]-mx)**2;yy+=(Y[i]-my)**2}return xx&&yy?xy/Math.sqrt(xx*yy):null}
+export function denetle(M,S,bugun){const sorun=[],bilgi=[],eski=[],bos=[],sic=[],don=[],kay=[],yok=[],B=seriOku("BTC",S),b=B&&getiri(B);
+  for(const {s} of M.liste){const x=seriOku(s,S);if(!x?.t.length){yok.push(s);continue}if(x.t.at(-1)<bugun-2)eski.push(s+" "+g2(x.t.at(-1)));
+    let n=0,d=0;for(let i=1;i<x.t.length;i++){n+=x.t[i]-x.t[i-1]-1;const r=x.c[i]/x.c[i-1];if((r>8||r<1/8)&&x.t[i]-x.t[0]>30)sic.push(s+" "+g2(x.t[i]));if(i>x.t.length-365&&x.c[i]===x.c[i-1])d++}if(n)bos.push(s+" "+n);if(d>Math.min(365,x.t.length)*0.2)don.push(s);
+    if(b&&s!="BTC"){const g=getiri(x),k0=iliski(g,b,0,bugun-365),k1=Math.max(iliski(g,b,-1,bugun-365)??-1,iliski(g,b,1,bugun-365)??-1);if(k0!=null&&k1>k0+0.2)kay.push(s)}}
+  const ekle=(a,A,sinir)=>{if(A.length>sinir)sorun.push(a+": "+A.length+" ("+A.slice(0,8).join(", ")+(A.length>8?"…":"")+")");else if(A.length)bilgi.push(a+": "+A.join(", "))};
+  ekle("Günleri kaymış coin",kay,0);ekle("Açıklanamayan fiyat sıçraması (8 kattan büyük)",sic,0);ekle("Fiyatı 2 günden eski coin",eski,3);ekle("Fiyat geçmişi olmayan coin",yok,3);ekle("Arada günü eksik coin",bos,3);ekle("Fiyatı sık sık hiç değişmeyen coin",don,3);return {sorun,bilgi}}
+// [[gün, kapanış]] iki seri → {n, ort: ortanca fark %, buyuk: %3'ten büyük farklı günler}
+export function karsi(x,N){const m=new Map(x.t.map((t,i)=>[t,x.c[i]])),F=N.filter(r=>m.get(r[0])>0&&r[1]>0).map(r=>[r[0],Math.abs(m.get(r[0])/r[1]-1)]);return F.length<20?null:{n:F.length,ort:Math.round(med(F.map(f=>f[1]))*1e4)/100,buyuk:F.filter(f=>f[1]>0.03).map(f=>g2(f[0]))}}
+async function al(u){for(let i=0;i<3;i++){try{const r=await fetch(u,{headers:{"User-Agent":"AlpharaVeri/1.0",Accept:"application/json"},signal:AbortSignal.timeout(20000)});if(r.ok)return await r.json();if(r.status==404||r.status==400)return null}catch(e){}await bekle(1500*(i+1))}return null}
+async function capraz(M,S,bugun){const R={t:new Date().toISOString(),coin:0,gun:0,buyukGun:0,uyumsuz:[],yok:[]};
+  for(const {s} of M.liste){const x=seriOku(s,S);if(!x)continue;let N=null,b="Coinbase";const a=new Date((bugun-300)*GUN).toISOString(),z=new Date((bugun-1)*GUN).toISOString(),j=await al(`https://api.exchange.coinbase.com/products/${s}-USD/candles?granularity=86400&start=${a}&end=${z}`);if(Array.isArray(j)&&j.length>30)N=j.map(r=>[Math.floor(r[0]/86400),+r[4]]);
+    let k=N&&karsi(x,N);if(!k||k.ort>3){const q=await al(`https://api.kraken.com/0/public/OHLC?pair=${s=="BTC"?"XBT":s=="DOGE"?"XDG":s}USD&interval=1440`),L=q?.result&&Object.entries(q.result).find(e=>e[0]!="last")?.[1];const k2=L&&karsi(x,L.slice(-301,-1).map(r=>[Math.floor(r[0]/86400),+r[4]]));if(k2&&(!k||k2.ort<k.ort)){k=k2;b="Kraken"}await bekle(1100)}
+    if(!k)R.yok.push(s);else{R.coin++;R.gun+=k.n;R.buyukGun+=k.buyuk.length;if(k.ort>1||k.buyuk.length>k.n*0.05)R.uyumsuz.push([s,b,k.ort,k.buyuk.length,k.n])}await bekle(150)}
+  return R}
+if(process.argv[1]&&import.meta.url==pathToFileURL(process.argv[1]).href){const M=oku("meta.json"),S=oku("son.json")?.h||{},bugun=Math.floor(Date.now()/GUN),D={t:new Date().toISOString(),...denetle(M,S,bugun)},onceki=(()=>{try{return JSON.parse(fs.readFileSync(path.join(C,"capraz.json"),"utf8"))}catch(e){return null}})();
+  let c=onceki;if(process.env.CAPRAZ=="1"){c=await capraz(M,S,bugun);if(c.coin<10)c=onceki;else fs.writeFileSync(path.join(C,"capraz.json"),JSON.stringify(c))}
+  if(c)(c.uyumsuz.length?D.sorun:D.bilgi).push(`Borsa karşılaştırması (${c.t.slice(0,10)}): ${c.coin} coin, ${c.gun} gün; `+(c.uyumsuz.length?"uyuşmayan: "+c.uyumsuz.map(u=>`${u[0]} (${u[1]}, ortanca fark %${u[2]})`).join(", "):"hepsi uyumlu"));
+  for(const [k,A] of [["SORUN",D.sorun],["bilgi",D.bilgi]])for(const x of A)console.log(k+" · "+x);M.denetim=D;fs.writeFileSync(path.join(C,"meta.json"),JSON.stringify(M))}
