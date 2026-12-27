@@ -11,6 +11,9 @@ Alphara uygulamasının ABD borsası bölümü için herkese açık veri deposu.
 - `data/firsat.json`: Fırsatlar ekranı (güçlü hisseler, kırılıma yakın kurulumlar, bilanço sonrası, satış baskısı, dip onayı); `veri/skill/` altındaki trading skill'leri üretir. `data/firsat_test.json`: aynı sinyallerin 2018'den beri sınaması
 - `data/borsa_pay.json`: Nasdaq'a göre bugünkü hisse sayısı (hisse sayısını doğrulamak için)
 - `meta.json` içindeki `denetim`: her gece çalışan `veri/denetim.mjs` sonucu. Onarım haftada birdir (cumartesi): hisse sayısı ve satış hataları, eksik bilançolar raporun belgesinden, eksik günler Nasdaq'tan tamamlanır (`duzeltme`), düzeltilemeyenler `sorun` ve `bilgi` olarak yazılır
+- `data/capraz.json`: ikinci kaynakla haftalık karşılaştırma (`veri/capraz.mjs`): fiyat ve bilanço tutarları Nasdaq ile
+- `veri/gecmis.mjs`: SEC numarası ya da borsa kodu değişen şirketlerin tabloları (XOM, DIS, BLK…). Yeni bir holding dönüşümünde buraya satır eklenir
+- `veri/test.mjs`: hesap testleri (ağa çıkmaz)
 - `data/f/SEMBOL.json`: 10 yıllık günlük fiyat (bu aydan önceki kısım), temettü ve bölünmeler
 
 Fiyatlar dolar cinsinden, bölünmeye göre düzeltilmiş, temettü düzeltmesi yok. Kaynaklar: Yahoo Finance (fiyat), Wikipedia (S&P 500 ve Nasdaq 100 listeleri). Kişisel kullanım içindir; yatırım tavsiyesi değildir.
@@ -29,3 +32,4 @@ Kaynaklar: CoinGecko (liste, piyasa değeri), Binance genel piyasa verisi (USDT 
 - `gecmis.json`: Binance'te USDT paritesi açılmış coinlerin, sonradan kaldırılanlar dahil, haftalık kapanışı ve dolar hacmi; koşul setlerinin testi bunu kullanır. Sabit coin, sarılmış coin, kaldıraçlı token ve tokenleştirilmiş hisseler hariç; birim değişiklikleri düzeltilir. Bitcoin'in Ağustos 2017 öncesi `veri/btc_eski.json`'dan (`kripto_gecmis.mjs`)
 - `bilgi.json`: coin künyesi (whitepaper bağlantısı, site, çıkış tarihi, algoritma, kategoriler, Türkçe tanım, elle yazılmış özet `veri/kripto_ozet.txt`)
 - `wp_en/SEMBOL.json`: whitepaper metni (İngilizce, paragraflar); `wp/SEMBOL.json`: Türkçe makine çevirisi (`whitepaper.yml` haftada bir, `veri/whitepaper.mjs`; PDF ilk 40 sayfa). Bağlantılar önce `veri/kripto_wp.txt`, sonra CoinGecko.
+- Kripto dosyalarında `gd:1`: CoinGecko günleri düzeltilmiş, `on: [kaynak, gün]`: o günden öncesi başka kaynaktan, `sr`: veri sürümü. `meta.json` → `denetim`: `veri/kripto_denetim.mjs` sonucu; pazar günleri Coinbase ve Kraken ile karşılaştırma (`capraz.json`)
