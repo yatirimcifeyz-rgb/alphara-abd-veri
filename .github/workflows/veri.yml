@@ -56,6 +56,10 @@ jobs:
       - name: Strateji testi özeti
         continue-on-error: true
         run: node veri/bt.mjs
+      - name: Sektör analizi
+        timeout-minutes: 3
+        continue-on-error: true
+        run: node veri/sektor.mjs
       - name: Fırsatlar (trading skill'leri)
         timeout-minutes: 6
         continue-on-error: true
