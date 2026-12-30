@@ -1,8 +1,8 @@
 // Borsadan çıkmış S&P 500 / Nasdaq 100 üyelerinin fiyat geçmişi (Yahoo bu şirketleri sildiği için). Ayda bir ya da yeni çıkan olunca çalışır.
 // Kaynak: SEC "fails-to-deliver" dosyaları (kamu malı). Her satır: takas günü | CUSIP | kod | adet | ad | bir önceki günün KAPANIŞ fiyatı.
-// Teslim edilemeyen payı olmayan günün satırı yoktur; büyük şirketlerde günlerin çoğu vardır, aradaki günler son bilinen kapanışla doldurulmaz (bt.mjs son fiyata bakar).
+// Teslim edilemeyen payı olmayan günün satırı yoktur (günlerin %30-75'i vardır); aradaki günlere son bilinen kapanış yazılır, gerçek gün sayısı n alanındadır.
 // Temettüler SEC bilançosundaki hisse başı temettüden, çeyreğin ortasına yazılır (gerçek hak kullanım günü değil). İşlem hacmi yoktur.
-// Üretir: data/f/KOD.json {s,t,o,h,l,c,v,d,b,kaynak:"sec",ad,cusip} · data/cikan_cik.json {KOD:{cik,ad}} (sec.mjs bilançoyu bununla alır)
+// Üretir: data/f/KOD.json {s,t,o,h,l,c,v,d,b,kaynak:"sec",n,ad,cusip} · data/cikan_cik.json {KOD:{cik,ad}} (sec.mjs bilançoyu bununla alır)
 // Ortam: CIKTI, SEC_UA, SADECE (virgülle kodlar), SINAMA=1 (Yahoo'da fiyatı olan hisselerle doğruluk ölçümü; dosya yazmaz)
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import { pathToFileURL } from "node:url";
 const GUN = 864e5, G = d => Math.floor(Date.parse(d) / GUN), g2 = g => new Date(g * GUN).toISOString().slice(0, 10), ad = s => s.replace(/[^A-Za-z0-9.-]/g, "_");
@@ -12,7 +12,13 @@ export const ESKI_KOD = { ANDV: ["TSO", "2017-08-01"], TFCF: ["FOX", "2019-03-19
 // Bugün başka şirketin kullandığı kodlar: endeks geçmişindeki kod → [dosya adı, o dönemki kod, bittiği gün]
 export const EK_SERI = { SW: ["WRK", "WRK", "2024-07-05"], DOW: ["DOW-ESKI", "DOW", "2017-08-31"] };
 // Nakit dışı bölünme (spin-off) ve bilançoda hisse başı temettü olarak görünmeyen büyük dağıtımlar: [gün, hisse başı dolar]
-export const EK_TEMETTU = { K: [["2023-10-02", 3.5]] };
+export const EK_TEMETTU = { K: [["2023-10-02", 3.5]], TGNA: [["2017-06-01", 8.2]] };
+// Dosyalarda bölünmeye göre düzeltme yoktur: [ilk yeni fiyatlı gün, yeni pay, eski pay]
+export const BOLUNME = { TECH: [["2022-11-30", 4, 1]] };
+// Batan bankalar: borsa işlemi durdurdu, tezgâh üstünde yeniden açıldığı günün yaklaşık fiyatı (dosyalarda bu günler yok)
+export const SON_FIYAT = { SIVB: ["2023-03-28", 0.4], SBNY: ["2023-03-28", 0.2] };
+// Adla bulunamayan ya da adı başka şirketle karışan SEC numaraları. null: SEC'e bilanço vermiyor (bankalar FDIC'e verir)
+export const CIK_ELLE = { FRC: null, SBNY: null, DISCA: 1437107, DISCK: 1437107, BHI: 808362, CHK: 895126, LVLT: 794323, GGP: 1496048, MNK: 1567892, TFCF: 1308161, TFCFA: 1308161, QRTEA: null };
 
 export function zipAc(B) { let e = B.length - 22; while (e >= 0 && B.readUInt32LE(e) !== 0x06054b50) e--; if (e < 0) throw new Error("zip değil"); const p = B.readUInt32LE(e + 16), yon = B.readUInt16LE(p + 10), cs = B.readUInt32LE(p + 20), lo = B.readUInt32LE(p + 42), v = lo + 30 + B.readUInt16LE(lo + 26) + B.readUInt16LE(lo + 28), k = B.subarray(v, v + cs); return (yon === 8 ? zlib.inflateRawSync(k) : k).toString("latin1"); }
 // Satırlar → fonksiyona [takas günü, cusip, kod, ad, fiyat]
@@ -20,7 +26,7 @@ export function satirOku(t, f) { for (const s of t.split("\n")) { const x = s.tr
 // Bir şirketin satırlarını seç: çıkış gününe yakın satırların CUSIP'i; öncesi yoksa aynı kodun (ya da eski kodunun) önceki CUSIP'i, fiyat sürekliliği varsa
 // K: Map(kod → Map(cusip → [[gün, fiyat, ad]])) , C: Map(cusip → [[gün, fiyat, ad]])
 export function seriSec(K, C, s, cikis, bas, eski) {
-  const P = [...(K.get(s) || new Map())].map(([c, L]) => ({ c, n: L.filter(x => x[0] <= cikis + 10 && x[0] > cikis - 200).length })).filter(x => x.n).sort((a, b) => b.n - a.n); if (!P.length) return null;
+  const P = [...(K.get(s) || (eski && K.get(eski)) || new Map())].map(([c, L]) => ({ c, n: L.filter(x => x[0] <= cikis + 10 && x[0] > cikis - 200).length })).filter(x => x.n).sort((a, b) => b.n - a.n); if (!P.length) return null;
   const cus = [P[0].c]; let S = C.get(P[0].c).filter(x => x[0] <= cikis + 45).sort((a, b) => a[0] - b[0]);
   for (let i = 0; i < 4 && S[0][0] > bas + 20; i++) {
     const g0 = S[0][0], adaylar = [s, ...(eski ? [eski] : [])].flatMap(k => [...(K.get(k) || new Map())]).filter(([c]) => !cus.includes(c)).map(([c]) => { const L = C.get(c).filter(x => x[0] <= g0).sort((a, b) => a[0] - b[0]); return { c, L, u: L.at(-1) }; }).filter(x => x.u && g0 - x.u[0] < 30 && Math.abs(Math.log(x.u[1] / S[0][1])) < 0.2).sort((a, b) => b.u[0] - a.u[0]);
@@ -29,8 +35,12 @@ export function seriSec(K, C, s, cikis, bas, eski) {
   return { cus, S: S.filter(x => x[0] >= bas), ad: S.at(-1)[2] };
 }
 // Takas günü satırı bir önceki işlem gününün kapanışıdır. takvim: SPY işlem günleri. Tek günlük bozuk değerler (iki komşusundan da %35+ sapan) atılır.
+// İlk günlerdeki 0,01 ve 1 gibi yer tutucu fiyatlar da atılır.
 export function gunluk(S, takvim) { const M = new Map(); for (const [g, p] of S) { let i = takvim.findLastIndex(x => x < g); if (i >= 0) M.set(takvim[i], p); } const D = [...M].sort((a, b) => a[0] - b[0]);
+  for (let i = Math.min(3, D.length - 1); i > 0; i--) if (Math.abs(Math.log(D[i][1] / D[i - 1][1])) > 1) { D.splice(0, i); break; }
   return D.filter((x, i) => { const a = D[i - 1]?.[1], b = D[i + 1]?.[1], u = v => v && Math.abs(Math.log(x[1] / v)) > 0.3; return !(u(a) && u(b) && Math.abs(Math.log(a / b)) < 0.15); }); }
+// Her işlem gününe son bilinen kapanış
+export const doldur = (D, takvim) => { let i = 0; return takvim.filter(g => g >= D[0][0] && g <= D.at(-1)[0]).map(g => { while (i + 1 < D.length && D[i + 1][0] <= g) i++; return [g, D[i][1]]; }); };
 // Kayıtsız bölünme: tam kat ya da 1/tam kat sıçrama
 export const sicra = D => D.flatMap((x, i) => { if (!i) return []; const r = D[i - 1][1] / x[1], q = r > 1 ? r : 1 / r, t = Math.round(q * 2) / 2; return t >= 1.5 && Math.abs(q / t - 1) < 0.03 && x[0] - D[i - 1][0] < 8 ? [[x[0], +r.toFixed(3)]] : []; });
 // Hisse başı temettüler: [[gün, tutar]] (çeyreklik; 4. çeyrek = yıllık − üç çeyrek). Gün: çeyreğin sonundan 40 gün öncesi
@@ -71,10 +81,14 @@ if (process.argv[1] && import.meta.url == pathToFileURL(process.argv[1]).href) {
     const X = gunluk(r.S, takvim), uye = takvim.filter(g => g >= X[0][0] && g <= Math.min(h.bit, X.at(-1)[0])).length, S = sicra(X);
     if (SINA) { const f = oku("f/" + h.dosya + ".json"), y = new Map(f.t.map((t, i) => [t, f.c[i]])), b = f.b || [], F = g => b.filter(z => z[0] > g).reduce((p, z) => p * z[1] / z[2], 1), O = X.filter(x => y.has(x[0])), fark = O.map(x => Math.abs(x[1] / F(x[0]) / y.get(x[0]) - 1)), AY = takvim.filter((g, i) => i + 1 < takvim.length && g2(g).slice(0, 7) != g2(takvim[i + 1]).slice(0, 7)), ayS = AY.filter(g => X.some(x => x[0] <= g && g - x[0] <= 6)).length;
       console.log(`SINAMA · ${h.s}: ${X.length} gün (günlerin %${Math.round(X.length / uye * 100)}'i), ay sonu ${ayS}/${AY.length}, %0,5 içinde ${(fark.filter(z => z < 0.005).length / fark.length * 100).toFixed(1)}%, %2 dışında ${fark.filter(z => z > 0.02).length} gün, bölünme ${JSON.stringify(b)}`); continue; }
-    if (!cik[h.s]) { const n = adDuz(h.ad), n2 = adDuz(r.ad), son = +g2(h.bit).slice(0, 4), L = [...adlar].map(([c, o]) => { const m = adDuz(o.ad); let p = 0; if (m == n) p = 3; else if (m == n2) p = 2.5; else if (n.length > 5 && (m.startsWith(n) || n.startsWith(m) && m.length > 5)) p = 2; else if (m.split(" ")[1] == n.split(" ")[1] && n.split(" ")[1]?.length > 3) p = 1; return { c, ...o, p, u: o.y >= son - 1.2 && o.y <= son + 1.9 ? 1 : 0 }; }).filter(x => x.p).sort((a, b) => b.p + b.u - a.p - a.u || b.v - a.v); h.aday = L.slice(0, 3); if (L[0] && L[0].p >= 2) cik[h.s] = { cik: L[0].c, ad: L[0].ad, oto: 1 }; }
-    let d = []; if (cik[h.s]) try { const F = await al("https://data.sec.gov/api/xbrl/companyfacts/CIK" + String(cik[h.s].cik).padStart(10, "0") + ".json"); d = temettuler(F).filter(x => x[0] >= bas && x[0] <= h.bit); await bekle(150); } catch (e) { console.log(h.s + " temettü: " + e.message); }
-    for (const [g, v] of EK_TEMETTU[h.s] || []) d.push([G(g), v]); const T = X.map(x => x[0]); d = d.map(([g, v]) => [T.find(t => t >= g) ?? null, v]).filter(x => x[0]).sort((a, b) => a[0] - b[0]);
-    const c = X.map(x => x[1]); yaz("f/" + h.dosya + ".json", { s: h.dosya, t: T, o: c, h: c, l: c, c, v: c.map(() => 0), d, b: [], kaynak: "sec", ad: h.ad, cusip: r.cus });
+    if (h.s in CIK_ELLE) { if (CIK_ELLE[h.s]) cik[h.s] = { cik: CIK_ELLE[h.s], ad: h.ad }; else delete cik[h.s]; } else if (!cik[h.s]) { const n = adDuz(h.ad), n2 = adDuz(r.ad), son = +g2(h.bit).slice(0, 4), L = [...adlar].map(([c, o]) => { const m = adDuz(o.ad); let p = 0; if (m == n) p = 3; else if (m == n2) p = 2.5; else if (n.length > 5 && (m.startsWith(n) || n.startsWith(m) && m.length > 5)) p = 2; else if (m.split(" ")[1] == n.split(" ")[1] && n.split(" ")[1]?.length > 3) p = 1; return { c, ...o, p, u: o.y >= son - 1.2 && o.y <= son + 1.9 ? 1 : 0 }; }).filter(x => x.p).sort((a, b) => b.p + b.u - a.p - a.u || b.v - a.v); h.aday = L.slice(0, 3); if (L[0] && L[0].p >= 2) cik[h.s] = { cik: L[0].c, ad: L[0].ad, oto: 1 }; }
+    let d = []; if (cik[h.s]) try { const F = await al("https://data.sec.gov/api/xbrl/companyfacts/CIK" + String(cik[h.s].cik).padStart(10, "0") + ".json"); if (h.s in CIK_ELLE) cik[h.s].ad = F?.entityName || "BULUNAMADI"; d = temettuler(F).filter(x => x[0] >= bas && x[0] <= h.bit); await bekle(150); } catch (e) { console.log(h.s + " temettü: " + e.message); }
+    for (const [g, v] of EK_TEMETTU[h.s] || []) d.push([G(g), v]); const b = (BOLUNME[h.s] || []).map(x => [G(x[0]), x[1], x[2]]), F2 = g => b.filter(z => g < z[0]).reduce((p, z) => p * z[1] / z[2], 1), yuv = v => Math.round(v * 1e4) / 1e4;
+    if (SON_FIYAT[h.s]) X.push([G(SON_FIYAT[h.s][0]), SON_FIYAT[h.s][1]]);
+    const W = doldur(X, takvim), T = W.map(x => x[0]), c = W.map(x => yuv(x[1] / F2(x[0])));
+    // Fiyatın %20'sini geçen temettü birim hatasıdır (AES'te toplam tutar yazılmış); gerçek büyük dağıtımlar EK_TEMETTU'dedir
+    d = d.map(([g, v]) => { const i = T.findIndex(t => t >= g); return i < 0 ? null : [T[i], yuv(v / F2(g)), c[i], (EK_TEMETTU[h.s] || []).some(x => x[1] == v)]; }).filter(x => x && (x[3] || x[1] < 0.2 * x[2])).map(x => x.slice(0, 2)).sort((a, b) => a[0] - b[0]);
+    yaz("f/" + h.dosya + ".json", { s: h.dosya, t: T, o: c, h: c, l: c, c, v: c.map(() => 0), d, b, kaynak: "sec", n: X.length, ad: h.ad, cusip: r.cus });
     tablo.push([h.s, h.ad, r.ad, r.cus.join("+"), X.length, "%" + Math.round(X.length / uye * 100), g2(T[0]), g2(T.at(-1)), c[0], c.at(-1), "tem " + d.length + "/" + d.reduce((p, x) => p + x[1], 0).toFixed(2), cik[h.s] ? cik[h.s].cik + " " + cik[h.s].ad : "CIK? " + (h.aday || []).map(x => x.c + " " + x.ad).join(" | "), S.length ? "SIÇRAMA " + S.map(x => g2(x[0]) + " " + x[1]).join(",") : ""].join(" · ")); }
   if (!SINA) yaz("cikan_cik.json", cik); console.log(tablo.join("\n")); console.log("Yazılan: " + tablo.length + "/" + H.length);
 }
