@@ -7,9 +7,8 @@
 //   ozet.json      : liste ekranı için hisse başına son fiyat ve getiriler (telefon 500 dosya indirmesin diye)
 // Fiyatlar dolar, Yahoo'nun bölünmeye göre düzeltilmiş ham fiyatları (temettü düzeltmesi yok; temettüler d içinde).
 // Ortam: YAHOO (adresler, virgülle), API (Yahoo kapalıysa yedek: Alphara worker /chart), CIKTI (çıktı klasörü), SURE_MAKS (dk)
-import fs from "node:fs";import path from "node:path";import {YENI_KOD,sifirKirp} from "./gecmis.mjs";import {wikiCoz,degisimCoz as wikiCoz2,tarihCoz,ndxCoz,icbGics} from "./wiki.mjs";
+import fs from "node:fs";import path from "node:path";import {YENI_KOD,sifirKirp} from "./gecmis.mjs";import {API,robotBaslik} from "./robot.mjs";import {wikiCoz,degisimCoz as wikiCoz2,tarihCoz,ndxCoz,icbGics} from "./wiki.mjs";
 const YAHOO=(process.env.YAHOO||"https://query1.finance.yahoo.com,https://query2.finance.yahoo.com").split(",");
-const API=process.env.API||"https://lingering-king-1c1d.yatirimcifeyz.workers.dev";
 const CIKTI=process.env.CIKTI||"data";
 const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
 const WIKI_UA="AlpharaVeri/1.0 (kisisel kullanim; S&P 500 listesi)";
@@ -18,7 +17,7 @@ const SURE_MAKS=+(process.env.SURE_MAKS||40)*60e3,dk=()=>((Date.now()-T0)/60e3).
 const yaz=(f,o)=>{const p=path.join(CIKTI,f);fs.mkdirSync(path.dirname(p),{recursive:true});const s=JSON.stringify(o);if(fs.existsSync(p)&&fs.readFileSync(p,"utf8")===s)return false;fs.writeFileSync(p,s);return true};
 const oku=f=>{try{return JSON.parse(fs.readFileSync(path.join(CIKTI,f),"utf8"))}catch(e){return null}};
 const say={istek:0,k429:0,hata:0};
-async function getR(url,den=3,zs=25000,ua=UA,tur="json"){let son="";for(let i=0;i<den;i++){say.istek++;try{const r=await fetch(url,{headers:{"User-Agent":ua,"Accept":tur=="json"?"application/json":"*/*"},signal:AbortSignal.timeout(zs)});
+async function getR(url,den=3,zs=25000,ua=UA,tur="json"){let son="";for(let i=0;i<den;i++){say.istek++;try{const r=await fetch(url,{headers:{"User-Agent":ua,"Accept":tur=="json"?"application/json":"*/*",...await robotBaslik(url)},signal:AbortSignal.timeout(zs)});
       if(r.ok)return tur=="json"?await r.json():await r.text();if(r.status==404)return null;son="HTTP "+r.status;if(r.status==429){say.k429++;await bekle(4000*(i+1))}}catch(e){son=e.name=="TimeoutError"?"zaman aşımı":e.message;say.hata++}await bekle(1500*(i+1))}throw new Error("indirilemedi ("+son+")")}
 async function havuz(liste,n,f,ad){let i=0,bitti=0,t=Date.now();await Promise.all(Array.from({length:n},async()=>{while(i<liste.length){const x=liste[i++];if(!butce(0.9))continue;
   try{await f(x)}catch(e){hatalar.push(String(x)+": "+e.message)}bitti++;if(Date.now()-t>60e3){t=Date.now();console.log(`  ${ad}: ${bitti}/${liste.length} · ${dk()} · istek ${say.istek}, 429 ${say.k429}`)}}}));console.log(`${ad} bitti: ${bitti}/${liste.length} · ${dk()}`)}
