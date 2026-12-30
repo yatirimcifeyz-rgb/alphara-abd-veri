@@ -1,10 +1,11 @@
-// Geçici: kaynakların yanıt süresi (yalnız süre yazılır, veri yazılmaz)
+// Geçici: 10 sn'lik takılmanın nerede olduğu (yalnız süre yazılır, veri yazılmaz)
+import {execFile} from "node:child_process";import {promisify} from "node:util";import dns from "node:dns/promises";const ex=promisify(execFile);
 const S="AKBNK GARAN THYAO ASELS EREGL KCHOL SAHOL TUPRS BIMAS SISE FROTO TOASO PETKM ARCLK TCELL TTKOM PGSUS EKGYO KRDMD ENKAI HEKTS SASA GUBRF ALARK VESTL MGROS ULKER DOHOL OYAKC CIMSA AEFES TAVHL ODAS SOKMA AKSEN ISCTR YKBNK HALKB VAKBN TSKB OTKAR LOGO AYGAZ BRISA DOAS ALBRK SKBNK ZOREN KARSN GOZDE".split(" ");
 const UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",Accept:"application/json"};
 const d=t=>{const x=new Date(t);return String(x.getUTCDate()).padStart(2,"0")+"-"+String(x.getUTCMonth()+1).padStart(2,"0")+"-"+x.getUTCFullYear()};
-const isy=s=>`https://www.isyatirim.com.tr/_layouts/15/Isyatirim.Website/Common/Data.aspx/HisseTekil?hisse=${s}&startdate=${d(Date.now()-45*864e5)}&enddate=${d(Date.now())}`;
-const yah=s=>`https://query1.finance.yahoo.com/v8/finance/chart/${s}.IS?range=1y&interval=1d&events=div%7Csplit&includeAdjustedClose=false`;
-async function tur(ad,u,n){const L=[],K={};let i=0;const t0=Date.now();await Promise.all(Array.from({length:n},async()=>{while(i<S.length){const s=S[i++],t=Date.now();try{const r=await fetch(u(s),{headers:UA,signal:AbortSignal.timeout(40000)});await r.arrayBuffer();K[r.status]=(K[r.status]||0)+1}catch(e){K[e.name]=(K[e.name]||0)+1}L.push(Date.now()-t)}}));
-L.sort((a,b)=>a-b);console.log(ad,"es",n,"toplam sn",((Date.now()-t0)/1e3).toFixed(1),"p50",L[L.length>>1],"p90",L[Math.floor(L.length*.9)],"maks",L.at(-1),JSON.stringify(K))}
-console.log(new Date().toISOString());
-for(const n of [6,12,24])await tur("isy",isy,n);for(const n of [6,24])await tur("yahoo",yah,n);await tur("isy tekrar",isy,6);
+const isy=(s,n=45)=>`https://www.isyatirim.com.tr/_layouts/15/Isyatirim.Website/Common/Data.aspx/HisseTekil?hisse=${s}&startdate=${d(Date.now()-n*864e5)}&enddate=${d(Date.now())}`;
+console.log(new Date().toISOString(),"dns",await dns.resolve4("www.isyatirim.com.tr").catch(e=>e.code),await dns.resolve6("www.isyatirim.com.tr").catch(e=>e.code));
+{const L=await Promise.all(S.slice(0,16).map(async s=>(await ex("curl",["-s","-o","/dev/null","-m","40","-A",UA["User-Agent"],"-w","dns %{time_namelookup} bag %{time_connect} tls %{time_appconnect} ilk %{time_starttransfer} top %{time_total} %{http_version} %{http_code}",isy(s)])).stdout));L.forEach(x=>console.log("curl",x))}
+async function tur(ad,n,zs){const L=[],K={};let i=0,ek=0;const t0=Date.now();await Promise.all(Array.from({length:n},async()=>{while(i<S.length){const s=S[i++],t=Date.now();for(let k=0;k<6;k++){try{const r=await fetch(isy(s,45+n),{headers:UA,signal:AbortSignal.timeout(k<3?zs:30000)});await r.arrayBuffer();K[r.status]=(K[r.status]||0)+1;break}catch(e){ek++}}L.push(Date.now()-t)}}));
+L.sort((a,b)=>a-b);console.log(ad,"es",n,"sinir",zs,"toplam sn",((Date.now()-t0)/1e3).toFixed(1),"p50",L[L.length>>1],"p90",L[Math.floor(L.length*.9)],"maks",L.at(-1),"tekrar",ek,JSON.stringify(K))}
+await tur("isy hizli tekrar",6,3000);await tur("isy hizli tekrar",12,3000);await tur("isy uzun",25,30000);
