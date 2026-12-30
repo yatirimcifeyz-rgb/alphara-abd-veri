@@ -1,6 +1,6 @@
 // Hesap testleri (ağa çıkmaz): node veri/test.mjs
 import assert from "node:assert/strict";import {birlestir,bankaGelir,satisTutar,sifirKirp,kucukEtiket} from "./gecmis.mjs";import {birimDuzelt,cgOku,eskiOku,kaba,onceEkle} from "./kripto_gecmis_onar.mjs";import {fiyatKarsi,tabloOku} from "./capraz.mjs";import {iliski} from "./kripto_denetim.mjs";
-import {donustur} from "./sec.mjs";
+import {donustur} from "./sec.mjs";import * as CK from "./olcu_cekirdek.mjs";import {aylikOlcu,hisse,sig} from "./tarama.mjs";import {piyasa,teknik} from "./kripto_tarama.mjs";
 const k=(end,val,filed,start)=>({end,val,filed,form:"10-Q",accn:"a"+filed,...(start?{start}:{})}),paket=(e,L)=>({facts:{"us-gaap":{[e]:{units:{USD:L}}}}});
 {const F=birlestir(paket("Assets",[k("2018-12-31",1,"2019-02-01"),k("2019-06-30",20,"2019-08-01")]),[paket("Assets",[k("2018-12-31",10,"2019-02-02"),k("2019-06-30",99,"2019-08-02")])],[[1,"2019-03-20"]]);
   assert.deepEqual(F.facts["us-gaap"].Assets.units.USD.map(x=>x.val),[10,20])}
@@ -24,4 +24,12 @@ assert.equal(kaba(Array.from({length:100},(_,i)=>[i,1+(i>>2)])),true);
 {const A=Array.from({length:60},(_,i)=>[i,i<30?90:100]),N=A.map(([g],i)=>[g,0,0,0,i==45?104:100]);const z=fiyatKarsi(A,N);assert.deepEqual(z.fark.map(f=>f[0]),[45]);assert.equal(z.oran.length,1)}
 assert.deepEqual(tabloOku({data:{incomeStatementTable:{headers:{value2:"9/27/2025"},rows:[{value1:"Total Revenue",value2:"$416,161,000"},{value1:"Net Income",value2:"-$5"}]}}}).get("2025-09"),{satis:416161e6,kar:-5e3});
 {const b=new Map(Array.from({length:200},(_,i)=>[i,Math.sin(i*7)])),a=new Map([...b].map(([t,v])=>[t+1,v]));assert.ok(iliski(a,b,-1,0)>0.99)}
+// Tarama ölçüleri: düzenli artan seri; aylık karar günü ay sonundan bir önceki gündür ve sonraki günleri görmez
+{const B=Array.from({length:700},(_,i)=>({g:18000+i,t:(18000+i)*864e5+7*36e5,o:100+i,h:101+i,l:99+i,c:100+i,v:1e6+i}));CK.MAKRO.xu={t:B.map(b=>b.t),c:B.map(()=>100)};
+  const [a]=aylikOlcu({B},[18599]),[b]=aylikOlcu({B:B.slice(0,600)},[18599]);assert.deepEqual(a,b);assert.equal(a.zirveKac,252);assert.equal(a.rsi2,100);assert.ok(Math.abs(a.yil2-(698/194-1)*100)<8);assert.equal(a.rsi,undefined);assert.equal(aylikOlcu({B},[18710])[0],null);
+  const d=[1,2,3,4].map(i=>[Math.floor(Date.UTC(2021+i,5,1)/864e5),i]),X={B:B.map((b,i)=>({...b,g:i?19990+i:18000,t:(i?19990+i:18000)*864e5+7*36e5})),d,b:[]},r=hisse({s:"T"},X,null,[799,20689,0.1,1,5,10,20,799,100,50,1,2,3,60,10],[20680],new Map(X.B.map(x=>[x.g,100])),null,Date.UTC(2026,7,1));
+  assert.equal(r.bilGecen,9);assert.ok(r.bilTepki>0&&r.bilTepki<1);assert.equal(r.temettuArtis,3);assert.equal(r.temettuYil,4);assert.equal(r.zirveUzak,0);assert.equal(sig(r.mom121,4),14.29);assert.equal(r.gunluk,undefined);
+  assert.equal(teknik(B,false).adx,undefined);assert.ok(teknik(B,true).adx>50)}
+{const r=piyasa({s:"X",mc:2e9,arz:5e8,maxArz:1e9,ath:8,athT:"2021-01-01",r:7},[4,20000,1,0,0,0,0,0,0,100],{guncel:{turev:Date.now(),defi:0},turev:{h:{X:[12,40]}},defi:{h:{X:[1,1,1]}}},null,20000);
+  assert.equal(r.devir,5);assert.equal(r.arzOran,50);assert.equal(r.fdvMn,4000);assert.equal(r.athUzak,-50);assert.equal(r.acikPozMc,2);assert.equal(r.tvl,undefined)}
 console.log("Hesap testleri geçti");
