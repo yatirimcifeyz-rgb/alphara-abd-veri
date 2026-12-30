@@ -31,12 +31,14 @@ export function hisse(h,X,ham,o,kz,SB,T,simdi=Date.now()){const {B}=X,n=B.length
   const kg=(kz||[]).find(g=>g<=B.at(-1).g);if(kg!=null){r.bilGecen=B.at(-1).g-kg;const i=B.findIndex(x=>x.g>=kg);if(i>0&&i+1<n){const a=B[i-1],b=B[i+1],s0=SB.get(a.g),s1=SB.get(b.g);if(s0&&s1)r.bilTepki=((b.c/a.c)/(s1/s0)-1)*100}}
   if(o){const [f,,g1,,a1,yb,y1,y52h,,hac,tem,s50,s200,rsi,vol]=o;Object.assign(r,{g1,a1,yb,y1,sma50Uzak:s50,sma200Uzak:s200,rsi,vol,zirveUzak:y52h?(f/y52h-1)*100:null,hacim:hac,temettu:tem,fiyat:f});if(y1!=null&&a1!=null)r.mom121=((100+y1)/(100+a1)-1)*100}
   if(r.temettu>0&&r.temettuArtis==null)r.temettuArtis=0;return r}
+// Bildirim taraması (bist-tarama/worker) için: sektör adları, hissenin sektör sırası ve endeks üyeliği (1 S&P 500, 2 Nasdaq 100, 3 ikisi, 0 aynı şirketin ikinci pay sınıfı)
+export function uyelik(M,R){const sp=new Set(M.liste.map(h=>h.s)),nd=new Set((M.ndx?.liste||[]).map(h=>h.s)),sek=[...new Set(R.map(r=>r.sektor).filter(Boolean))].sort();return {sek,sk:R.map(r=>sek.indexOf(r.sektor)),uye:R.map(r=>C.AB_IKINCI.has(r.s)?0:(sp.has(r.s)?1:0)+(nd.has(r.s)?2:0))}}
 export function bugun(){const M=oku("meta.json"),O=oku("ozet.json").h,K=oku("haber.json")?.kazanc||{},T=enflasyon(),SB=new Map(endeks().B.map(x=>[x.g,x.c])),L=[...new Map([...M.liste,...(M.ndx?.liste||[])].map(h=>[h.s,h])).values()],R=[],hata=[];
   for(const h of L){const f=dosya(h.s),X=barlar(f);if(!X||X.B.length<30){hata.push(h.s+": fiyat yok");continue}try{const r=hisse(h,X,oku("t/"+f+".json"),O[f],K[h.s],SB,T);r.s=h.s;r.sektor=h.sek||null;R.push(r)}catch(e){hata.push(h.s+": "+e.message)}}
   C.ekListe(R.map(r=>Object.assign(r,{islemHacmi:r.hacim})));for(const r of R)r.hacimPd=r.hacim!=null&&r.pd>0?r.hacim/r.pd/10:null;
   const A=new Set();for(const r of R)for(const k in r)if(!["s","sektor","islemHacmi","yil1","_veri"].includes(k))A.add(k);const m=[...A].filter(k=>R.filter(r=>r[k]!=null&&isFinite(r[k])).length>=(k.endsWith("@t")?20:Math.max(20,R.length*0.05))).sort();
   if(R.length<L.length*0.9||m.length<250)throw new Error("eksik sonuç: "+R.length+" hisse, "+m.length+" ölçü. "+hata.slice(0,5).join("; "));
-  const bas={v:1,guncel:new Date().toISOString(),sonGun:oku("ozet.json").sonGun,s:R.map(r=>r.s),tufe:(T||[]).filter(x=>x[0]>15300)};
+  const bas={v:1,guncel:new Date().toISOString(),sonGun:oku("ozet.json").sonGun,s:R.map(r=>r.s),...uyelik(M,R),tufe:(T||[]).filter(x=>x[0]>15300)};
   const s=JSON.stringify(bas)+"\n"+m.map(k=>k+"\t["+R.map(r=>{const v=sig(r[k],k.endsWith("@t")?3:4);return v==null?"":v}).join(",")+"]").join("\n")+"\n";fs.writeFileSync(path.join(D,"tarama.txt"),s);
   console.log(`tarama.txt: ${R.length} hisse, ${m.filter(k=>!k.includes("@")).length} ölçü + ${m.filter(k=>k.includes("@")).length} kendi geçmişi, ${(s.length/1e6).toFixed(2)} MB, ${hata.length} hata`);hata.slice(0,10).forEach(x=>console.log("  ! "+x))}
 // ---- Aylık geçmiş ----

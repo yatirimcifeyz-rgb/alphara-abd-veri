@@ -1,6 +1,6 @@
 // Hesap testleri (ağa çıkmaz): node veri/test.mjs
 import assert from "node:assert/strict";import {birlestir,bankaGelir,satisTutar,sifirKirp,kucukEtiket} from "./gecmis.mjs";import {birimDuzelt,cgOku,eskiOku,kaba,onceEkle} from "./kripto_gecmis_onar.mjs";import {fiyatKarsi,tabloOku} from "./capraz.mjs";import {iliski} from "./kripto_denetim.mjs";
-import {donustur} from "./sec.mjs";import * as CK from "./olcu_cekirdek.mjs";import {aylikOlcu,hisse,sig} from "./tarama.mjs";import {piyasa,teknik} from "./kripto_tarama.mjs";
+import {donustur} from "./sec.mjs";import * as CK from "./olcu_cekirdek.mjs";import {aylikOlcu,hisse,sig,uyelik} from "./tarama.mjs";import {uret} from "./kripto_filtre.mjs";import {piyasa,teknik} from "./kripto_tarama.mjs";
 const k=(end,val,filed,start)=>({end,val,filed,form:"10-Q",accn:"a"+filed,...(start?{start}:{})}),paket=(e,L)=>({facts:{"us-gaap":{[e]:{units:{USD:L}}}}});
 {const F=birlestir(paket("Assets",[k("2018-12-31",1,"2019-02-01"),k("2019-06-30",20,"2019-08-01")]),[paket("Assets",[k("2018-12-31",10,"2019-02-02"),k("2019-06-30",99,"2019-08-02")])],[[1,"2019-03-20"]]);
   assert.deepEqual(F.facts["us-gaap"].Assets.units.USD.map(x=>x.val),[10,20])}
@@ -32,4 +32,8 @@ assert.deepEqual(tabloOku({data:{incomeStatementTable:{headers:{value2:"9/27/202
   assert.equal(teknik(B,false).adx,undefined);assert.ok(teknik(B,true).adx>50)}
 {const r=piyasa({s:"X",mc:2e9,arz:5e8,maxArz:1e9,ath:8,athT:"2021-01-01",r:7},[4,20000,1,0,0,0,0,0,0,100],{guncel:{turev:Date.now(),defi:0},turev:{h:{X:[12,40]}},defi:{h:{X:[1,1,1]}}},null,20000);
   assert.equal(r.devir,5);assert.equal(r.arzOran,50);assert.equal(r.fdvMn,4000);assert.equal(r.athUzak,-50);assert.equal(r.acikPozMc,2);assert.equal(r.tvl,undefined)}
+// Bildirim dosyaları: endeks üyeliği ve kripto ölçüleri (günlük ve haftalık aynı adlı ölçü karışmaz)
+{const u=uyelik({liste:[{s:"A"},{s:"B"},{s:"GOOG"}],ndx:{liste:[{s:"B"},{s:"C"}]}},[{s:"A",sektor:"X"},{s:"B",sektor:"Y"},{s:"C",sektor:null},{s:"GOOG",sektor:"X"}]);assert.deepEqual(u,{sek:["X","Y"],sk:[0,1,-1,0],uye:[1,3,2,0]})}
+{const n=130,h={};["BTC","ETH","SOL","ADA","XRP"].forEach((c,q)=>h[c]={i:0,c:Array.from({length:n},(_,i)=>100*1.004**i*(1+0.1*Math.sin(i/(4+q)))),v:Array.from({length:n},(_,i)=>1e6*(5-q)*(2+Math.sin(i/3)))});const H={t:Array.from({length:n},(_,i)=>19000+7*i),h},R=uret(H,{grup:{BTC:"l1",ETH:"l1"}},{b:{s:["ETH","BTC"]},V:{g1:[1.5,2.5],rsi:[40,60]}},19000+7*n);
+  assert.deepEqual(R.b.s,["BTC","ETH","SOL","ADA","XRP"]);assert.deepEqual(R.b.sk,[0,0,-1,-1,-1]);assert.equal(R.V.gunluk1[0],2.5);assert.equal(R.V.rsi[1],40);const c=h.BTC.c;assert.ok(Math.abs(R.V.g1[0]-(c[n-1]/c[n-2]-1)*100)<1e-9);assert.ok(R.V["oyn@t"][0]!=null)}
 console.log("Hesap testleri geçti");
