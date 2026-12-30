@@ -15,8 +15,11 @@ export function kapakSinif(xml) {
   if (S.size > 1) S.delete(""); return { gun, sinif: [...S.values()] };
 }
 export const sinifUygun = (K, bizim, borsa) => { const t = K.sinif.reduce((p, x) => p + x, 0); return uy(t, borsa, 1.03) && Math.max(...K.sinif) > bizim * 1.3 ? Math.round(t) : null; };
-// Şirketin adıyla başlayan ve "… acquired X" diyen, son rapordan sonraki endeks değişikliği
-export function birlesme(h, deg, sonBilanco) { const a = h.ad.split(/[ ,]/)[0].toLowerCase(); return a.length < 3 ? null : deg.find(x => x.t > sonBilanco && x.cikar && new RegExp("^(the )?" + a.replace(/[^a-z0-9-]/g, ".") + "\\b.* (acquired|completed (its|the) acquisition of) ", "i").test((x.neden || "").trim())) || null; }
+// "[S&P 500 constituent] Kimberly-Clark acquired Kenvue." gibi, son rapordan sonraki endeks değişikliği. Ad tam eşleşmeli: "Merck KGaA acquired…" Merck & Co. değildir
+export function birlesme(h, deg, sonBilanco) {
+  const kis = s => s.replace(/&amp;/g, "&").replace(/[.,]/g, "").replace(/\s+(&\s*)?(Co|Inc|Corp|Corporation|Company|plc|Ltd|Holdings?|Group)\b/gi, "").replace(/\s+/g, " ").trim().toLowerCase(), a = kis(h.ad); if (a.length < 3) return null;
+  return deg.find(x => { const m = x.t > sonBilanco && x.cikar && (x.neden || "").match(/^(?:the )?(?:S&(?:amp;)?P \d+ constituent )?(.+?) (?:has )?(?:acquired|completed (?:its |the )?acquisition of) /i); return m && kis(m[1]) == a; }) || null;
+}
 
 if (process.argv[1] && import.meta.url == pathToFileURL(process.argv[1]).href) {
   const D = process.env.CIKTI || "data", oku = f => { try { return JSON.parse(fs.readFileSync(path.join(D, f), "utf8")); } catch (e) { return null; } }, yaz = (f, o) => fs.writeFileSync(path.join(D, f), JSON.stringify(o)), UA = process.env.SEC_UA || "AlpharaVeri iletisim@example.com";
