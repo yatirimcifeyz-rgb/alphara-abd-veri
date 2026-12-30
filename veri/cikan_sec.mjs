@@ -10,7 +10,7 @@ const UA = process.env.SEC_UA || "AlpharaVeri iletisim@example.com", bekle = ms 
 // Dönem içinde kodu değişenler: [önceki kod, yeni kodun ilk günü]. CUSIP de değiştiği için ayrıca izlenir.
 export const ESKI_KOD = { ANDV: ["TSO", "2017-08-01"], TFCF: ["FOX", "2019-03-19"], TFCFA: ["FOXA", "2019-03-19"], CTRA: ["COG", "2021-10-04"], DAY: ["CDAY", "2024-02-01"], WBD: ["DISCA", "2022-04-11"] };
 // Bugün başka şirketin kullandığı kodlar: endeks geçmişindeki kod → [dosya adı, o dönemki kod, bittiği gün]
-export const EK_SERI = { SW: ["WRK", "WRK", "2024-07-05"], DOW: ["DOW-ESKI", "DOW", "2017-08-31"] };
+export const EK_SERI = { SW: ["WRK", "WRK", "2024-07-05"], DOW: ["DOW-ESKI", "DOW", "2017-08-31"], FOX: ["TFCF", "FOX", "2019-03-18"], FOXA: ["TFCFA", "FOXA", "2019-03-18"], WBD: ["DISCA", "DISCA", "2022-04-08"] };
 // Nakit dışı bölünme (spin-off) ve bilançoda hisse başı temettü olarak görünmeyen büyük dağıtımlar: [gün, hisse başı dolar]
 export const EK_TEMETTU = { K: [["2023-10-02", 3.5]], TGNA: [["2017-06-01", 8.2]] };
 // Dosyalarda bölünmeye göre düzeltme yoktur: [ilk yeni fiyatlı gün, yeni pay, eski pay]
@@ -59,7 +59,7 @@ if (process.argv[1] && import.meta.url == pathToFileURL(process.argv[1]).href) {
   const deg = [...M.deg, ...M.ndx.deg], guncel = new Set([...M.liste, ...M.ndx.liste].map(h => h.s)), cik = oku("cikan_cik.json") || {};
   const cikis = s => { const L = deg.filter(x => x.cikar?.trim() == s).map(x => G(x.t)); return L.length ? Math.max(...L) : null; }, adi = s => deg.find(x => x.cikar?.trim() == s && x.cikarAd)?.cikarAd || "";
   let H = [...new Set(deg.map(x => x.cikar?.trim()).filter(Boolean))].filter(s => /^[A-Z.]{1,6}$/.test(s) && !guncel.has(s) && !fs.existsSync(path.join(D, "f", ad(s) + ".json"))).map(s => ({ s, dosya: ad(s), kod: s, bit: cikis(s), ad: adi(s) }));
-  for (const [s, [dosya, kod, son]] of Object.entries(EK_SERI)) if (!fs.existsSync(path.join(D, "f", dosya + ".json"))) H.push({ s: dosya, dosya, kod, bit: G(son), ad: dosya == "WRK" ? "WestRock" : "Dow Chemical" });
+  for (const [s, [dosya, kod, son]] of Object.entries(EK_SERI)) if (!fs.existsSync(path.join(D, "f", dosya + ".json")) && !H.some(h => h.s == dosya)) H.push({ s: dosya, dosya, kod, bit: G(son), ad: dosya == "WRK" ? "WestRock" : "Dow Chemical" });
   if (SINA) H = ["AAL", "KSS", "PVH", "MAT", "XRX", "LNC", "UNM", "WU", "HP", "NOV", "VNO", "MAC", "CPB", "AAP"].map(s => ({ s, dosya: ad(s), kod: s, bit: takvim.at(-1), ad: "" }));
   if (sadece.length) H = H.filter(h => sadece.includes(h.s)); H = H.filter(h => h.bit > bas);
   console.log("Aranan şirket: " + H.length); if (!H.length) process.exit(0);

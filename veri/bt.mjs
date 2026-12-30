@@ -4,7 +4,7 @@
 // Satır: [toplamGetiriEndeksi (işlem günü), kararFiyatı, 50g ort. uzaklık %, 200g ort. uzaklık %, RSI14, yıllık oynaklık %,
 //         1 ay %, 3 ay %, 6 ay %, 1 yıl %, 52h zirveye uzaklık %, 12 ay temettü verimi %, 20 gün ort. işlem (mn $)]
 // Satır sadece [tr] ise hisse o ay işlem görmüyor (endeksten/borsadan çıkmış): elde tutulan son fiyattan satılmış sayılır.
-import fs from "node:fs";import path from "node:path";
+import fs from "node:fs";import path from "node:path";import {EK_SERI} from "./cikan_sec.mjs";
 const D=path.resolve(process.argv[2]||"data"),oku=f=>{try{return JSON.parse(fs.readFileSync(path.join(D,f),"utf8"))}catch(e){return null}};
 const M=oku("meta.json"),SON=oku("son.json")?.h||{};if(!M){console.error("meta.json yok");process.exit(1)}
 function seri(f){const a=oku("f/"+f+".json");if(!a)return null;const s=SON[f]||{t:[]},B=[];
@@ -25,10 +25,14 @@ function satirlar(S){const {B,d}=S,n=B.length;if(n<30)return null;const H=B.map(
     if(g-T[j]>6){if(m>0&&out[m-1]&&T[j]>aylar[m-1])out[m]=[r(tr[j],6)];continue}
     const k=j>0?j-1:j,ger=x=>k-x>=0?yz(C[k],C[k-x]):null,N=Math.min(252,k),vol=N>50?r(Math.sqrt(((L2[k+1]-L2[k+1-N])-(L[k+1]-L[k+1-N])**2/N)/(N-1)*252)*100):null;
     let mx=0;for(let q=Math.max(0,k-251);q<=k;q++)if(ZR[q]>mx)mx=ZR[q];let tm=0;for(const [dg,a] of d)if(dg>T[k]-365&&dg<=T[k])tm+=a;let hc=0,hn=0;for(let q=Math.max(0,k-19);q<=k;q++){hc+=H[q]*B[q][3];hn++}
-    out[m]=[r(tr[j],6),r(H[k],4),uz(k,50),uz(k,200),rsi[k],vol,ger(21),ger(63),ger(126),ger(252),mx?r((C[k]/mx-1)*100):null,r(tm/H[k]*100),r(hc/hn/1e6,1)]}
+    out[m]=[r(tr[j],6),r(H[k],4),uz(k,50),uz(k,200),rsi[k],vol,ger(21),ger(63),ger(126),ger(252),mx?r((C[k]/mx-1)*100):null,r(tm/H[k]*100),hc?r(hc/hn/1e6,1):null]}
   return out}
 const dosya=s=>s.replace(/[^A-Za-z0-9.-]/g,"_"),sembol=[...new Set([...M.liste.map(h=>dosya(h.s)),...(M.ndx?.liste||[]).map(h=>dosya(h.s)),...(M.cikan||[]).map(dosya),"SPY","RSP","QQQ","QQQE","BIL","IEF","GLD"])],h={},b={};let n=0;
 for(const f of sembol){const S=seri(f);if(!S)continue;const o=satirlar(S);if(!o)continue;h[f]=o;if(S.b.length)b[f]=S.b;n++}
+// Kodu sonradan başka şirkete geçenler (SW: önce WestRock, DOW: önce eski Dow Chemical): o koda önceki şirketin ayları yazılır
+for(const [s,[f,,son]] of Object.entries(EK_SERI)){const S=seri(f),o=S&&satirlar(S);if(!o)continue;const g1=Date.parse(son)/864e5,H=h[s]||new Array(aylar.length).fill(null),i=H.findIndex(x=>x),k=o.findLastIndex((x,m)=>x&&aylar[m]<=g1+31&&(i<0||m<i));if(k<0)continue;
+  // Yeni şirket hemen ertesi ay başlıyorsa getiri endeksi kesintisiz sürer; arada boşluk varsa elde tutan son fiyattan satmış sayılır ([tr])
+  const kat=i>k&&i-k<=2&&H[i]?o[k][0]/H[i][0]:1;h[s]=H.map((x,m)=>m<=k?o[m]:x&&kat!=1?[r(x[0]*kat,6),...x.slice(1)]:x);if(i-k>2&&o[k].length>1)h[s][k+1]??=[o[k][0]]}
 // SEC bilançosu olan semboller (uygulama sadece bunları indirir)
 const tset=fs.existsSync(path.join(D,"t"))?fs.readdirSync(path.join(D,"t")).filter(x=>x.endsWith(".json")).map(x=>x.slice(0,-5)):[];
 const s=JSON.stringify({guncel:new Date().toISOString(),aylar,alan:["tr","fiyat","sma50Uzak","sma200Uzak","rsi","vol","a1","a3","a6","y1","zirveUzak","temettu","hacim"],h,b,t:tset});

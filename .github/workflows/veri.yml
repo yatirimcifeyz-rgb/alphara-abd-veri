@@ -31,6 +31,13 @@ jobs:
           node-version: 22
       - name: Hesap testleri
         run: node veri/test.mjs
+      - name: Borsadan silinen eski üyelerin fiyatı (haftada bir, yalnız eksik varsa)
+        if: env.DUZELT == '1'
+        timeout-minutes: 20
+        continue-on-error: true
+        env:
+          SEC_UA: ${{ secrets.SEC_UA }}
+        run: node veri/cikan_sec.mjs
       - name: S&P 500 ve Nasdaq 100 listeleri, fiyatlar
         timeout-minutes: 50
         env:
@@ -46,6 +53,12 @@ jobs:
           SEC_SURE: "25"
           SEC_UA: ${{ secrets.SEC_UA }}
         run: node veri/sec.mjs
+      - name: Bilançodan sonra değişen hisse sayısı (birleşme, pay sınıfı)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          SEC_UA: ${{ secrets.SEC_UA }}
+        run: node veri/pay_guncel.mjs
       - name: SEC bildirimleri (8-K haberleri, kâr takvimi)
         timeout-minutes: 12
         continue-on-error: true

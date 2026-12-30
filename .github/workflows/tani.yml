@@ -1,22 +1,22 @@
 name: SEC tanı
 on:
   workflow_dispatch:
-    inputs:
-      cikler:
-        description: "CIK listesi (virgülle)"
-        default: "1326160,753308,831001,1045609"
 permissions:
   contents: write
 jobs:
   tani:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
+    env:
+      DUZELT: "0"
+      SEC_SURE: "30"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - run: node veri/cikan_sec.mjs 2>&1 | tee sonuc.txt
+      - run: |
+          { node veri/sec.mjs; node veri/pay_guncel.mjs; node veri/bt.mjs; node veri/sektor.mjs; AG=0 node veri/denetim.mjs; BASTAN=1 node veri/tarama.mjs; } 2>&1 | tee sonuc.txt
       - run: |
           git config user.name "alphara-veri"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data sonuc.txt; git commit -q -m "geçici: çıkan şirketler denemesi"; git push
+          git add -A data sonuc.txt; git commit -q -m "geçici: bilançolar ve hisse sayısı denemesi"; git push
