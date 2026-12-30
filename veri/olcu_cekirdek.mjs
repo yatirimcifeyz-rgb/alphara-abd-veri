@@ -132,6 +132,8 @@ function temelPit(raw,t,fiyat,yedekPay,hafif,ek){if(!raw)return {};
   const sh=payGun(raw._s,t)??(shX?shX[1]*payCarpan(raw._s,shX[0],t):yedekPay),NI=taze(ni)?ni[1]:null,EQ=taze(eq)?eq[1]:null,pdTL=sh&&fiyat?fiyat*sh:null;
   const o={_veri:true,pd:pdTL!=null?pdTL/1e6:null,fk:NI>0&&pdTL?pdTL/NI:null,pddd:EQ>0&&pdTL?pdTL/EQ:null,roe:NI!=null&&EQ>0?NI/EQ*100:null,
     hbk:NI!=null&&sh?NI/sh:null,defter:EQ!=null&&sh?EQ/sh:null};
+  // ABD: son bilançodan sonra tamamlanan birleşmede piyasa değeri yeni pay sayısıyla (veri deposu, payGuncel); oranlar bilançodaki sayıyla kalır
+  if(raw.payGuncel&&fiyat&&shX&&raw.payGuncel[0]>shX[0]&&t>=Date.parse(raw.payGuncel[0]))o.pd=raw.payGuncel[1]*fiyat/1e6;
   o.graham=o.hbk>0&&o.defter>0&&fiyat?(Math.sqrt(22.5*o.hbk*o.defter)-fiyat)/fiyat*100:null;
   o.temettu=temettuPit(raw._s,t,fiyat);{const c=raw._s&&sinifAl(raw._s);o.nadIskonto=(c=="gyo"||c=="holding")&&o.pddd>0?(1-o.pddd)*100:null}
   // Piotroski, Altman, büyüme, marj (sunucudaki hesabın aynısı, o tarihte açıklanmış yıllık bilançolarla)

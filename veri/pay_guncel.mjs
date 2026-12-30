@@ -15,7 +15,7 @@ export function kapakSinif(xml) {
   if (S.size > 1) S.delete(""); return { gun, sinif: [...S.values()] };
 }
 export const sinifUygun = (K, bizim, borsa) => { const t = K.sinif.reduce((p, x) => p + x, 0); return uy(t, borsa, 1.03) && Math.max(...K.sinif) > bizim * 1.3 ? Math.round(t) : null; };
-// "[S&P 500 constituent] Kimberly-Clark acquired Kenvue." gibi, son rapordan sonraki endeks değişikliği. Ad tam eşleşmeli: "Merck KGaA acquired…" Merck & Co. değildir
+// "[S&P 500 constituent] Kimberly-Clark acquired Kenvue." gibi, son bilanço gününden sonraki endeks değişikliği. Ad tam eşleşmeli: "Merck KGaA acquired…" Merck & Co. değildir
 export function birlesme(h, deg, sonBilanco) {
   const kis = s => s.replace(/&amp;/g, "&").replace(/[.,]/g, "").replace(/\s+(&\s*)?(Co|Inc|Corp|Corporation|Company|plc|Ltd|Holdings?|Group)\b/gi, "").replace(/\s+/g, " ").trim().toLowerCase(), a = kis(h.ad); if (a.length < 3) return null;
   return deg.find(x => { const m = x.t > sonBilanco && x.cikar && (x.neden || "").match(/^(?:the )?(?:S&(?:amp;)?P \d+ constituent )?(.+?) (?:has )?(?:acquired|completed (?:its |the )?acquisition of) /i); return m && kis(m[1]) == a; }) || null;
@@ -34,7 +34,7 @@ if (process.argv[1] && import.meta.url == pathToFileURL(process.argv[1]).href) {
     // Önceki gecelerde doğrulanan sayı, aynı dönem sürdükçe geçerlidir (borsanın listesi o gece alınamasa da)
     const e = eski[h.s]; if (e && e.donem == x[0] && uy(e.v, B[h.s], 1.1) && (e.tur == "sinif" || !uy(biz, B[h.s], 1.3))) { tut(e.tur, e.d, e.v, e.neden); continue; }
     if (uy(biz, B[h.s], 1.3)) continue;
-    const b = birlesme(h, deg, t.f?.[x[0]] || x[0]); if (b) { tut("birlesme", b.t, B[h.s], b.neden); continue; }
+    const b = birlesme(h, deg, x[0]); if (b) { tut("birlesme", b.t, B[h.s], b.neden); continue; }
     const J = await al("https://data.sec.gov/submissions/CIK" + String(h.cik).padStart(10, "0") + ".json"), R = J?.filings?.recent, i = R?.form?.findIndex(z => z == "10-Q" || z == "10-K") ?? -1; if (i < 0) { console.log(h.s + ": rapor listesi yok"); continue; }
     const kok = "https://www.sec.gov/Archives/edgar/data/" + +h.cik + "/" + R.accessionNumber[i].replace(/-/g, "") + "/"; let s = await al(kok + R.primaryDocument[i].replace(/\.htm$/, "_htm.xml"), "text"); if (!s) { const n = (await al(kok + "index.json"))?.directory?.item?.map(z => z.name).find(n => /_htm\.xml$/.test(n)); if (n) s = await al(kok + n, "text"); }
     const K = s ? kapakSinif(s) : { sinif: [] }, v = K.sinif.length && R.reportDate[i] >= x[0].slice(0, 8) ? sinifUygun(K, biz, B[h.s]) : null;
