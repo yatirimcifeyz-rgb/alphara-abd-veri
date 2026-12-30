@@ -6,11 +6,41 @@ on:
 permissions:
   contents: read
 jobs:
-  k:
-    runs-on: ubuntu-latest
+  hiz:
+    runs-on: ubuntu-slim
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: {node-version: 22}
       - run: node gecici/hiz.mjs
+  asim:
+    uses: ./.github/workflows/kesif-is.yml
+    with: {makine: ubuntu-slim, sinir: 1, uyu: "120"}
+  asim_yedek:
+    needs: asim
+    if: ${{ !cancelled() && needs.asim.outputs.tam != '1' }}
+    uses: ./.github/workflows/kesif-is.yml
+    with: {makine: ubuntu-slim, sinir: 3, uyu: "1"}
+  tamam:
+    uses: ./.github/workflows/kesif-is.yml
+    with: {makine: ubuntu-slim, sinir: 3, uyu: "1"}
+  tamam_yedek:
+    needs: tamam
+    if: ${{ !cancelled() && needs.tamam.outputs.tam != '1' }}
+    uses: ./.github/workflows/kesif-is.yml
+    with: {makine: ubuntu-slim, sinir: 3, uyu: "1"}
+  atla:
+    if: false
+    uses: ./.github/workflows/kesif-is.yml
+    with: {makine: ubuntu-slim, sinir: 3, uyu: "1"}
+  atla_yedek:
+    needs: atla
+    if: ${{ !cancelled() && needs.atla.outputs.tam != '1' }}
+    uses: ./.github/workflows/kesif-is.yml
+    with: {makine: ubuntu-slim, sinir: 3, uyu: "1"}
+  sonra:
+    needs: atla_yedek
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-slim
+    steps: [{run: "node --version; git --version"}]

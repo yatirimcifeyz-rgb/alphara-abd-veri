@@ -1,0 +1,18 @@
+name: Keşif ortak (geçici)
+on:
+  workflow_call:
+    inputs:
+      makine: {type: string, required: true}
+      sinir: {type: number, required: true}
+      uyu: {type: string, required: true}
+    outputs:
+      tam: {value: "${{ jobs.is.outputs.tam }}"}
+jobs:
+  is:
+    runs-on: ${{ inputs.makine }}
+    timeout-minutes: ${{ inputs.sinir }}
+    outputs: {tam: "${{ steps.t.outputs.tam }}"}
+    steps:
+      - run: sleep ${{ inputs.uyu }}
+      - id: t
+        run: echo "tam=1" >> "$GITHUB_OUTPUT"
