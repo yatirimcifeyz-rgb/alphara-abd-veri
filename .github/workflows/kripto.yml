@@ -55,6 +55,11 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
         run: node veri/kripto_zincir.mjs
+      - name: Tarama ölçüleri (günlük teknik, piyasa değeri, vadeli, zincir üstü)
+        if: github.event.inputs.sadece_gecmis != '1'
+        timeout-minutes: 5
+        continue-on-error: true
+        run: node veri/kripto_tarama.mjs
       - name: Kaydet
         if: always()
         run: |

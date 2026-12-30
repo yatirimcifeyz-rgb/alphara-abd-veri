@@ -78,6 +78,12 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
         run: node veri/denetim.mjs
+      - name: Tarama ölçüleri (bugün ve aylık geçmiş; cumartesi geçmiş baştan hesaplanır)
+        timeout-minutes: 12
+        continue-on-error: true
+        env:
+          BASTAN: ${{ env.DUZELT }}
+        run: node veri/tarama.mjs
       - name: Kaydet
         if: always()
         run: |
