@@ -1,0 +1,19 @@
+Aranan şirket: 14
+SEC dosyası: 240 (201612a → 202611b)
+Okunan dosya 240, ilgili CUSIP 17
+SINAMA · AAL: 1922 gün (günlerin %77'i), ay sonu 119/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · KSS: 1394 gün (günlerin %56'i), ay sonu 117/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · PVH: 905 gün (günlerin %36'i), ay sonu 102/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · MAT: 1258 gün (günlerin %51'i), ay sonu 108/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · XRX: 1164 gün (günlerin %49'i), ay sonu 104/120, %0,5 içinde 99.9%, %2 dışında 1 gün, bölünme [[17169,1518,1000],[17332,1,4]]
+SINAMA · LNC: 772 gün (günlerin %31'i), ay sonu 91/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · UNM: 958 gün (günlerin %39'i), ay sonu 103/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · WU: 1193 gün (günlerin %48'i), ay sonu 110/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · HP: 989 gün (günlerin %40'i), ay sonu 102/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · NOV: 971 gün (günlerin %39'i), ay sonu 103/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · VNO: 928 gün (günlerin %37'i), ay sonu 96/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme [[17365,1237,1000]]
+SINAMA · MAC: 1128 gün (günlerin %45'i), ay sonu 103/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · CPB: 1342 gün (günlerin %54'i), ay sonu 115/120, %0,5 içinde 100.0%, %2 dışında 0 gün, bölünme []
+SINAMA · AAP: 1019 gün (günlerin %41'i), ay sonu 110/120, %0,5 içinde 99.9%, %2 dışında 0 gün, bölünme []
+
+Yazılan: 0/14
