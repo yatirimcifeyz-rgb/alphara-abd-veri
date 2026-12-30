@@ -39,3 +39,7 @@ Kaynaklar: CoinGecko (liste, piyasa değeri), Binance genel piyasa verisi (USDT 
 - `bilgi.json`: coin künyesi (whitepaper bağlantısı, site, çıkış tarihi, algoritma, kategoriler, Türkçe tanım, elle yazılmış özet `veri/kripto_ozet.txt`)
 - `wp_en/SEMBOL.json`: whitepaper metni (İngilizce, paragraflar); `wp/SEMBOL.json`: Türkçe makine çevirisi (`whitepaper.yml` haftada bir, `veri/whitepaper.mjs`; PDF ilk 40 sayfa). Bağlantılar önce `veri/kripto_wp.txt`, sonra CoinGecko.
 - Kripto dosyalarında `gd:1`: CoinGecko günleri düzeltilmiş, `on: [kaynak, gün]`: o günden öncesi başka kaynaktan, `sr`: veri sürümü. `meta.json` → `denetim`: `veri/kripto_denetim.mjs` sonucu; pazar günleri Coinbase ve Kraken ile karşılaştırma (`capraz.json`)
+
+### Borsadan silinen şirketler ve değişen hisse sayısı
+- `veri/cikan_sec.mjs` (cumartesi, yalnız eksik varsa): Yahoo'nun sildiği eski S&P 500 ve Nasdaq 100 üyelerinin kapanışları SEC'in teslim edilemeyen pay dosyalarından kurulur (`f/KOD.json`, `kaynak:"sec"`, `n`: gerçek gün sayısı). Aradaki günlerde son bilinen kapanış yazar, hacim yoktur, temettü günü yaklaşıktır. `cikan_cik.json`: bu şirketlerin SEC numaraları.
+- `veri/pay_guncel.mjs` (her gece): piyasa değeri Nasdaq'tan %30'dan çok sapan şirkette hisse sayısı, ikinci bir belge doğruluyorsa düzeltilir (`pay_guncel.json`; `t/KOD.json` → `payGuncel`).

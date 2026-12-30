@@ -18,7 +18,7 @@ export function sirket(h,t,f,T){const A={gel:son12(t,"TotalRevenue"),ebit:son12(
     const x={gel:v("gel"),fav:!fin&&eb!=null&&v("amr")!=null?eb+v("amr"):null,net:v("net"),ozk:v("ozk"),nb:b!=null?b-(v("nk")||0)-(v("kv")||0):null,fcf:v("cfo")!=null&&v("capex")!=null?v("cfo")-v("capex"):null,capex:v("capex"),amr:v("amr"),ps:tufeAt(T,g),pr:s/12,acik:t.f?.[d]?gunNo(t.f[d]):g+(t.q.NetIncome?.length?50:110)};
     if(ok(x.gel)||ok(x.net))K.set(q,x)}
   // Bilançodaki hisse sayısı o günkü; fiyatlar bugünkü bölünme ölçeğinde. Sonraki bölünmelerle çarpılır
-  const P=[...(t.a.OrdinarySharesNumber||[]),...(t.q.OrdinarySharesNumber||[])].map(([d,v])=>[gunNo(d),v]).sort((a,b)=>a[0]-b[0]).map(([g,v])=>[g,(f.b||[]).reduce((a,[bg,n,z])=>bg>g?a*n/z:a,v)]);
+  const P=[...(t.a.OrdinarySharesNumber||[]),...(t.q.OrdinarySharesNumber||[])].concat(t.payGuncel?[t.payGuncel]:[]).map(([d,v])=>[gunNo(d),v]).sort((a,b)=>a[0]-b[0]).map(([g,v])=>[g,(f.b||[]).reduce((a,[bg,n,z])=>bg>g?a*n/z:a,v)]);
   return {s:h.s,sek:h.sek,alt:h.alt,fin,K,G:f.G,C:f.C,pay:g=>{let v=P[0]?.[1]??null;for(const x of P){if(x[0]>g)break;v=x[1]}return v}}}
 export async function sektorYaz(D="data"){const M=oku(path.join(D,"meta.json")),son=oku(path.join(D,"son.json")).h,eski=oku(path.join(D,"sektor.json")),T=await tufe(eski?.tufe||oku(new URL("abd_tufe.json",import.meta.url).pathname)),C=[];
   const seri=s=>{const x=oku(path.join(D,"f",ad(s)+".json")),y=son[ad(s)]||{t:[],c:[]};if(!x)return null;const o={G:[],C:[],b:x.b||[]};for(const z of [x,y])z.t.forEach((g,i)=>{if(z.c[i]>0&&(!o.G.length||g>o.G.at(-1))){o.G.push(g);o.C.push(z.c[i])}});return o};

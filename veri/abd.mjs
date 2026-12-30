@@ -104,10 +104,11 @@ const listeSet=new Set(tumListe.map(h=>h.s)),g10=new Date(Date.now()-10.2*365.25
 const eskiYok=eskiMeta?.yokDeneme||{},yokDeneme={},bugunG=Math.floor(Date.now()/864e5);
 const cikanlar=[...new Set([...deg,...ndx.deg].filter(x=>x.cikar&&x.t>=g10).map(x=>x.cikar.trim()))].filter(s=>s&&!listeSet.has(s)&&/^[A-Z.]{1,6}$/.test(s));
 const cikisGun=s=>Math.max(...[...deg,...ndx.deg].filter(x=>x.cikar?.trim()==s).map(x=>Math.floor(Date.parse(x.t)/864e5)));
-const denenecek=cikanlar.filter(s=>!(eskiYok[s]&&bugunG-eskiYok[s]<30&&!(YENI_KOD[s]&&!eskiMeta?.kodSurum)));
-await havuz(denenecek,3,async s=>{try{await fiyat(dosyaAd(s),ys(YENI_KOD[s]||s),"cikan",cikisGun(s))}catch(e){if(/başka şirkete/.test(e.message)){yokDeneme[s]=bugunG;for(const k of ["f/","t/"])fs.rmSync(path.join(CIKTI,k+dosyaAd(s)+".json"),{force:true})}else if(!fs.existsSync(path.join(CIKTI,"f/"+dosyaAd(s)+".json")))yokDeneme[s]=bugunG}},"çıkanlar");
+// Yahoo'da olmayan şirketlerin SEC'ten kurulan dosyaları (veri/cikan_sec.mjs) olduğu gibi kalır; kodu alan başka şirketin fiyatı üstüne yazılmaz
+const secten=new Set(cikanlar.filter(s=>oku("f/"+dosyaAd(s)+".json")?.kaynak=="sec")),denenecek=cikanlar.filter(s=>!secten.has(s)&&!(eskiYok[s]&&bugunG-eskiYok[s]<30&&!(YENI_KOD[s]&&!eskiMeta?.kodSurum)));
+await havuz(denenecek,3,async s=>{try{await fiyat(dosyaAd(s),ys(YENI_KOD[s]||s),"cikan",cikisGun(s))}catch(e){if(/başka şirkete/.test(e.message)){if((oku("f/"+dosyaAd(s)+".json")?.t?.[0]??Infinity)<cikisGun(s))return;/* arşivdeki dosya eski şirketin kendi geçmişi */yokDeneme[s]=bugunG;for(const k of ["f/","t/"])fs.rmSync(path.join(CIKTI,k+dosyaAd(s)+".json"),{force:true})}else if(!fs.existsSync(path.join(CIKTI,"f/"+dosyaAd(s)+".json")))yokDeneme[s]=bugunG}},"çıkanlar");
 // Denenmeyen ama dosyası olan çıkanlar listede kalsın; bulunamayanların deneme tarihi korunur
-for(const s of cikanlar){if(!semb.cikan.includes(s)&&fs.existsSync(path.join(CIKTI,"f/"+dosyaAd(s)+".json"))&&!yokDeneme[s]){semb.cikan.push(s);const E=ESKI_SON?.h?.[dosyaAd(s)];if(E)son[dosyaAd(s)]=E}if(!yokDeneme[s]&&eskiYok[s]&&!denenecek.includes(s))yokDeneme[s]=eskiYok[s]}
+for(const s of cikanlar){if(!semb.cikan.includes(s)&&fs.existsSync(path.join(CIKTI,"f/"+dosyaAd(s)+".json"))&&!yokDeneme[s]){semb.cikan.push(s);const E=ESKI_SON?.h?.[dosyaAd(s)];if(E)son[dosyaAd(s)]=E}if(!secten.has(s)&&!yokDeneme[s]&&eskiYok[s]&&!denenecek.includes(s))yokDeneme[s]=eskiYok[s]}
 // Bu çalışmada alınamayan liste hisseleri: eski son.json korunur (uygulama dünkü veriyle çalışır)
 for(const h of tumListe){const f=dosyaAd(h.s);if(!son[f]&&ESKI_SON?.h?.[f]&&ESKI_SON.ay==new Date().toISOString().slice(0,7))son[f]=ESKI_SON.h[f]}
 

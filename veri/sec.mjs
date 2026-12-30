@@ -120,10 +120,11 @@ export function temelOzet(t,fiyat,bol){const q=k=>t.q[k]||[],son=k=>{const x=q(k
   const yillik=!q("NetIncome").length||q("NetIncome").at(-1)[0]<(t.a.NetIncome?.at(-1)?.[0]||"");// sadece yıllık rapor veren yabancı şirketler
   const ttm=(k,kay=0)=>{if(yillik)return (t.a[k]||[]).at(kay?-2:-1)?.[1]??null;const L=q(k);if(L.length<4+kay)return null;const s=L.slice(L.length-4-kay,L.length-kay);return gunF(s[3][0])-gunF(s[0][0])<300?s.reduce((p,x)=>p+x[1],0):null};
   const ni=ttm("NetIncome"),ni0=ttm("NetIncome",4),rv=ttm("TotalRevenue"),rv0=ttm("TotalRevenue",4),eq=son("StockholdersEquity"),sh=son("OrdinarySharesNumber");
-  const carp=sh?bol.filter(b=>b[0]*GUN>Date.parse(sh[0])).reduce((p,b)=>p*b[1]/b[2],1):1,pd=sh&&fiyat?sh[1]*carp*fiyat:null;
+  const pg=sh&&t.payGuncel?.[0]>sh[0]?t.payGuncel:null,carp=sh?bol.filter(b=>b[0]*GUN>Date.parse(sh[0])).reduce((p,b)=>p*b[1]/b[2],1):1,pd=sh&&fiyat?sh[1]*carp*fiyat:null;
   const borc=(son("CurrentDebt")?.[1]||0)+(son("LongTermDebt")?.[1]||0),d=son("NetIncome")?.[0]||eq?.[0];
-  const taze=x=>x&&Date.now()-Date.parse(x[0])<550*GUN;if(!taze(eq)&&!taze(son("NetIncome")))return null;
-  return [pd?r(pd/1e9):null,ni>0&&pd?r(pd/ni):null,eq?.[1]>0&&pd?r(pd/eq[1]):null,ni!=null&&eq?.[1]>0?r(ni/eq[1]*100):null,ni!=null&&rv>0?r(ni/rv*100):null,
+  // Bilançodan sonraki birleşme (veri/pay_guncel.mjs): piyasa değeri yeni sayıyla, oranlar bilançodaki sayıyla
+  const pd1=pg&&fiyat?pg[1]*bol.filter(b=>b[0]*GUN>Date.parse(pg[0])).reduce((p,b)=>p*b[1]/b[2],1)*fiyat:pd;const taze=x=>x&&Date.now()-Date.parse(x[0])<550*GUN;if(!taze(eq)&&!taze(son("NetIncome")))return null;
+  return [pd1?r(pd1/1e9):null,ni>0&&pd?r(pd/ni):null,eq?.[1]>0&&pd?r(pd/eq[1]):null,ni!=null&&eq?.[1]>0?r(ni/eq[1]*100):null,ni!=null&&rv>0?r(ni/rv*100):null,
     rv&&rv0>0?r((rv/rv0-1)*100):null,ni!=null&&ni0>0?r((ni/ni0-1)*100):null,eq?.[1]>0?r(borc/eq[1]):null,d||null,d?t.f?.[d]||null:null]}
 // ---------- Çalıştırma ----------
 if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
@@ -135,6 +136,8 @@ if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
   // Hayatta kalma: endeksten çıkmış ama hâlâ işlem gören hisselerin (meta.cikan) bilançoları da alınır; CIK SEC'in ticker listesinden
   let cikL=[];try{const r=await fetch("https://www.sec.gov/files/company_tickers.json",{headers:{"User-Agent":UA},signal:AbortSignal.timeout(30000)});if(r.ok){const j=await r.json(),C={};for(const x of Object.values(j))C[x.ticker]=x.cik_str;
     const var_=new Set(LISTE.map(h=>h.s)),kod=s=>(YENI_KOD[s]||s).replace(".","-");cikL=(M.cikan||[]).filter(s=>!var_.has(s)&&C[kod(s)]).map(s=>({s,cik:C[kod(s)]}))}}catch(e){console.log("SEC ticker listesi alınamadı:",e.message)}
+  // Borsadan silinmiş şirketler (veri/cikan_sec.mjs): kodları artık SEC listesinde yok ya da başka şirketin. Raporları değişmediği için bir kez alınır, cumartesi yenilenir
+  const CC=oku("cikan_cik.json")||{},varT=s=>fs.existsSync(path.join(CIKTI,"t",s.replace(/[^A-Za-z0-9.-]/g,"_")+".json"));cikL=cikL.filter(h=>!(h.s in CC));for(const [s,x] of Object.entries(CC))if(DUZELT||!varT(s))cikL.push({s,cik:x.cik});
   // Borsanın bugünkü hisse sayısı (Nasdaq'ın bütün hisseler listesi: piyasa değeri ÷ fiyat): son dönemin sayısını doğrulamak ve SEC'te olmayanı tamamlamak için
   const borsa={};try{const r=await fetch("https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true",{headers:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",Accept:"application/json"},signal:AbortSignal.timeout(60000)}),j=await r.json();
     for(const x of j?.data?.rows||[]){const f=+String(x.lastsale||"").replace(/[$,]/g,""),pd=+x.marketCap;if(f>0&&pd>0)borsa[x.symbol.trim().replace("/",".")]=pd/f}}catch(e){console.log("Nasdaq hisse listesi alınamadı:",e.message)}
@@ -147,7 +150,7 @@ if(process.argv[1]&&process.argv[1].endsWith("sec.mjs")){
     try{const F=await tekrar("https://data.sec.gov/api/xbrl/companyfacts/CIK"+String(h.cik).padStart(10,"0")+".json");if(!F){hata.push(h.s+": SEC'te yok");continue}
       // Holding kurunca SEC numarası değişen şirketler (XOM, DIS, BLK…): önceki numaranın raporları eklenir; alınamazsa eski dosya kalır
       if(ONCEKI[h.s]){const E=[];for(const [c] of ONCEKI[h.s]){const x=await tekrar("https://data.sec.gov/api/xbrl/companyfacts/CIK"+String(c).padStart(10,"0")+".json");if(!x)throw new Error("önceki SEC numarası alınamadı ("+c+")");E.push(x)}birlestir(F,E,ONCEKI[h.s])}
-      let ek=[];if(DUZELT)try{ek=await raporTamamla(F,h.cik,async(u,t)=>{await bekle(350);return tekrar(u,t)});if(ek.length)belge.push(h.s+" "+ek.join(" "))}catch(e){hata.push(h.s+": rapor belgesi, "+e.message)}
+      let ek=[];if(DUZELT&&!(h.s in CC))try{ek=await raporTamamla(F,h.cik,async(u,t)=>{await bekle(350);return tekrar(u,t)});if(ek.length)belge.push(h.s+" "+ek.join(" "))}catch(e){hata.push(h.s+": rapor belgesi, "+e.message)}
       const eski=oku("t/"+dosya(h.s)+".json");if(korunur(eski,F,ek)){korunan++;n++;durum[h.s]={...durum[h.s],t:new Date().toISOString()};continue}
       const o=donustur(F,{epsCarpan:{"BRK.B":1500}[h.s],sym:h.s,kur,bol:oku("f/"+dosya(h.s)+".json")?.b||[],guncelPay:borsa[h.s],eski:!DUZELT&&eski?.q?eski:null});o.s=h.s;if(ek.length)o.belge=ek;if(yaz("t/"+dosya(h.s)+".json",o))yeni++;n++;durum[h.s]={t:new Date().toISOString(),q:(o.q.NetIncome||[]).length,a:(o.a.NetIncome||[]).length}}catch(e){hata.push(h.s+": "+e.message);if(/403/.test(e.message)){i=L.length}}
     await bekle(Math.max(0,350-(Date.now()-t0)))}}));// 3 paralel × ≥350 ms → saniyede ≤ ~9 istek (SEC sınırı 10)
