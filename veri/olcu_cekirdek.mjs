@@ -1,6 +1,6 @@
 // KENDİLİĞİNDEN ÜRETİLDİ (bist-tarama: node veri/cekirdek.mjs). Elle değiştirme: hesaplar uygulamadaki fonksiyonların aynısıdır.
 const MAKRO={usd:null,xu:null},ARSIV={ev:{},meta:null},DATA=[],METRICS={},OZEL=[],BT_CACHE={};
-let ENF=()=>1;const tufeT=t=>ENF(t),tufeAyar=f=>{ENF=f},ls=(k,d)=>d,ozelIndSon=()=>({}),taEnf=undefined,sinifAl=()=>null,$=()=>null;
+let ENF=()=>1;const tufeT=t=>ENF(t),tufeAyar=f=>{ENF=f},ls=(k,d)=>d,ozelIndSon=()=>({}),taEnf=undefined,sinifAl=()=>null,$=()=>null,KCV={},KC_F_M={};
 const sma=(a,n)=>a.length<n?null:a.slice(-n).reduce((x,y)=>x+y,0)/n;
 function emaSeries(a,n){const k=2/(n+1);let e=a[0];return a.map((v,i)=>i?(e=v*k+e*(1-k)):e)}
 function rsi(c,n=14){if(c.length<=n)return null;let g=0,l=0;
@@ -23,7 +23,60 @@ function ekTeknik(bars){if(bars.length<60)return {};const b=bars.map(x=>({...x,h
 function riskMom(c){const L=c.length-1,o={alti:L>=126?pct(c[L],c[L-126]):null,mom12:L>=230?pct(c[L-21],c[Math.max(0,L-252)]):null};
   if(L>=60){const r=[];for(let i=L-59;i<=L;i++)r.push(c[i]/c[i-1]-1);const m=r.reduce((a,x)=>a+x,0)/r.length;o.oyn=Math.sqrt(r.reduce((a,x)=>a+(x-m)**2,0)/(r.length-1))*Math.sqrt(252)*100}
   let pk=0,dd=0;for(let i=Math.max(0,L-251);i<=L;i++){pk=Math.max(pk,c[i]);dd=Math.min(dd,c[i]/pk-1)}o.dd1y=dd*100;return o}
+const FX=(()=>{
+  const TR={"ve":"&&","veya":"||","değil":"!","degil":"!"};
+  function tokenize(src){
+    const re=/\s*(\d+(?:[.,]\d+)?|[A-Za-zğüşıöçĞÜŞİÖÇ_][\wğüşıöçĞÜŞİÖÇ]*|<=|>=|!=|==|&&|\|\||≤|≥|[-+*\/^()<>=!;])/y,out=[];let m;
+    re.lastIndex=0;
+    while(re.lastIndex<src.length){const at=re.lastIndex;m=re.exec(src);
+      if(!m){if(/^\s*$/.test(src.slice(at)))break;throw new Error("Anlaşılmayan karakter: \""+src.slice(at).trim()[0]+"\"")}
+      let t=m[1];if(TR[t.toLocaleLowerCase("tr-TR")])t=TR[t.toLocaleLowerCase("tr-TR")];if(t=="≤")t="<=";if(t=="≥")t=">=";if(t=="==")t="=";out.push(t)}
+    return out}
+  const num=v=>v==null||!isFinite(v)?null:v;
+  // Sürüm 92: sektor(fk), piyasa(pddd) gibi ortancalarda F/K, PD/DD gibi oranların negatif/sıfır değerleri (zarar eden şirketler) dışarıda kalır
+  const pozSar=f=>f._k&&typeof POZ_SART!="undefined"&&POZ_SART.has(f._k)?((d,c)=>{const v=f(d,c);return v>0?v:null}):f;
+  const med=a=>{a=a.filter(v=>v!=null&&isFinite(v)).sort((x,y)=>x-y);if(!a.length)return null;const i=a.length>>1;return a.length%2?a[i]:(a[i-1]+a[i])/2};
+  function compile(src,vars){
+    const T=tokenize(src);let p=0;const peek=()=>T[p],eat=t=>{if(T[p]!==t)throw new Error(t?"\""+t+"\" bekleniyordu":"Beklenmeyen ifade");p++};
+    const bin=(a,b,f)=>(d,c)=>{const x=a(d,c),y=b(d,c);return x==null||y==null?null:num(f(x,y))};
+    function or(){let a=and();while(peek()=="||"){p++;const l=a,r=and();a=(d,c)=>(l(d,c)>0||r(d,c)>0)?1:0}return a}
+    function and(){let a=not();while(peek()=="&&"){p++;const l=a,r=not();a=(d,c)=>(l(d,c)>0&&r(d,c)>0)?1:0}return a}
+    function not(){if(peek()=="!"){p++;const a=not();return (d,c)=>a(d,c)>0?0:1}return cmp()}
+    function cmp(){const a=add(),op=peek();const F={"<":(x,y)=>x<y,">":(x,y)=>x>y,"<=":(x,y)=>x<=y,">=":(x,y)=>x>=y,"=":(x,y)=>Math.abs(x-y)<1e-9,"!=":(x,y)=>Math.abs(x-y)>=1e-9}[op];
+      if(!F)return a;p++;const b=add();return (d,c)=>{const x=a(d,c),y=b(d,c);return x==null||y==null?0:(F(x,y)?1:0)}}
+    function add(){let a=mul();while(peek()=="+"||peek()=="-"){const o=T[p++],b=mul();a=bin(a,b,o=="+"?(x,y)=>x+y:(x,y)=>x-y)}return a}
+    function mul(){let a=pow();while(peek()=="*"||peek()=="/"){const o=T[p++],b=pow();a=bin(a,b,o=="*"?(x,y)=>x*y:(x,y)=>y===0?null:x/y)}return a}
+    function pow(){const a=unary();if(peek()=="^"){p++;const b=unary();return bin(a,b,(x,y)=>Math.pow(x,y))}return a}
+    function unary(){if(peek()=="-"){p++;const a=unary();return (d,c)=>{const v=a(d,c);return v==null?null:-v}}if(peek()=="+"){p++;return unary()}return primary()}
+    function args(){eat("(");const a=[or()];while(peek()==";"){p++;a.push(or())}eat(")");return a}
+    function primary(){const t=peek();if(t==null)throw new Error("Formül yarım kaldı");
+      if(t=="("){p++;const a=or();eat(")");return a}
+      if(/^\d/.test(t)){p++;const v=parseFloat(t.replace(",","."));return ()=>v}
+      if(/^[A-Za-zğüşıöçĞÜŞİÖÇ_]/.test(t)){p++;const k=t.toLocaleLowerCase("tr-TR");
+        if(peek()=="("){const a=args(),one=()=>{if(a.length!=1)throw new Error(t+"() tek değer alır")};
+          switch(k){
+            case "sektor":case "sektör":{one();const g=pozSar(a[0]);return (d,c)=>{const m=c.grupOrt(g,x=>x.sektor||"?");return m[d.sektor||"?"]??null}}
+            case "piyasa":{one();const g=pozSar(a[0]);return (d,c)=>c.grupOrt(g,()=>"*")["*"]??null}
+            case "abs":one();return (d,c)=>{const v=a[0](d,c);return v==null?null:Math.abs(v)};
+            case "log":one();return (d,c)=>{const v=a[0](d,c);return v>0?Math.log10(v):null};
+            case "karekok":case "karekök":one();return (d,c)=>{const v=a[0](d,c);return v>=0?Math.sqrt(v):null};
+            case "min":return (d,c)=>{const v=a.map(f=>f(d,c));return v.includes(null)?null:Math.min(...v)};
+            case "max":return (d,c)=>{const v=a.map(f=>f(d,c));return v.includes(null)?null:Math.max(...v)};
+            default:throw new Error("Bilinmeyen fonksiyon: "+t+"()")}}
+        const key=vars[k];if(!key)throw new Error("Bilinmeyen değişken: "+t);
+        const fv=d=>num(d[key]);fv._k=key;return fv}
+      throw new Error("Beklenmeyen: \""+t+"\"")}
+    if(!T.length)throw new Error("Formül boş");
+    const f=or();if(p<T.length)throw new Error("Fazladan ifade: \""+T[p]+"\"");return f}
+  // Tarama bağlamı: sektör/piyasa medyanlarını bir kez hesaplar
+  function context(rows){const cache=new Map();return {grupOrt(fn,grp){const key=fn;if(!cache.has(key)){const g={};
+      for(const r of rows){const v=fn(r,this);if(v==null)continue;(g[grp(r)]=g[grp(r)]||[]).push(v)}const m={};for(const k in g)m[k]=med(g[k]);
+      if(grp(rows[0]||{})=="*"&&!m["*"])m["*"]=null;cache.set(key,m)}return cache.get(key)}}}
+  return {compile,context,tokenize};
+})();
 const POZ_SART=new Set(["fk","pddd","fdFavok","fdSatis","fdEbit","pdSatis","pdFcf","pdNakit","peg"]);
+const mr=v=>v>=1000?n1(v/1000,1)+" mr":n1(v,0)+" mn";
+const medyan=a=>{a=a.filter(v=>v!=null&&isFinite(v)).sort((x,y)=>x-y);if(!a.length)return null;const i=a.length>>1;return a.length%2?a[i]:(a[i-1]+a[i])/2};
 const ceyK=(raw,d0,d1)=>raw?._tms&&d0>="2023-01"&&d0!=d1&&raw._e?.[d0]>0&&raw._e[d1]>0?raw._e[d1]/raw._e[d0]:1;
 const son12T=(raw,q,i)=>{if(i<3||Date.parse(q[i][0])-Date.parse(q[i-3][0])>=300*864e5)return null;let s=0;for(let j=i-3;j<=i;j++)s+=q[j][1]*ceyK(raw,q[j][0],q[i][0]);return s};
 const bilAcik=(raw,d,gun,t)=>{const f=raw?.f?.[d];return (f?Date.parse(f):Date.parse(d)+gun*864e5)<=t};
@@ -456,6 +509,7 @@ function trendEk(raw,t,{Q,A,taze,seri,cagr,reel}){const o={},gun=864e5,yv=(v,k=1
   o.faalArtisSeri=seri("EBIT");if(taze(q)&&q.length>=12){const a=q.slice(-12).map(x=>x[1]*reel(x[0],q.at(-1)[0])),m=or(a);if(m>0)o.karOynak=yv(Math.sqrt(a.reduce((p,x)=>p+(x-m)**2,0)/11)/m,2)}
   {const s=A("OrdinarySharesNumber").filter(x=>x[1]>0),x=s.at(-1),y=x&&s.find(z=>+z[0].slice(0,4)==+x[0].slice(0,4)-5);if(y&&t-Date.parse(x[0])<500*gun){const v=(x[1]*payCarpan(raw._s,x[0],t)/(y[1]*payCarpan(raw._s,y[0],t))-1)*100;if(Math.abs(v)<2000)o.payDeg5=yv(v)}}
   o.fcfCagr5=cagr("FreeCashFlow");o.ozkCagr5=cagr("StockholdersEquity");return o}
+function ksKrHafta(H,bugunG){const bg=bugunG??Math.floor(Date.now()/864e5);let n=H.t.length;while(n>0&&H.t[n-1]+6>=bg)n--;return n}
 const BANKA_M={
   krediMevduat:{ad:"Kredi / mevduat %",f:0,a:"Kredilerin toplanan mevduata (katılım bankalarında toplanan fonlara) oranı. %100'ün üstü bankanın krediyi mevduat dışı, daha pahalı kaynaklarla (tahvil, yurt dışı kredi) fonladığını gösterir; çok düşükse bilanço krediye yeterince dönmüyordur. Türk bankalarında %80-110 olağandır."},
   netFaizMarji:{ad:"Net faiz marjı %",f:2,a:"Son 12 ayın net faiz (katılımda net kâr payı) geliri / ortalama toplam aktif. Bankanın temel kazancının ne kadar güçlü olduğunu gösterir; yükselmesi faiz ortamından iyi yararlandığını gösterir."},
@@ -484,4 +538,50 @@ function bankaPit(raw,t){const o={};if(!raw||!raw.q)return o;const gun=864e5;
 const abRaw=(raw,s)=>{const r={...raw,_s:"$"+s};for(const t of ["a","q"])if(r[t]?.LongTermDebt&&!r[t].LongTermFinDebt)r[t]={...r[t],LongTermFinDebt:r[t].LongTermDebt};return r};
 const abAyUydur=raw=>{const C={},g=d=>C[d]??=(()=>{const t=Date.parse(d),x=new Date(t),a=Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0),b=Date.UTC(x.getUTCFullYear(),x.getUTCMonth(),0);return new Date(t-b<=12*864e5?b:a).toISOString().slice(0,10)})(),K=o=>Object.fromEntries(Object.entries(o||{}).map(([k,L])=>[k,L.map(x=>[g(x[0]),x[1]])]));
   return {...raw,a:K(raw.a),q:K(raw.q),f:Object.fromEntries(Object.entries(raw.f||{}).map(([d,v])=>[g(d),v]))}};
-export {MAKRO,ARSIV,tufeAyar,technicals,temelPit,trendPit,bilesikPuan,ekListe,yuzdelikEkle,uzunTaban,uzunHesap,ceyrekSonlari,tarihselFark,abRaw,abAyUydur};
+const AB_IKINCI=new Set(["GOOG","FOX","NWS","UA","DISCK","LBTYK","LMCK","BATRK"]);
+const KC_BORSA=new Set(["BNB","LEO","OKB","CRO","BGB","GT","KCS","WBT","HTX","BTSE","NEXO","FTT","HT"]),KC_MEME=new Set(["DOGE","SHIB","PEPE","TRUMP","SPX","PENGU","APEPE","BONK","WIF","FLOKI","LUNC","BOME","TURBO","NEIRO","PNUT","MEME","1000SATS","PEOPLE","DOGS","ACT"]);
+const KC_GRUP={l1:"Ana zincirler",l2:"Katman 2",defi:"Merkeziyetsiz finans",ai:"Yapay zekâ",meme:"Memecoin",borsa:"Borsa tokenleri",gizli:"Gizlilik",altyapi:"Altyapı",rwa:"Gerçek varlıklar",diger:"Diğer"};
+const KC_F_O=new WeakMap();
+function kcFOlc(H,j,haric){const hr=haric||{meme:1,borsa:1},an=j+"|"+(hr.meme?1:0)+(hr.borsa?1:0);let M=KC_F_O.get(H);if(!M)KC_F_O.set(H,M=new Map());if(M.has(an))return M.get(an);
+  const px=(x,q)=>{const k=q-x.i;return k>=0&&k<x.c.length?x.c[k]:null},ort=(x,w)=>{let t=0;for(let q=j-w+1;q<=j;q++){const p=px(x,q);if(!p)return null;t+=p}return t/w},get=(x,w)=>{const a=px(x,j-w),b=px(x,j);return a&&b?(b/a-1)*100:null},hac=(x,w)=>{let t=0;for(let q=j-w+1;q<=j;q++)t+=x.v[q-x.i]||0;return t/w};
+  const B=H.h.BTC,b12=B?get(B,12):null,bo=B?ort(B,30):null,piyasa=bo?(px(B,j)/bo-1)*100:null;let L=[];
+  for(const s in H.h){if(hr.meme&&KC_MEME.has(s)||hr.borsa&&KC_BORSA.has(s))continue;const x=H.h[s];if(px(x,j)&&px(x,j-26)){const h=hac(x,12);if(h>0)L.push({s,x,h})}}
+  L=L.sort((a,b)=>b.h-a.h||(a.s<b.s?-1:1)).slice(0,100).map(({s,x,h},i)=>{const p=px(x,j),r=[];for(let q=j-11;q<=j;q++){const a=px(x,q-1),b=px(x,q);if(a&&b)r.push(Math.log(b/a))}
+    const m=r.reduce((a,b)=>a+b,0)/r.length,a10=ort(x,10),a30=ort(x,30),g12=get(x,12);let z=0;for(let q=Math.max(x.i,j-51);q<=j;q++)z=Math.max(z,px(x,q)||0);
+    return {s,fiyat:p,sira:i+1,oyn:r.length==12?Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/11*52)*100:null,s10:a10?(p/a10-1)*100:null,s30:a30?(p/a30-1)*100:null,zirve:(p/z-1)*100,g4:get(x,4),g12,g26:get(x,26),btc12:g12!=null&&b12!=null?g12-b12:null,hacimT:hac(x,4)/h,piyasa}});
+  M.set(an,L);return L}
+const KC_T_K=new Set("oyn o4 o26 o52 aOyn hMn ami hBg beta kor hRsi ulc hacimT".split(" ")),KC_LISTE=new Set(["guc","gFark","pYay","pBtc12","pBtcZ","pBtcO","pAlt"]),KC_TEMEL=new Set("sira oyn s10 s30 zirve g4 g12 g26 btc12 hacimT piyasa".split(" "));
+const KC_HO=new WeakMap();
+function kcHaftaOlc(H,x,j){let C=KC_HO.get(x);if(!C)KC_HO.set(x,C=new Map());if(C.has(j))return C.get(j);const o={},k=j-x.i,c=x.c,v=x.v,p=c[k],B=H.h.BTC,bk=B?j-B.i:-1;C.set(j,o);if(!(p>0)||k<0)return o;
+  const g=(w,s=0)=>k-w>=0&&c[k-w]>0&&c[k-s]>0?(c[k-s]/c[k-w]-1)*100:null,bg=w=>B&&bk>=w?(B.c[bk]/B.c[bk-w]-1)*100:null,so=(w,s=0)=>{const e=k-s;if(e+1<w)return null;let t=0;for(let q=e-w+1;q<=e;q++)t+=c[q];return t/w},uz=a=>a?(p/a-1)*100:null,fark=(a,b)=>a!=null&&b!=null?a-b:null;
+  const top=(w,f)=>{const s=Math.max(0,k-w+1);let y=c[s],i=s;for(let q=s;q<=k;q++)if(f(c[q],y)){y=c[q];i=q}return [y,i]},buy=(a,b)=>a>=b,kuc=(a,b)=>a<=b,R=w=>{if(k<w)return null;const r=[];for(let q=k-w+1;q<=k;q++)r.push(Math.log(c[q]/c[q-1]));return r},ort=a=>a.reduce((s,y)=>s+y,0)/a.length,sd=a=>{const m=ort(a);return Math.sqrt(a.reduce((s,y)=>s+(y-m)**2,0)/(a.length-1))},Y=Math.sqrt(52);
+  for(const w of [1,2,8,39,52,104,156])o["g"+w]=g(w);const g26=g(26);o.m12=g(12,1);o.m26=g(26,4);o.m52=g(52,4);
+  for(const w of [4,20,50,100,200])o["s"+w]=uz(so(w));const a10=so(10),a30=so(30);o.s10_30=a10&&a30?(a10/a30-1)*100:null;const e10=so(10,4),e30=so(30,4);o.e10=a10&&e10?(a10/e10-1)*100:null;o.e30=a30&&e30?(a30/e30-1)*100:null;o.ustO=k>=49?[4,10,20,30,50].filter(w=>p>so(w)).length:null;
+  const dd=w=>{let t=0,m=0,s2=0,n=0;for(let q=Math.max(0,k-w+1);q<=k;q++){t=Math.max(t,c[q]);const y=(c[q]/t-1)*100;m=Math.min(m,y);s2+=y*y;n++}return [m,Math.sqrt(s2/n)]};
+  if(k>=12){o.z13=uz(top(13,buy)[0]);o.d13=uz(top(13,kuc)[0])}if(k>=25){o.z26=uz(top(26,buy)[0]);o.d26=uz(top(26,kuc)[0]);[o.dd26,o.ulc]=dd(26)}o.zTum=uz(top(k+1,buy)[0]);
+  if(k>=51){const [z,zi]=top(52,buy),[d,di]=top(52,kuc);o.d52=uz(d);o.konum=z>d?(p-d)/(z-d)*100:null;o.zHafta=k-zi;o.dHafta=k-di;o.dd52=dd(52)[0]}
+  const r4=R(4),r12=R(12),r26=R(26),r52=R(52);if(r4)o.o4=sd(r4)*Y*100;const asagi=r=>Math.sqrt(r.reduce((s,y)=>s+Math.min(0,y)**2,0)/r.length)*Y;let sq=0;while(k-sq-1>=0&&sq<30){const y=c[k-sq]>c[k-sq-1]?1:c[k-sq]<c[k-sq-1]?-1:0;if(!y||sq&&y!=Math.sign(o.seri))break;o.seri=(o.seri||0)+y;sq++}o.seri??=0;
+  if(r26){const s=sd(r26);o.o26=s*Y*100;o.aOyn=asagi(r26)*100;o.sh26=s>0?ort(r26)*52/(s*Y):null;o.mRisk=o.o26>0&&g26!=null?g26/o.o26:null;o.artiH=r26.filter(y=>y>0).length/26*100;o.enIyi=(Math.exp(Math.max(...r26))-1)*100;o.enKotu=(Math.exp(Math.min(...r26))-1)*100;
+    const n=27,xo=13;let yo=0,xy=0,xx=0,yy=0;for(let q=0;q<n;q++)yo+=Math.log(c[k-26+q])/n;for(let q=0;q<n;q++){const y=Math.log(c[k-26+q])-yo;xy+=(q-xo)*y;xx+=(q-xo)**2;yy+=y*y}const b=xy/xx,r2=yy>0?xy*xy/(xx*yy):0;o.tUyum=r2*100;o.tKal=Math.max(-100,Math.min(1e3,(Math.exp(b*52)-1)*100))*r2}
+  if(r52){const s=sd(r52),a=asagi(r52),m=ort(r52);o.o52=s*Y*100;o.sh52=s>0?m*52/(s*Y):null;o.so52=a>0?m*52/a:null;o.ca52=o.dd52<0?o.g52/-o.dd52:null;o.var5=(Math.exp([...r52].sort((x,y)=>x-y)[2])-1)*100;o.carp=s>0?r52.reduce((t,y)=>t+((y-m)/s)**3,0)/52:null;if(r12)o.oOran=s>0?sd(r12)/s:null;
+    if(B&&bk>=52&&x!==B){const rb=[];for(let q=bk-51;q<=bk;q++)rb.push(Math.log(B.c[q]/B.c[q-1]));const mb=ort(rb);let cv=0,vb=0;for(let q=0;q<52;q++){cv+=(r52[q]-m)*(rb[q]-mb);vb+=(rb[q]-mb)**2}if(vb>0){o.beta=cv/vb;o.kor=s>0?cv/51/(s*Math.sqrt(vb/51)):null;o.alfa=(m-o.beta*mb)*5200;o.ozO=Math.sqrt(Math.max(0,s*s*(1-(o.kor||0)**2)))*Y*100}let z=0;for(let q=0;q<52;q++)z=Math.max(z,c[k-q]/B.c[bk-q]);o.bZir=(p/B.c[bk]/z-1)*100}}
+  o.b4=fark(g(4),bg(4));o.b26=fark(g26,bg(26));o.b52=fark(o.g52,bg(52));o.yas=k+1;
+  const h=w=>{if(k+1<w)return null;let t=0;for(let q=k-w+1;q<=k;q++)t+=v[q]||0;return t/w},h12=h(12),h52=h(52);o.hMn=h12;o.h1=h12>0?(v[k]||0)/h12:null;o.h52=h52>0?h12/h52:null;if(k>=25){const V=v.slice(k-25,k+1).map(y=>y||0),s=sd(V);o.hZ=s>0?((v[k]||0)-ort(V))/s:null}
+  if(k>=12){let t=0,n=0;for(let q=k-11;q<=k;q++)if(v[q]>0){t+=Math.abs(c[q]/c[q-1]-1)*100/v[q];n++}o.ami=n?t/n:null}
+  const rsi=n=>{const s=Math.max(1,k-n*8);if(k-s+1<n*2)return null;let u=0,w=0;for(let q=s;q<=k;q++){const f=c[q]/c[q-1]-1,a=q-s;if(a<n){u+=Math.max(0,f)/n;w+=Math.max(0,-f)/n}else{u=(u*(n-1)+Math.max(0,f))/n;w=(w*(n-1)+Math.max(0,-f))/n}}return w?100-100/(1+u/w):u?100:50};o.hRsi=rsi(14);o.hRsi6=rsi(6);
+  if(k>=51){let a=c[k-51],b=a,s=0;for(let q=k-51;q<=k;q++){a+=(c[q]-a)*2/13;b+=(c[q]-b)*2/27;s+=((a-b)-s)*2/10}o.hMacd=((a-b)-s)/p*100}
+  if(k>=19){const D=c.slice(k-19,k+1),m=ort(D),s=Math.sqrt(D.reduce((t,y)=>t+(y-m)**2,0)/20);o.hBb=s>0?(p-m+2*s)/(4*s)*100:50;o.hBg=s*4/m*100}o.hRoc=g(10);return o}
+function kcFKural(H,j,K,P,haric){const L=kcFOlc(H,j,haric),S=[...feOlculer(K,P,KC_F_M)].filter(k=>!KC_TEMEL.has(k)),gun=S.filter(k=>KC_F_M[k]?.[4]);
+  if(S.some(k=>!KC_F_M[k]?.[4])&&!L._ek){L._ek=1;const G=KCV.an?.grup||{},B=H.h.BTC;for(const d of L){Object.assign(d,kcHaftaOlc(H,H.h[d.s],j));d.gFark=null;d.guc=null}
+    const A=L.map(d=>[d,[d.g12,d.g12,d.g26,d.g52].filter(v=>v!=null)]).filter(x=>x[1].length>2).map(([d,a])=>[d,a.reduce((s,y)=>s+y,0)/a.length]).sort((a,b)=>a[1]-b[1]);A.forEach(([d],i)=>d.guc=A.length>1?Math.round(1+i/(A.length-1)*98):50);
+    const M={};for(const d of L)if(G[d.s]&&d.g12!=null)(M[G[d.s]]??=[]).push(d.g12);for(const d of L){const a=M[G[d.s]];if(a?.length>2&&d.g12!=null)d.gFark=d.g12-medyan(a)}
+    const u=L.filter(d=>d.s30!=null),a=L.filter(d=>d.s!="BTC"&&d.btc12!=null).map(d=>d.btc12),b=B?kcHaftaOlc(H,B,j):{},bk=B?j-B.i:0,q=w=>B&&bk>=w?(B.c[bk]/B.c[bk-w]-1)*100:null,z=B?Math.max(...B.c.slice(Math.max(0,bk-51),bk+1)):0,r=[];if(B&&bk>=12)for(let t=bk-11;t<=bk;t++)r.push(Math.log(B.c[t]/B.c[t-1]));const mr=r.reduce((s,y)=>s+y,0)/12;
+    for(const d of L){d.pYay=u.length?u.filter(y=>y.s30>0).length/u.length*100:null;d.pBtc12=q(12);d.pBtcZ=z?(B.c[bk]/z-1)*100:null;d.pBtcO=r.length?Math.sqrt(r.reduce((s,y)=>s+(y-mr)**2,0)/11*52)*100:null;d.pAlt=a.length?medyan(a):null}}
+  if(gun.length){const T=KCV.gunluk,son=T?.V&&j==ksKrHafta(H)-1;for(const d of L){const i=son?T.i.get(d.s):null;for(const k of gun)d[k]=i==null?null:T.V[k=="gunluk1"?"g1":k]?.[i]??null}}
+  if(K.some(r=>r[0]=="_y")){const G=KCV.an?.grup||{};for(const d of L)d.sektor=G[d.s]?KC_GRUP[G[d.s]]||"Diğer":null}
+  for(const r of K)if(r[0]=="_t")for(const d of L)d[tKey(r)]=kcFFark(H,d,r[1],j);return L}
+function kcFFark(H,d,k,j){const x=H.h[d.s],cur=d[k];if(cur==null||!isFinite(cur))return null;const V=[],al=q=>{if(k!="oyn"&&k!="hacimT")return kcHaftaOlc(H,x,q)[k];const e=q-x.i;if(e<12)return null;if(k=="hacimT"){let a=0,b=0;for(let t=e-11;t<=e;t++){b+=x.v[t]||0;if(t>e-4)a+=x.v[t]||0}return b>0?a/4/(b/12):null}const r=[];for(let t=e-11;t<=e;t++)r.push(Math.log(x.c[t]/x.c[t-1]));const m=r.reduce((s,y)=>s+y,0)/12;return Math.sqrt(r.reduce((s,y)=>s+(y-m)**2,0)/11*52)*100};
+  for(let q=j-4;q>=Math.max(x.i,j-104);q-=4){const v=al(q);if(v!=null&&isFinite(v))V.push(v)}if(V.length<13)return null;const m=medyan(V);return m>0?Math.round((cur/m-1)*1000)/10:null}
+const feVars=M=>{const v={};for(const k in M)v[k.toLocaleLowerCase("tr-TR")]=k;return v},feOzel=r=>r[0]=="_y"||r[0]=="_t";
+function feOlculer(K,P,M){const S=new Set();let v=null;for(const r of K||[]){if(r[0]=="_veya")continue;if(r[0]!="_f"){S.add(feOzel(r)?r[1]:r[0]);continue}v??=feVars(M);try{for(const t of FX.tokenize(r[2]||"")){const k=v[t.toLocaleLowerCase("tr-TR")];if(k)S.add(k)}}catch(e){}}for(const r of P||[])S.add(r[0]);return S}
+export {MAKRO,ARSIV,tufeAyar,KCV,KC_F_M,technicals,temelPit,trendPit,bilesikPuan,ekListe,yuzdelikEkle,uzunTaban,uzunHesap,ceyrekSonlari,tarihselFark,abRaw,abAyUydur,kcFKural,ksKrHafta,KC_T_K,KC_GRUP,AB_IKINCI};

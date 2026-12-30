@@ -60,6 +60,10 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
         run: node veri/kripto_tarama.mjs
+      - name: Filtre bildirimi için ölçüler
+        if: github.event.inputs.sadece_gecmis != '1'
+        continue-on-error: true
+        run: node veri/kripto_filtre.mjs
       - name: Kaydet
         if: always()
         run: |

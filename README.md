@@ -35,6 +35,7 @@ Kaynaklar: CoinGecko (liste, piyasa değeri), Binance genel piyasa verisi (USDT 
 - `hafta.json`: tüm coinlerin haftalık kapanışı ve haftalık dolar hacmi (model portföy testi için tek dosya; `kripto_hafta.mjs`)
 - `gecmis.json`: Binance'te USDT paritesi açılmış coinlerin, sonradan kaldırılanlar dahil, haftalık kapanışı ve dolar hacmi; koşul setlerinin testi bunu kullanır. Sabit coin, sarılmış coin, kaldıraçlı token ve tokenleştirilmiş hisseler hariç; birim değişiklikleri düzeltilir. Bitcoin'in Ağustos 2017 öncesi `veri/btc_eski.json`'dan (`kripto_gecmis.mjs`)
 - `tarama.txt`: günlük teknik ölçüler, piyasa değeri, vadeli ve zincir üstü oranlar (`kripto_tarama.mjs`; biçim `data/tarama.txt` ile aynı)
+- `filtre.txt`: uygulamadaki kripto taramasının bütün ölçüleri, filtre bildirimleri için (`kripto_filtre.mjs`)
 - `bilgi.json`: coin künyesi (whitepaper bağlantısı, site, çıkış tarihi, algoritma, kategoriler, Türkçe tanım, elle yazılmış özet `veri/kripto_ozet.txt`)
 - `wp_en/SEMBOL.json`: whitepaper metni (İngilizce, paragraflar); `wp/SEMBOL.json`: Türkçe makine çevirisi (`whitepaper.yml` haftada bir, `veri/whitepaper.mjs`; PDF ilk 40 sayfa). Bağlantılar önce `veri/kripto_wp.txt`, sonra CoinGecko.
 - Kripto dosyalarında `gd:1`: CoinGecko günleri düzeltilmiş, `on: [kaynak, gün]`: o günden öncesi başka kaynaktan, `sr`: veri sürümü. `meta.json` → `denetim`: `veri/kripto_denetim.mjs` sonucu; pazar günleri Coinbase ve Kraken ile karşılaştırma (`capraz.json`)
