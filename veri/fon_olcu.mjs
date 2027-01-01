@@ -8,14 +8,14 @@ export const KAT = ["Hisse senedi", "Endeks (hisse)", "Yabancı hisse", "Değiş
 const U = s => String(s || "").toLocaleUpperCase("tr-TR");
 // Kategori: önce fonun resmî unvanı ve şemsiye türü, sonra TEFAS kategorisi
 export function katNo(ad, b = {}, dg = {}, tip = "YAT") { const a = U(ad), s = U(b.sem), k = U(b.kat), h = (dg.hs || 0), yh = (dg.yhs || 0) + (dg.ybyf || 0) + (dg.ymk || 0), v = a + " " + s + " " + k, yab = /YABANCI|AMERİKA|ABD |NASDAQ|S&P|AVRUPA|KÜRESEL|GLOBAL|DÜNYA/.test(a);
-  if (/PARA PİYASASI|LİKİT/.test(a + " " + s) && !/SERBEST/.test(s)) return 6;
-  if (/ALTIN|GÜMÜŞ|KIYMETLİ MADEN|EMTİA/.test(a) || /KIYMETLİ MADEN|ALTIN/.test(s + k) && !/SERBEST/.test(s)) return 9;
+  if ((/PARA PİYASASI|LİKİT/.test(a + " " + s) || tip == "BYF" && /TLREF/.test(a)) && !/SERBEST/.test(a + " " + s)) return 6;
+  if (/ALTIN(?!CI)|GÜMÜŞ|KIYMETLİ MADEN|EMTİA/.test(a) || /KIYMETLİ MADEN|ALTIN(?!CI)/.test(s + k) && !/SERBEST/.test(s)) return 9;
   if (/SERBEST/.test(s) || /SERBEST/.test(a)) return /DÖVİZ|\(USD\)|\(EURO?\)|DOLAR|AVRO/.test(a) ? 5 : 4;
-  if (/FON SEPETİ/.test(a + " " + s)) return 11;
+  if (/FON SEPET/.test(a + " " + s)) return 11;
   if (/EUROBOND|DIŞ BORÇLANMA|DÖVİZ CİNSİNDEN BORÇ/.test(v)) return 8;
   if (/HİSSE/.test(a + " " + s) || tip == "BYF" && h + yh > 60) return yab || yh > h && yh > 40 ? 2 : /ENDEKS|BİST ?\d|BIST ?\d/.test(a) ? 1 : 0;
   if (/KATILIM|KİRA SERTİFİKA|FAİZSİZ/.test(a + " " + s)) return 10;
-  if (/BORÇLANMA|TAHVİL|BONO|KAMU|DEVLET KATKISI|STANDART/.test(a + " " + s)) return 7;
+  if (/BORÇLANMA|TAHVİL|BONO|KAMU|KATKI|STANDART/.test(a + " " + s)) return 7;
   if (/DEĞİŞKEN|DENGELİ|ATAK|AGRESİF|DİNAMİK|BÜYÜME/.test(a + " " + s)) return 3;
   if (/KARMA|ÇOKLU VARLIK/.test(v)) return 12; if (yab && yh > 30) return 2; if (h > 50) return 0; return 13; }
 const GR = { hisse: ["hs"], yhisse: ["yhs", "ybyf", "ymk"], tahvil: ["dt", "hb", "ost", "fb", "bb", "vdm", "osdb0"], doviz: ["db", "dot", "eut", "kba", "kibd", "osdb", "yba", "ybkb", "ybosb"], kira: ["kks", "kkstl", "kksd", "kksyd", "osks", "oksyd"], nakit: ["r", "tr", "tpp", "bpp", "vm", "vmtl", "vmd", "vmau", "kh", "khtl", "khd", "khau", "btaa", "btas", "vint"], maden: ["km", "kmbyf", "kmkba", "kmkks"], fon: ["yyf", "fkb", "byf", "gsykb", "gykb"] };
@@ -36,16 +36,16 @@ for (const k of kodlar) { const ad = G.ad[k] || ""; if (/ÖZEL FON/i.test(U(ad))
     const bosluk = ML.some((x, i) => i && (Math.floor(x[0] / 100) * 12 + x[0] % 100) - (Math.floor(ML[i - 1][0] / 100) * 12 + ML[i - 1][0] % 100) > 1); if (!bosluk) { GE[k] = [["YAT", "EMK", "BYF"].indexOf(tip), kn, ML[1][0], X, V, Y, Z, W]; for (const x of ML) aylar.add(x[0]); } }
   if (sg >= son - 10 && q) F.push(R); }
 // Kategori ortancaları (yalnız yatırım fonları kendi aralarında, emeklilik kendi aralarında)
-const ge = (S, n) => { const g = S.at(-1)[0], h = n == "g" ? null : n == "h" ? g - 7 : n == "yb" ? Date.UTC(new Date(g * 864e5).getUTCFullYear(), 0, 1) / 864e5 - 1 : ayOnce(g, n); if (n == "g") return S.length > 1 ? (S.at(-1)[1] / S.at(-2)[1] - 1) * 100 : null; const i = ix(S, h); return i < 0 || h - S[i][0] > 12 ? null : (S.at(-1)[1] / S[i][1] - 1) * 100; };
+const ge = (S, n) => { const g = S.at(-1)[0], h = n == "g" ? null : n == "h" ? g - 7 : n == "yb" ? Date.UTC(new Date(g * 864e5).getUTCFullYear(), 0, 1) / 864e5 - 1 : ayOnce(g, n); if (n == "g") return S.length > 1 ? (S.at(-1)[1] / S.at(-2)[1] - 1) * 100 : null; const i = ix(S, h) < 0 && S[0][0] - h <= 6 ? 0 : ix(S, h); return i < 0 || h - S[i][0] > 12 ? null : (S.at(-1)[1] / S[i][1] - 1) * 100; };
 // Yılbaşından: yılın ilk işlem gününden önce (1 Ocak) geçen yılın getirisi yerine boş kalmasın diye son işlem gününün yılı kullanılır
 const DO = { g1: "g", h1: "h", a1: 1, a3: 3, a6: 6, yb: "yb", y1: 12, y3: 36, y5: 60 };
 for (const r of F) { const S = r.S, v = r.v = {}; for (const d in DO) v[d] = ge(S, DO[d]); const g = r.sg, y = S.slice(Math.max(0, ix(S, ayOnce(g, 12)))), t3 = S.slice(Math.max(0, ix(S, ayOnce(g, 36)))), tam = S[0][0] <= ayOnce(g, 12) + 12;
   v.y3y = v.y3 == null ? null : ((1 + v.y3 / 100) ** (1 / 3) - 1) * 100; v.y5y = v.y5 == null ? null : ((1 + v.y5 / 100) ** .2 - 1) * 100; v.oyn = tam ? oynak(y) : null; v.oyn3 = oynak(S.slice(Math.max(0, ix(S, ayOnce(g, 3))))); v.md1 = tam ? dusus(y) : null; v.md3 = v.y3 == null ? null : dusus(t3);
   v.zirve = (S.at(-1)[1] / Math.max(...S.map(x => x[1])) - 1) * 100; for (const [n, a] of [[50, "s50"], [200, "s200"]]) { const L = S.slice(-n); v[a] = L.length == n ? (S.at(-1)[1] / (L.reduce((x, y) => x + y[1], 0) / n) - 1) * 100 : null; }
   const X = GE[r.k]?.[3]?.slice(0, -1).slice(-12) || []; v.pozAy = X.length == 12 ? X.filter(x => x > 0).length : null; v.enkAy = X.length == 12 ? Math.min(...X) : null; v.eniAy = X.length == 12 ? Math.max(...X) : null;
-  const a = [...r.A.values()].sort((x, y) => x[0] - y[0]), n = a.length, L = a.at(-1), q = G.f[r.k]; v.buy = L?.[1] ?? null; v.kisi = L?.[2] ?? null; v.ort = v.buy && v.kisi ? v.buy * 1e3 / v.kisi : null;
+  const a = [...r.A.values()].sort((x, y) => x[0] - y[0]), n = a.length, L = a.at(-1), q = G.f[r.k]; v.buy = L?.[1] ?? null; v.kisi = r.tip == "BYF" ? L?.[2] || null : L?.[2] ?? null; v.ort = v.buy && v.kisi ? v.buy * 1e3 / v.kisi : null;
   // Son 30 ve 90 gün akışı günlük pay sayısından; kuyruk kısaysa aylık özetten
-  const ak = g0 => { const P = G.t.map((g, i) => [g, q[1][i], q[2][i], q[3][i]]).filter(x => x[1] != null); const i = ix(P, g0); if (i < 0) return null; let t = 0; for (let j = i + 1; j < P.length; j++) { const o = P[j][1] / P[j - 1][1]; if (o > .6 && o < 1.67) t += (P[j][2] - P[j - 1][2]) * P[j][1]; } return [t / 1e6, P[i][1] * P[i][2] / 1e6, P[i][3]]; };
+  const ak = g0 => { const P = G.t.map((g, i) => [g, q[1][i], q[2][i], q[3][i]]).filter(x => x[1] != null); let i = ix(P, g0); if (i < 0 && !(P[0]?.[0] - g0 <= 6)) return null; if (i < 0) i = 0; let t = 0; for (let j = i + 1; j < P.length; j++) { const o = P[j][1] / P[j - 1][1]; if (o > .6 && o < 1.67) t += (P[j][2] - P[j - 1][2]) * P[j][1]; } return [t / 1e6, P[i][1] * P[i][2] / 1e6, P[i][3]]; };
   const k1 = ak(ayOnce(g, 1)); if (k1) { v.ak1 = k1[0]; v.akY1 = k1[1] > 0 ? k1[0] / k1[1] * 100 : null; v.kd1 = k1[2] > 0 ? (v.kisi / k1[2] - 1) * 100 : null; }
   const ay3 = (N) => n > N ? [a.slice(-N).reduce((x, y) => x + (y[3] || 0), 0), a[n - 1 - N]] : null; for (const N of [3, 12]) { const z = ay3(N); if (z) { v["ak" + N] = z[0]; v["akY" + N] = z[1][1] > 0 ? z[0] / z[1][1] * 100 : null; v["kd" + N] = z[1][2] > 0 ? (v.kisi / z[1][2] - 1) * 100 : null; } }
   v.uc = r.b.uc ?? null; v.gid = r.b.gid || null; v.risk = r.b.risk ?? null; v.vs = r.b.vs ?? null; v.va = r.b.va ?? null; v.yas = (r.sg - S[0][0]) / 365.25; v.tf = r.b.tf ?? null; if (r.tip == "BYF") v.tf = 1;
@@ -59,7 +59,7 @@ const rf = med(F.filter(r => r.kn == 6 && r.tip == "YAT").map(r => r.v.y1)); for
 const AY = [...aylar].sort((a, b) => a - b), am = {}; for (const k in GE) { const [t, kn, a0, X] = GE[k], i0 = AY.indexOf(a0); X.forEach((x, i) => { ((am[(t == 1 ? "E" : "Y") + kn] ??= [])[i0 + i] ??= []).push(x); }); } const amM = {}; for (const a in am) amM[a] = AY.map((_, i) => am[a][i]?.length >= 5 ? med(am[a][i]) : null);
 for (const r of F) { const g = GE[r.k]; if (!g) continue; const M = amM[(r.tip == "EMK" ? "E" : "Y") + r.kn], i0 = AY.indexOf(g[2]), N = AY.length - 1; let n = 0, u = 0; for (let i = N - 12; i < N; i++) { const x = g[3][i - i0], m = M?.[i]; if (x == null || m == null) continue; n++; if (x > m) u++; } r.v.tut = n == 12 ? u : null; }
 F.sort((a, b) => a.k < b.k ? -1 : 1); const KUR = [...new Set(F.map(r => r.kur).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr")), OL = [...new Set(F.flatMap(r => Object.keys(r.v)))], V = {}; for (const m of OL) { const d = F.map(r => { const v = r.v[m]; return v == null || !isFinite(v) ? null : Math.abs(v) >= 1000 ? Math.round(v) : +v.toFixed(2); }); if (d.some(x => x != null)) V[m] = d; }
-const f4 = F.map(r => ab(r.S.at(-1)[1], 7)); V.fiyat = f4; const ts = new Set(TS.flatMap(x => x.kod)), dur = {}; for (const r of F) { if (ts.has(r.k)) dur[r.k] = "tasfiye"; else if (/KAPALI/i.test(U(r.b.dur)) && !/AÇIK/i.test(U(r.b.dur)) && r.b.tf) dur[r.k] = "kapali"; else if (/ALIMINA KAPALI/.test(U(r.b.dur))) dur[r.k] = "alimKapali"; }
+const f4 = F.map(r => ab(r.S.at(-1)[1], 7)); V.fiyat = f4; const ts = new Set(TS.flatMap(x => x.kod)), dur = {}; for (const r of F) { if (ts.has(r.k)) dur[r.k] = "tasfiye"; else if ((r.v.buy ?? 0) < 1) dur[r.k] = "bos"; else if (/KAPALI/i.test(U(r.b.dur)) && !/AÇIK/i.test(U(r.b.dur)) && r.b.tf) dur[r.k] = "kapali"; else if (/ALIMINA KAPALI/.test(U(r.b.dur))) dur[r.k] = "alimKapali"; }
 const bil = {}; for (const r of F) { const b = r.b, o = {}; if (b.isin) o.i = b.isin; if (b.kap) o.p = b.kap; if (b.ucT) o.u = b.ucT; if (b.s0) o.s = [b.s0, b.s1]; if (+b.gk) o.gk = b.gk; if (+b.ck) o.ck = b.ck; if (/HİSSE SENEDİ YOĞUN/.test(U(r.ad))) o.hy = 1; if (b.dur) o.d = b.dur; if (b.kat) o.k = b.kat; if (Object.keys(o).length) bil[r.k] = o; }
 yaz("liste.json", { guncel: new Date().toISOString(), g: son, kat: KAT, kur: KUR, s: F.map(r => r.k), ad: F.map(r => r.ad), tip: F.map(r => ["YAT", "EMK", "BYF"].indexOf(r.tip)), k: F.map(r => r.kn), r: F.map(r => r.kur ? KUR.indexOf(r.kur) : -1), dur, V }); yaz("kunye.json", bil);
 yaz("gecmis.json", { v: 1, ay: AY, kat: KAT, tas: [...ts], f: GE });

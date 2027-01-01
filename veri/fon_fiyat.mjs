@@ -18,7 +18,7 @@ for (const tip of TIP) for (let a = bas; a <= bg; a += 28) {
 if (hata.length) { console.log("HATA", hata.join(" | ")); if (ilk) throw new Error("ilk kurulumda eksik dönem"); }
 const gunler = new Set(); for (const h of H.values()) for (const g of h.m.keys()) gunler.add(g);
 const T = [...gunler].sort((a, b) => a - b).filter(g => { const d = new Date(g * 864e5).getUTCDay(); return d != 0 && d != 6; });
-const kes = G?.kes ?? null, yeniKes = ilk || T.length > 55 ? T.at(-22) : kes;
+const kes = G?.kes ?? null, yeniKes = ilk || T.length > 55 ? T.at(-27) : kes;
 // 2) Fiyat düzeltmeleri: pay bölünmesi (fiyat ve pay sayısı ters yönde aynı oranda değişir) ve bir günlük hatalı fiyat
 export function duzelt(D) { // D: [[gün, fiyat, pay, kişi]]
   const o = D.filter(x => x[1] > 0.00011); let n = 0;
