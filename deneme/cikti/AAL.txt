@@ -1,0 +1,244 @@
+                                             AAL FON KASIM 2026 AYLIK PORTFÖY DAĞILIM RAPORU
+
+
+
+
+1- FONU TANITICI BİLGİLER
+
+ A. FONUN ADI                                               :   AAL-ATA PORTFÖY PARA PİYASASI FONU
+ B. KURUCUNUN ÜNVANI                                        :   Ata Portföy Yönetimi A.Ş.
+ C. YÖNETİCİ UNVANI                                         :   Ata Portföy Yönetimi A.Ş.
+ D. FON TUTAR                                               :   10,000,000,000.00
+ E. TOPLAM DEĞER/NET VARLIK DEĞERİ                          :   1,104,888,839.83
+ F. KATILMA PAYI SAYISI                                     :   291,102,693.00
+ G. FONUN KURULUŞ TARİHİ                                    :   17.02.1999
+ H. FONUN SÜRESİ                                            :   SÜRESİZ
+
+2- FONUN PERFORMANSINA İLİŞKİN BİLGİLER
+
+ A. AY SONU KATILMA PAYI FİYATI                                              : 3.795529
+
+ B. ÖNCEKİ AY KATILMA PAYI FİYATI                                            : 3.748862
+
+ C. AYLIK KATILMA PAYI FİYATI ARTIŞ ORANI                                    : 1.24%
+
+ D. YILBAŞINA GÖRE FİYAT ARTIŞ ORANI                                         : 34.51%
+
+ E. YILLIK KATILMA PAYI FİYATI ARTIŞ ORANI                                   : 39.12%
+
+ F. AYLIK ORTALAMA PORTFÖYDEKİ MENKUL KIYMETLER YÜZDESİ
+  Hisse Senedi                                          :       0.00%
+  Varant                                                :       0.00%
+  Devlet Tahvili                                        :       13.20%
+  Özel Sektör Tahvili                                   :       1.04%
+  Finansman Bonosu                                      :
+
+  Banka Bonosu                                              : 0.00%
+  Hazine Bonosu                                             :
+
+  Devlet Tahvili Repo                                       : 29.32%
+
+  Hazine Bonosu Repo                                        : 0.00%
+  Kuponlar Repo                                             :
+
+  Varlığa Dayalı Menkuller                                  : 0.28%
+
+                                                            :
+
+  Katılma Hesabı                                            : 5.05%
+
+  Katılma Belgesi                                           :
+
+  GOS                                                       : 0.00%
+
+  GES                                                       :
+
+  Takasbank Para Piyasası                                   : 18.73%
+
+  Kıymetli Madenler                                         : 0.00%
+  VİOP                                                      : 0.00%
+  VİOP Nakit Teminat İşlemleri                              :
+
+                                                            : 0.00%
+
+  Euro Bond (Euro Tahvil Türk)                              : 0.00%
+                                                            : 0.00%
+
+  SWAP                                                      : 0.00%
+  Yabancı Hisse Senetleri                                   :
+
+                                                            : 24.07%
+
+  Vadeli Mevduat Döviz                                      :
+
+  Borsa Yatırım Fonu                                        : 0.00%
+
+
+
+
+  G. AYLIK ORTALAMA TEDAVÜL ORANI                                             : 3.71%
+  H. AYLIK ORTALAMA PORTFÖY DEVİR HIZI                                        :
+
+   Hisse Senedi                                         :       0.00%
+   Sabit Getirili Menkul Kıymet                         :       0.32%
+   Takasbank Para Piyasası                              :       4.96%
+   Repo                                                 :       31.13%
+
+  I. PORTFÖYÜN ORTALAMA VADESİ                                                : 92.42
+  S. KATILMA PAYI İHRAÇLARINDAN KAYNAKLANAN NAKİT GİRİŞLERİ                                      : 2,734,517,440.90
+  T. KATILMA PAYI İADELERİNDEN KAYNAKLANAN NAKİT ÇIKIŞLARI                                       : 5,096,533,261.32
+
+3- FON PORTFÖY DEĞERİ TABLOSU
+                                                                                                                                                                                   İÇ                    BORS                                                   TOPL
+                                                                                                                   NOMİN                                                        İSKON                      A   NET                                               AM
+                                                                                                                     AL                                 BİRİM       SATIN         TO       REPO          SÖZL  GERİ GÜNLÜK                                      (FTD
+                                                                                                                    FAİZ FAİZ ÖDEME                      ALIŞ        ALIM       ORANI    TEMİNAT         EŞME DÖNÜŞ   BR        TOPLAM          GRUP      TOPLA GÖR
+   MENKUL KIYMET      DÖVİZ CİNSİ           İHRAÇCI KURUM                VADE TARİHİ   VKG         ISIN KODU       ORANI    SAYISI  NOMİNAL DEĞER       FİYATI      TARİHİ        (%)     TUTARI          NO TUTARI DEĞER        DEĞER           (%)        M   E (%))
+
+A) HİSSE SENETLERİ
+B) VARANTLAR
+C) DEVLET TAHVİLİ VE BONOLAR
+                         TRY        Hazine ve Maliye Bakanlığı            1.03.2028    457   TRT010328T12            0.11     3         26,000,000.00     101.88 23.09.2026       0.01            0.00               109.39     28,441,742.16   12.44%     2.56% 2.57
+                         TRY        Hazine ve Maliye Bakanlığı            6.09.2028    646   TRT060928T11            0.10     3         70,000,000.00     101.99 11.06.2026       0.01            0.00               107.87     75,512,498.53   33.02%     6.81% 6.83
+                         TRY        Hazine ve Maliye Bakanlığı            6.12.2028    737   TRT061228T16            0.10     3         22,000,000.00     104.56 3.06.2026        0.01            0.00               107.89     23,735,087.77   10.38%     2.14% 2.15
+                         TRY        Hazine ve Maliye Bakanlığı            13.10.2027   317   TRT131027T10            0.10     3         50,000,000.00     104.55 11.12.2025       0.06            0.00               104.85     52,426,304.60   22.92%     4.73% 4.74
+GRUP TOPLAMI                                                                                                                           168,000,000.00                                                                          180,115,633.06             16.24% 16.30
+
+D) BANKA BONOLARI
+E) FİNANSMAN BONOLARI
+                            TRY     Dünya Varlık Yönetim A.Ş.             10.02.2027   72    TRFDVYS22713            0.11    3         -10,000,000.00     100.00   30.12.2026     0.51            0.00               102.54    -10,253,782.47    -4.48%   -0.92%   -0.93
+                            TRY     Dünya Varlık Yönetim A.Ş.             10.02.2027   72    TRFDVYS22713            0.11    3          10,000,000.00     100.00   11.02.2026     0.51            0.00               102.54     10,253,782.47     4.48%    0.92%    0.93
+                            TRY     Dünya Varlık Yönetim A.Ş.             5.03.2027    95    TRFDVYS32712            0.02    3         -10,000,000.00     100.00   30.12.2026     0.00            0.00               109.78    -10,978,018.03    -4.80%   -0.99%   -0.99
+                            TRY     Dünya Varlık Yönetim A.Ş.             5.03.2027    95    TRFDVYS32712            0.02    3          10,000,000.00     100.00   11.03.2026     0.00            0.00               109.78     10,978,018.03     4.80%    0.99%    0.99
+                            TRY     Tam Finans Faktoring A.Ş              3.03.2027    93    TRFTAMF32714            0.02    3          10,000,000.00     100.00   4.03.2026      0.00            0.00               109.83     10,982,665.68     4.80%    0.99%    0.99
+                            TRY     Tam Finans Faktoring A.Ş              16.03.2027   106   TRFTAMF32722            0.02    3           7,500,000.00     100.00   17.03.2026     0.00            0.00               109.84      8,238,175.57     3.60%    0.74%    0.75
+                            TRY     Turk Ilac Ve Serum Sanayı Anonım      25.12.2026   25    TRFTRLC72614            0.15    12         -2,500,000.00     100.00   24.12.2026     0.00            0.00               115.45     -2,886,250.00    -1.26%   -0.26%   -0.26
+                                    Sırketı
+                            TRY     Turk Ilac Ve Serum Sanayı Anonım      25.12.2026   25    TRFTRLC72614            0.15    12          2,500,000.00      50.00 16.07.2026       0.00            0.00               115.45      2,886,250.00    1.26%     0.26%   0.26
+                                    Sırketı
+                            TRY     Turk Ilac Ve Serum Sanayı Anonım      25.12.2026   25    TRFTRLC82613            0.22     6        -55,000,000.00     100.00 24.12.2026       0.00            0.00               122.44    -67,341,092.50   -29.45%   -6.07%   -6.09
+                                    Sırketı
+                            TRY     Turk Ilac Ve Serum Sanayı Anonım      25.12.2026   25    TRFTRLC82613            0.22     6         55,000,000.00      50.28   3.08.2026      0.00            0.00               122.44     67,341,092.50   29.45%     6.07%   6.09
+                                    Sırketı
+                            TRY     AG ANADOLU GRUBU HOLDİNG              16.04.2027   137 TRFYAZI42719              0.02     3          5,000,000.00     100.00 17.04.2026       0.00            0.00               104.63      5,231,323.44    2.29%     0.47%   0.47
+                                    A.Ş
+                            TRY     Yeo Teknoloji Enerji Ve Endüstri      1.02.2027    63    TRFYEOT22714            0.11     3          7,000,000.00     100.00   2.02.2026      0.61            0.00               102.67      7,187,009.12    3.14%     0.65%   0.65
+                                    A.Ş.
+                            TRY     Yapi Kredi Yatırım Menkul Değerler    24.12.2026   24    TRFYKYMA2623            0.96     6          2,500,000.00     100.00 23.09.2026     100.00            0.00               107.10      2,677,520.68    1.17%     0.24%   0.24
+                                    A.Ş.
+GRUP TOPLAMI                                                                                                                            32,000,000.00                                                                           34,316,694.49              3.09%   3.11
+
+F) ÖZEL SEKTÖR TAHVİLLERİ
+                            TRY     Çağdaş Faktoring A.Ş.                 22.12.2026   22    TRSCGDFA2616            0.20     3          7,500,000.00     100.00 22.12.2025       5.62            0.00               107.64      8,072,662.29    3.53%     0.73%   0.73
+                            TRY     ULUSAL FAKTORİNG A.Ş.                 2.02.2027    64    TRSULFK22717            0.01     3          6,000,000.00     100.00 30.01.2026       0.00            0.00               103.04      6,182,409.04    2.70%     0.56%   0.56
+GRUP TOPLAMI                                                                                                                            13,500,000.00                                                                           14,255,071.33              1.29%   1.29
+
+G) GELİR ORTAKLIĞI SENETLERİ
+H) GELİRE ENDEKSLİ SENETLER
+I) KİRA SERTİFİKALARI
+J) VARLIĞA DAYALI MENKUL KIYMETLER
+K) YABANCI SABİT GETİRİLİ MENKUL KIYMETLER
+L) ALTIN VE KIYMETLİ MADENLER
+M) KATILMA HESAPLARI
+N) KATILMA BELGELERİ
+O) VİOP İŞLEMLERİ
+
+P) OPSİYON
+R) VİOP NAKİT TEMİNAT İŞLEMLERİ
+                          TRY                                                           0    TRY                     0.00     0                55.75        1.00 30.11.2026       0.00            0.00                 1.00            55.75    100.00%    0.00%   0.00
+GRUP TOPLAMI                                                                                                                                   55.75                                                                                   55.75               0.00%   0.00
+
+S) DÖVİZE ENDEKSLİ TAHVİLLER
+T) REPO / TERS REPO
+
+                            TRY     Hazine ve Maliye Bakanlığı            1.12.2026     1    TERS REPO -           38.99%   0.00%       94,100,412.60     878.51 30.11.2026       0.00   10,699,885.00    0          879.45     94,100,412.60   20.89%     8.49%   8.52
+                                                                                             TRT080530T19
+                            TRY     Hazine ve Maliye Bakanlığı            1.12.2026     1    TERS REPO -           38.99%   0.00%      206,220,053.15     878.51 30.11.2026       0.00   23,448,680.00    0          879.45    206,220,053.15   45.78% 18.60% 18.66
+                                                                                             TRT080530T19
+                            TRY     Hazine ve Maliye Bakanlığı            1.12.2026     1    TERS REPO -           38.99%   0.00%       55,058,752.05   1,361.97 30.11.2026       0.00    4,038,260.00    0         1,363.43    55,058,752.05   12.22%     4.97%   4.98
+                                                                                             TRT070727T13
+                            TRY     Hazine ve Maliye Bakanlığı            1.12.2026     1    TERS REPO -           38.99%   0.00%       95,101,480.82     102.47 30.11.2026       0.00   92,706,870.00    0          102.58     95,101,480.82   21.11%     8.58%   8.61
+                                                                                             TRT150328T24
+GRUP TOPLAMI                                                                                                                           450,480,698.62                                                                          450,480,698.63             40.63% 40.77
+U) PARA PİYASASI
+                            TRY     TPP                                   7.12.2026     7    Takasbank Para        42.00%   0.00%      100,805,479.45     100.00 30.11.2026       0.00            0.00               100.11    100,114,673.24   46.81%     9.03%   9.06
+                                                                                             Piyasası-07.12.2026
+                            TRY     TPP                                   1.12.2026     1    Takasbank Para        38.10%   0.00%       50,365,342.47     100.00 24.11.2026       0.00            0.00               100.73     50,365,342.47   23.55%     4.54%   4.56
+                                                                                             Piyasası-01.12.2026
+                            TRY     TPP                                   2.12.2026     2    Takasbank Para        38.85%   0.00%       63,469,393.15     100.00 25.11.2026       0.00            0.00               100.64     63,402,123.47   29.64%     5.72%   5.74
+                                                                                             Piyasası-02.12.2026
+GRUP TOPLAMI                                                                                                                           214,640,215.07                                                                          213,882,139.18             19.29% 19.36
+V) MEVDUAT
+                            TRY     TÜRKIYE GARANTI BANKASI               1.12.2026     1    Vadeli Mevduat TL -   36.00%     0         22,667,000.00     100.00 30.11.2026       0.00            0.00               100.10     22,689,356.49   10.51%     2.05%   2.05
+                                    A.S.                                                     TÜRKIYE GARANTI
+                                                                                             BANKASI A.S.-
+                            TRY     TÜRKIYE HALK BANKASI A.S.             1.12.2026     1    Vadeli Mevduat TL -   35.60%     0         33,249,839.43     100.00 30.11.2026       0.00            0.00               100.10     33,282,269.41   15.42%     3.00%   3.01
+                                                                                             TÜRKIYE HALK
+                            TRY     TÜRKIYE VAKIFLAR BANKASI              1.12.2026     1    Vadeli Mevduat TL -   35.50%     0         34,611,157.65     100.00 30.11.2026       0.00            0.00               100.10     34,644,820.56   16.05%     3.12%   3.14
+                                    T.A.O.                                                   TÜRKIYE VAKIFLAR
+                                                                                             BANKASI T.A.O.-
+                            TRY     QNB FINANSBANK A.S.                   1.12.2026     1    Vadeli Mevduat TL -   35.75%     0         34,649,085.69     100.00 30.11.2026       0.00            0.00               100.10     34,683,022.81   16.07%     3.13%   3.14
+                                                                                             QNB FINANSBANK
+                            TRY     T.C. ZIRAAT BANKASI A.S.              1.12.2026     1    Vadeli Mevduat TL -   35.75%     0         34,659,341.83     100.00 30.11.2026       0.00            0.00               100.10     34,693,288.99   16.08%     3.13%   3.14
+                                                                                             T.C. ZIRAAT
+                            TRY     AKBANK T.A.S.                         25.12.2026   25    Vadeli Mevduat TL -   36.25%     0         55,000,000.00     100.00 16.11.2026       0.00            0.00               101.47     55,809,783.11   25.86%     5.03%   5.05
+                                                                                             AKBANK T.A.S.-
+GRUP TOPLAMI                                                                                                                           214,836,424.60                                                                          215,802,541.37             19.46% 19.53
+ Y) BORSA YATIRIM FONLARI (BYF)
+ Z) DİĞER
+
+
+4- FON TOPLAM DEĞERİ TABLOSU
+
+                                                                                                                              Tutar            %
+  A. FON PORTFÖY DEĞERİ                                                                                            1,108,852,833.81      100.36%
+  B. HAZIR DEĞERLER                                                                                                            0.73        0.00%
+  C. ALACAKLAR                                                                                                                 0.15        0.00%
+  D. DİĞER VARLIKLAR                                                                                                           0.00        0.00%
+  E. BORÇLAR                                                                                                           3,963,994.86       -0.36%
+  FON TOPLAM DEĞERİ                                                                                                1,104,888,839.83
+5- AY İÇİNDE YAPILAN GİDERLER
+
+ Açıklama                                                                                                               Toplam Tutar
+ 370001 Fon Yönetim Ücreti                                                                                               1,101,908.74
+ 3700031 SGMK Tahvil Borsa Payı                                                                                              3,691.27
+ 3700032 O/N RRP Tahvil Borsa Payı                                                                                          68,325.47
+ 370006 Saklama Giderleri                                                                                                   45,398.92
+ 3700142 BİST Endeks K. Öltüçü Kullanım bedeli                                                                               9,242.85
+ 370015 Takasbank Para Piyasası Komisyonu                                                                                   86,077.04
+ 370021 Ödenen SPK Kayda Alma Ücreti                                                                                        22,361.56
+ 370030 E-Defter ve E-Fatura Bakım Bedeli Gideri                                                                             1,489.15
+ 370033 Kap Hizmet Bedeli Gideri                                                                                             9,903.79
+ 370042 TPP Geliri BSMV Gideri                                                                                              79,083.07
+ 370045 Fon Saklama Ücreti                                                                                                 139,137.66
+ 370056 Vergi Beyannameleri Smm Ödemesi                                                                                      9,177.92
+ 370098 Küsürat farkları                                                                                                         0.86
+ TOPLAM:                                                                                                                 1,575,798.30
+
+6-   A-Geçen Ay İçinde Rüçhan Hakkı Kullanımı, Bedelsiz Pay Alımı, Temettü ve Anapara Tahsilatına İlişkin Açıklamalar
+
+ Açıklama                                                                                                                      Nominal
+
+
+     B-Geçen Ay İçinde Yatırım Fonlarına İlişkin Mevzuatta Meydana Gelen Değişme ve Hukuki İhtilaflarla İlgili Açıklamalar
+
+7- İTFALAR
+
+ Menkul Kıymet Türü-İhraççı                    İtfa Tarihi                                                         Nominal
+
+ TRFCGDFK2619            Çağdaş Faktoring      3.Kas.26                                                       10,000,000.00
+                         A.Ş.
+ TRFULFKK2611            ULUSAL                6.Kas.26                                                       10,000,000.00
+                         FAKTORİNG A.Ş.
+
+ TRFTKNOK2611            TEKNOSA İÇ VE         3.Kas.26                                                       18,800,000.00
+                         DIŞ TİCARET
+
+ TRFTAMFK2615            Tam Finans            4.Kas.26                                                       15,000,000.00
+                         Faktoring A.Ş
+ TRFGVYOK2610            GELECEK VARLIK        13.Kas.26                                                      15,500,000.00
+                         YONETIMI A.S.
+
+ TRPTAKBK2619            Birleşik İpotek       12.Kas.26                                                      12,500,000.00
+                         Finansmanı A.Ş.
+

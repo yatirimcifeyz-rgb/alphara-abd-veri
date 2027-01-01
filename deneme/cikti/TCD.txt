@@ -1,0 +1,402 @@
+                                                                                                TCD-TACİRLER PORTFÖY DEĞIŞKEN Y.F.
+                                                                                                            Kasım-2026
+I-FONU TANITICI BİLGİLER
+
+A-)Fonun Adı                                                                        :    TCD-TACİRLER PORTFÖY DEĞIŞKEN Y.F.
+B-)Kurucunun Ünvanı                                                                 :    TACİRLER PORTFÖY YÖNETİMİ A.Ş.
+C-)Yöneticinin Ünvanı                                                               :    TACİRLER PORTFÖY YÖNETİMİ A.Ş.
+D-)Toplam Değer/Net Varlık Değeri                                                   :    1.074.978.425,15
+E-) Katılma Payı Sayısı                                                             :    25.891.626,000
+F-)Fonun Kuruluş Tarihi                                                             :    25 Temmuz 2016
+G-)Fonun Süresi                                                                     :    Süresizdir.
+
+II-FONUN PERFORMANSINA İLİŞKİN BİLGİLER
+A-)Ay Sonu Pay Fiyatı (TL)                                                          :    41,518382
+B-)Önceki Ay Pay Fiyatı (TL)                                                        :    41,740306
+C-)Aylık Pay Fiyatı Artış Oranı (TL)                                                :    -0,53
+D-)Yılbaşına Göre Fiyat Artış Oranı                                                 :    11,69
+E-)Yıllık Pay Fiyatı Artış Oranı                                                    :    17,67
+F-)Aylık Ortalama Portföydeki Menkul Kıymetler Yüzdesi
+        a-)Hisse Senedi                                                             :    82,11
+        b-)Hazine Bonosu                                                            :    0,00
+        c-)Devlet Tahvili                                                           :    0,02
+        d-)Özel Sektör Tahvili                                                      :    1,05
+        e-)Kira Sertifikaları                                                       :    0,00
+        f-)Finansman Bonusu                                                         :    0,00
+        g-)TPP-TPP Borçlanma                                                        :    0,00
+        g2-)BPP-BPP Borçlanma                                                       :    0,04
+        h-)Opsiyon                                                                  :    0,00
+        i-) Varant                                                                  :    0,00
+        j-)Değerli Maden                                                            :    0,00
+        k-)Mevduat                                                                  :    0,02
+        l-) Katilim Hesabı                                                          :    0,00
+        m-)Diğer                                                                    :    0,00
+        n-)Teminat                                                                  :    1,87
+        o-)Yatırım Fonu                                                             :    5,87
+        p-)Borsa Yatırım Fonu                                                       :    3,00
+        r-)Repo-Trepo                                                               :    6,02
+        s-)Taahhütlü Alış-Satış İşlemleri                                           :    0,00
+        t-) Vaad Sözleşmesi İşlemleri                                               :    0.00
+G-)Aylık Ortalama Portföy Devir Hızı (TL)
+        a-)Hisse Senedi                                                             :    0,28
+        b-)Hazine Bonosu                                                            :    0,00
+        c-)Devlet Tahvili                                                           :    0,00
+        d-)Opsiyon                                                                  :    0,00
+        e-)Varant                                                                   :    0,00
+        f-)Diğer                                                                    :    1,34
+H-)Portföyün Ortalama Vadesi                                                        :    18,78
+
+I-)Katılma Payı İhraçlarından Kaynaklanan Nakit Girişleri (TL)                      :    0,00
+İ-)Katılma Payı İadelerinden Kaynaklanan Nakit Çıkışları (TL)                       :    0,00
+III-FON PORTFÖY DEĞERİ TABLOSU
+
+
+
+                                                     VADEYE                  NOMİNAL FAİZ                                        SATIN        İÇ                       BORSA                                                           TOPLAM TOPLAM
+                      DÖVİZ İHRAÇCI         VADE                                                                    BİRİM ALIŞ                         REPO TEMİNAT              NET DÖNÜŞ   GÜNLÜK BR                        GRUP
+ MENKUL KIYMET                                        KALAN     ISIN KODU      FAİZ ÖDEME     NOMİNAL DEĞER                       ALIŞ     İSKONTO                    SÖZLEŞM                              TOPLAM DEĞER                  (FPD  (FTD
+                      CİNSİ KURUM           TARİHİ                                                                    FİYATI                              TUTARI                   TUTARI      DEĞER                           (%)
+                                                       GÜN                    ORANI  SAYISI                                      TARİHİ    ORANI (%)                    E NO                                                            GÖRE) GÖRE)
+
+HİSSE SENETLERİ
+Hisse Türk
+AGESA                   TL        AVİVA                                                                 91.140,00    222,100701 26/11/26                              80100511                200,300000      18.255.342,00     2,27      1,93   1,70
+                                 SİGORTA                      TRECUHE00018
+                                    A.Ş.
+AKBNK                   TL       AKBANK                                                                715.000,00     69,381329 25/11/26                              80100511                 59,450000      42.506.750,00     5,29      4,50   3,95
+                                                              TRAAKBNK91N6
+                                   T.A.Ş.
+ALARK                   TL       ALARKO                                                                240.000,00    102,040155 16/10/26                              80100511                102,900000      24.696.000,00     3,07      2,61   2,30
+                                 HOLDİNG                      TRAALARK91Q0
+                                    A.Ş.
+ASELS                   TL       ASELSAN                                                               268.000,00    373,582361 05/10/26                              80100511                330,500000      88.574.000,00    11,07      9,38   8,24
+                                ELEKTRON
+                                İK SANAYİ
+                                                              TRAASELS91H2
+                                    VE
+                                 TİCARET
+                                    A.Ş.
+ASELS                   TL       ASELSAN                                                                -8.000,00    373,582361 27/11/26                              80100511                330,500000      -2.644.000,00    -0,33     -0,28   -0,25
+                                ELEKTRON
+                                İK SANAYİ
+                                                              TRAASELS91H2
+                                    VE
+                                 TİCARET
+                                    A.Ş.
+ASTOR                   TL        ASTOR                                                                208.000,00    193,810958 27/11/26                              80100511                155,000000      32.240.000,00     4,01      3,41   3,00
+                                  ENERJİ                      TREASTR00013
+                                    A.Ş.
+BIMAS                   TL          BİM                                                                238.000,00    384,842425 27/11/26                              80100511                370,750000      88.238.500,00    10,98      9,34   8,21
+                                 BİRLEŞİK
+                                                              TREBIMM00018
+                                MAĞAZALA
+                                   R A.Ş.
+BIMAS                   TL          BİM                                                                 -5.000,00    384,842425 27/11/26                              80100511                370,750000      -1.853.750,00    -0,23     -0,20   -0,17
+                                 BİRLEŞİK
+                                                              TREBIMM00018
+                                MAĞAZALA
+                                   R A.Ş.
+BRSAN                   TL      BORUSAN                                                                 50.000,00    653,495472 27/11/26                              80100511                673,500000      33.675.000,00     4,19      3,56   3,13
+                                MANNESM
+                                 AN BORU                      TRABRSAN91G8
+                                SANAYİ VE
+                                                                                           TCD-TACİRLER PORTFÖY DEĞIŞKEN Y.F.
+                                                                                                       Kasım-2026
+                                                  VADEYE                  NOMİNAL FAİZ                                      SATIN        İÇ                       BORSA                                                             TOPLAM TOPLAM
+                  DÖVİZ İHRAÇCI        VADE                                                                    BİRİM ALIŞ                         REPO TEMİNAT              NET DÖNÜŞ   GÜNLÜK BR                         GRUP
+ MENKUL KIYMET                                     KALAN     ISIN KODU      FAİZ ÖDEME     NOMİNAL DEĞER                     ALIŞ     İSKONTO                    SÖZLEŞM                              TOPLAM DEĞER                    (FPD  (FTD
+                  CİNSİ KURUM          TARİHİ                                                                    FİYATI                              TUTARI                   TUTARI      DEĞER                            (%)
+                                                    GÜN                    ORANI  SAYISI                                    TARİHİ    ORANI (%)                    E NO                                                              GÖRE) GÖRE)
+                         TİCARET
+                             A.S.
+EKGYO              TL      EMLAK                                                                 500.000,00      18,440000 02/10/26                                                       16,090000       8.045.000,00      1,00       0,85     0,75
+                           KONUT
+                        GAYRİMEN
+                             KUL                           TREEGYO00017
+                          YATIRIM
+                        ORTAKLIĞI
+                             A.Ş.
+EUPWR              TL   EUROPOW                                                                  720.000,00      62,809844 11/11/26                              80100517                 31,160000      22.435.200,00      2,79       2,37     2,09
+                        ER ENERJİ
+                              VE
+                        OTOMASY
+                              ON
+                                                           TREEUPW00019
+                        TEKNOLOJİ
+                             LERİ
+                           SANAYİ
+                         TİCARET
+                             A.Ş.
+EUREN              TL    EUROPEN                                                                5.700.000,00      5,758422 02/09/26                              80100517                  2,220000      12.654.000,00      1,57       1,34     1,18
+                        ENDÜSTRİ
+                                                           TREEURN00030
+                        İNŞAAT VE
+                          TİC. A.Ş.
+GARAN              TL    GARANTI                                                                 100.000,00     129,666086 13/11/26                              80100517                140,200000      14.020.000,00      1,74       1,48     1,30
+                         BANKASI                           TRAGARAN91N1
+                             A.Ş.
+HTTBT              TL       HİTİT                                                                140.000,00      43,559362 06/11/26                              80100517                 26,300000       3.682.000,00      0,46       0,39     0,34
+                        BİLGİSAYA
+                               R                           TREHTTB00036
+                         HİZMETLE
+                            Rİ A.Ş.
+ISCTR              TL        T.IŞ                                                               3.250.000,00     13,281538 25/11/26                              80100517                 11,780000      38.285.000,00      4,76       4,05     3,56
+                         BANKASI                           TRAISCTR91N2
+                             A.S.
+KLKIM              TL    KALEKİM                                                                 380.000,00      38,175947 12/11/26                              80100511                 18,510000       7.033.800,00      0,88       0,74     0,65
+                          KİMYEVİ
+                        MADDELER
+                                                           TREKLKM00025
+                        SANAYİ VE
+                         TİCARET
+                             A.Ş.
+MPARK              TL        MLP                                                                  61.000,00     382,976629 27/11/26                              80100511                414,250000      25.269.250,00      3,14       2,67     2,35
+                           SAGLIK
+                                                           TREMLPC00021
+                         HIZMETLE
+                            RI A.S
+MPARK              TL        MLP                                                                   -4.000,00    382,976629 27/11/26                              80100511                414,250000       -1.657.000,00     -0,21      -0,18    -0,15
+                           SAGLIK
+                                                           TREMLPC00021
+                         HIZMETLE
+                            RI A.S
+RGYAS              TL    RÖNESAN                                                                 152.000,00     202,565875 05/11/26                              80100511                153,900000      23.392.800,00      2,91       2,48     2,18
+                               S
+                        GAYRİMEN
+                                                           TRERSGY00036
+                             KUL
+                          YATIRIM
+                             A.Ş.
+SAHOL              TL        HACI                                                                496.000,00      93,271061 26/11/26                              80100511                 75,200000      37.299.200,00      4,64       3,95     3,47
+                            ÖMER
+                         SABANCI                           TRASAHOL91Q5
+                         HOLDİNG
+                             A.Ş.
+SASA               TL       SASA                                                               18.250.000,00      2,223781 30/11/26                                770                     1,450000      26.462.500,00      3,29       2,80     2,46
+                        POLYESTE
+                                                           TRASASAW91E4
+                         R SANAYİ
+                             A.Ş.
+SOKM               TL        ŞOK                                                                 575.000,00      45,192219 25/11/26                              80100511                 36,500000      20.987.500,00      2,61       2,22     1,95
+                        MARKETLE
+                                                           TRESOKM00022
+                        R TİCARET
+                             A.Ş.
+SSAAT              TL     SAAT VE                                                                 20.000,00      56,000000 11/11/26                              80100511                 19,720000         394.400,00      0,05       0,04     0,04
+                        SAAT SAN.
+                                                           TRESSAT00011
+                           VE TİC.
+                             A.Ş.
+TABGD              TL    TAB Gıda                                                                163.000,00     235,575713 05/10/26                              80100511                176,600000      28.785.800,00      3,58       3,05     2,68
+                         Sanayi ve                         TRETABG00020
+                        Ticaret A.Ş.
+TAVHL              TL        TAV                                                                 132.000,00     282,732918 26/11/26                              80100511                286,500000      37.818.000,00      4,71       4,00     3,52
+                        HAVALİMA
+                            NLARI                          TRETAVH00018
+                         HOLDİNG
+                             A.Ş.
+TCELL              TL   TURKCELL                                                                 214.000,00     115,404210 06/11/26                              80100511                 88,800000      19.003.200,00      2,37       2,01     1,77
+                          İLETİŞİM
+                                                           TRATCELL91M1
+                         HİZMETLE
+                            Rİ A.Ş.
+THYAO              TL       TURK                                                                  68.000,00     312,860000 06/11/26                              80100511                315,500000      21.454.000,00      2,67       2,27     2,00
+                            HAVA
+                                                           TRATHYAO91M5
+                          YOLLARI
+                             A.O.
+TUPRS              TL    TUPRAS-                                                                 102.000,00     381,404618 22/10/26                              80100511                332,000000      33.864.000,00      4,21       3,58     3,15
+                         TURKIYE
+                          PETROL                           TRATUPRS91E8
+                         RAFINELE
+                            RI A.S.
+TURSG              TL    TÜRKİYE                                                                6.630.000,00      6,068676 09/11/26                              80100511                  2,810000      18.630.300,00      2,32       1,97     1,73
+                         SİGORTA                           TRAGUSGR91O3
+                             A.Ş.
+YKBNK              TL      YAPI VE                                                              1.260.000,00     35,894335 09/11/26                              80100511                 32,740000      41.252.400,00      5,13       4,36     3,84
+                            KREDİ
+                                                           TRAYKBNK91N6
+                         BANKASI
+                             A.Ş.
+ GRUP TOPLAMI                                                                                40.706.140,00                                                                                             762.799.192,00      94,94      80,69    70,97
+Hisse Yabancı
+ASTS US EQUITY    USD       AST                                                                     1.400,00     82,540000 22/06/26                                                       27,231100       1.933.606,89      0,24       0,21     0,18
+                        SPACEMO                            US00217D1000
+                          BILE INC
+AVAV US EQUITY    USD   AEROVIRO                                                                     775,00     192,999226 18/08/26                                                       96,033100       3.774.831,88      0,47       0,40     0,35
+                                                           US0080731088
+                        NMENT INC
+KTOS US EQUITY    USD     KRATOS                                                                    2.300,00     64,000000 18/08/26                                                       30,353600       3.540.894,65      0,44       0,37     0,33
+                         DEFENSE
+                                                           US50077B2079
+                              &
+                        SECURITY
+NMTRQ US EQUITY   USD   9 METERS                                                                     500,00       0,272000 19/10/22                                                        0,000100               2,54      0,00       0,00     0,00
+                        BIOPHARM                           US6544052086
+                           A INC.
+ONDS US EQUITY    USD   ONDAS INC                          US68236H2040                           16.000,00       8,999977 18/08/26                                                        4,139400       3.359.172,77      0,42       0,36     0,31
+OUST US EQUITY    USD     OUSTER                                                                  10.000,00      34,427202 29/07/26                                                       29,111900      14.765.410,12      1,84       1,56     1,37
+                                                           US68989M2026
+                             INC
+PL US EQUITY      USD   Planet Labs                                                                 4.200,00     29,110476 17/06/26                                                       11,327400       2.412.984,27      0,30       0,25     0,22
+                                                           US72703X1063
+                            PBC
+RKLB US EQUITY    USD     ROCKET                                                                    3.600,00     78,616611 29/07/26                                                       51,678700       9.436.024,17      1,17       1,00     0,88
+                                                           US7731211089
+                        LAB CORP
+VOYG US EQUITY    USD    VOYAGER                                                                    1.500,00     39,380647 05/08/26                                                       19,497000       1.483.317,14      0,18       0,16     0,14
+                        TECHNOLO                           US92892B1035
+                         GIES INC
+ GRUP TOPLAMI                                                                                    40.275,00                                                                                              40.706.244,43       5,06       4,31     3,78
+GRUP TOPLAMI                                                                                40.746.415,00                                                                                             803.505.436,43 100,00 85,00 74,75
+BORÇLANMA SENETLERİ
+Devlet Tahvili
+TRT051033T12       TL     HAZİNE       05/10/33    2500    TRT051033T12     0,00    2            200.000,00      96,652300 07/01/26 37,929370                    80842776                 81,304599         162.609,20      1,53       0,02     0,02
+ GRUP TOPLAMI                                                                                   200.000,00                                                                                                162.609,20        1,53       0,02     0,02
+                                                                                            TCD-TACİRLER PORTFÖY DEĞIŞKEN Y.F.
+                                                                                                        Kasım-2026
+                                                  VADEYE                   NOMİNAL FAİZ                                      SATIN         İÇ                        BORSA                                                                   TOPLAM TOPLAM
+                      DÖVİZ İHRAÇCI    VADE                                                                     BİRİM ALIŞ                          REPO TEMİNAT               NET DÖNÜŞ       GÜNLÜK BR                           GRUP
+  MENKUL KIYMET                                    KALAN     ISIN KODU       FAİZ ÖDEME     NOMİNAL DEĞER                     ALIŞ      İSKONTO                     SÖZLEŞM                                    TOPLAM DEĞER                    (FPD  (FTD
+                      CİNSİ KURUM      TARİHİ                                                                     FİYATI                               TUTARI                    TUTARI          DEĞER                              (%)
+                                                    GÜN                     ORANI  SAYISI                                    TARİHİ     ORANI (%)                     E NO                                                                    GÖRE) GÖRE)
+
+Eurobond Türk
+XS2861686041          USD     EREĞLİ 23/07/29      965                        8,65   2            200.000,00      99,052000 24/12/24    8,387028                                                 103,035036        10.451.770,98    98,47       1,11    0,97
+                             DEMİR VE
+                               ÇELİK                        XS2861686041
+                            FABRİKALA
+                              RI T.A.Ş
+ GRUP TOPLAMI                                                                                    200.000,00                                                                                                      10.451.770,98      98,47       1,11    0,97
+Özel Sektör
+TRFANLZ31917           TL    ANALIZ 15/03/29       835                      120,00   12           110.000,00       0,000000 20/12/19    0,951493                                                 100,000000          110.000,00      1,04       0,01    0,01
+                            FACTORIN                       TRFANLZ31917
+                                G
+TRFANLZ31917           TL    ANALIZ 15/03/29       835                      120,00   12                            0,000000 20/12/19                                                             100,000000          -110.000,00     -1,04     -0,01    -0,01
+                            FACTORIN
+                             G (Değer
+                                                           TRFANLZ31917
+                            Düşüklüğü
+                             Karşılığı-
+                            %100 Oran)
+ GRUP TOPLAMI                                                                                    110.000,00                                                                                                                0,00      0,00       0,00    0,00
+GRUP TOPLAMI                                                                                    620.000,00                                                                                                      10.614.380,18 100,00           1,13    0,99
+T.REPO
+TRT210235T10           TL    HAZİNE    01/12/26     0      TRT210235T10     38,99    1          28.000.000,00     38,990000 30/11/26                 4.677.255,00   82279563   28.029.910,14      38,990000        28.029.910,14   100,00       2,97    2,61
+ GRUP TOPLAMI                                                                                 28.000.000,00                                                                                                      28.029.910,14     100,00       2,97    2,61
+GRUP TOPLAMI                                                                                 28.000.000,00                                                                                                      28.029.910,14 100,00           2,97    2,61
+MEVDUAT
+T.IŞ BANKASI A.S.      TL              01/12/26     0                       33,00                 200.000,00                 30/11/26                                           200.180,82        33,000000          200.180,82    100,00       0,02    0,02
+ GRUP TOPLAMI                                                                                    200.000,00                                                                                                         200.180,82     100,00       0,02    0,02
+GRUP TOPLAMI                                                                                    200.000,00                                                                                                         200.180,82 100,00           0,02    0,02
+TPP
+TPP                                    01/12/26     0                       39,55                 550.595,96      39,550000 30/11/26                                 324143     550.595,96        39,550000          550.595,96    100,00       0,06    0,05
+ GRUP TOPLAMI                                                                                    550.595,96                                                                                                         550.595,96     100,00       0,06    0,05
+GRUP TOPLAMI                                                                                    550.595,96                                                                                                         550.595,96 100,00           0,06    0,05
+TÜREV
+Futures
+Uzun
+F_XU0301226            TL                                   F_XU0301226                               500,00 14.192,000000 30/11/26                                 80170126                   14.145,000000       70.725.000,00     0,00       0,00    0,00
+ GRUP TOPLAMI                                                                                        500,00                                                                                                      70.725.000,00       0,00       0,00    0,00
+GRUP TOPLAMI                                                                                         500,00                                                                                                     70.725.000,00       0,00       0,00    0,00
+VIOP Nakit Teminatı
+
+VIOP Nakit Teminatı                                                                             16.139.169,78                                                                                                      16.139.169,78   100,00       1,71
+ GRUP TOPLAMI                                                                                 16.139.169,78                                                                                                      16.139.169,78     100,00       1,71
+GRUP TOPLAMI                                                                                 16.139.169,78                                                                                                      16.139.169,78 100,00           1,71
+DİĞER
+Borsa Y.Fonu Türk
+ZPLIB                  TL    ZİRAAT                                                               104.000,00     207,150000 09/11/26                                80100103                     176,800000        18.387.200,00    21,39       1,95    1,71
+                            PORTFÖY
+                                                           TRYZIPO00113
+                            YÖNETİMİ
+                               A.Ş.
+ GRUP TOPLAMI                                                                                    104.000,00                                                                                                      18.387.200,00      21,39       1,95    1,71
+Borsa Y.Fonu Yabancı
+KWEB US EQUITY        USD KRANESHA                                                                   8.600,00     36,046965 28/01/26                                                              22,027500         9.608.124,56    11,18       1,02    0,89
+                           RES CSI
+                                                            US5007673065
+                            CHINA
+                           INTERN
+ GRUP TOPLAMI                                                                                       8.600,00                                                                                                      9.608.124,56      11,18       1,02    0,89
+Y.Fonu Türk
+TCB                    TL   TACİRLER                                                             3.987.701,00      0,250771 26/10/26                                                               0,254149         1.013.470,22     1,18       0,11    0,09
+                            PORTFÖY
+                                                           TRYTCMD000010
+                            YÖNETİMİ
+                              A.Ş.
+TPF                    TL   TACİRLER                                                             3.569.183,00      5,073345 25/09/26                                                              11,586629        41.354.799,25    48,11       4,38    3,85
+                            PORTFÖY
+                                                           TRYTACP00019
+                            YÖNETİMİ
+                              A.Ş.
+ GRUP TOPLAMI                                                                                  7.556.884,00                                                                                                      42.368.269,47      49,29       4,49    3,94
+Y.Fonu Yabancı
+TCC-U                 USD   TACİRLER                                                           200.000.000,00      0,001555 30/05/25                                                               0,001537        15.591.174,30    18,14       1,65    1,45
+                            PORTFÖY
+                                                           TRYTCMD00028
+                            YÖNETİMİ
+                              A.Ş.
+ GRUP TOPLAMI                                                                                200.000.000,00                                                                                                      15.591.174,30      18,14       1,65    1,45
+Döviz
+USD                   USD      FED                              USD                              2.564.336,98     48,422491 30/11/26                                                              50,719500       130.061.889,46     0,00       0,00   12,10
+ GRUP TOPLAMI                                                                                  2.564.336,98                                                                                                     130.061.889,46       0,00       0,00   12,10
+GRUP TOPLAMI                                                                                210.233.820,98                                                                                                     216.016.657,79 100,00           9,11 20,09
+FON PORTFÖY DEĞERİ                                                                                                                                                                                             944.994.441,64                100,00
+
+IV-FON TOPLAM DEĞERİ TABLOSU
+AÇIKLAMA                                                              TUTAR                                     ORAN%
+                                                                         TCD-TACİRLER PORTFÖY DEĞIŞKEN Y.F.
+                                                                                     Kasım-2026
+IV-FON TOPLAM DEĞERİ TABLOSU
+AÇIKLAMA                                         TUTAR                                ORAN%
+
+
+
+A-)FON PORTFÖY DEĞERİ                             944.994.441,64                              87,91 %
+
+B-)HAZIR DEĞERLER                                 130.074.110,82                              12,10 %
+
+C-)ALACAKLAR                                        7.673.587,89                               0,71 %
+
+D-)DİĞER VARLIKLAR                                            0,00                             0,00 %
+
+E-)BORÇLAR                                         -7.763.715,20                              -0,72 %
+
+F-)İHTİYAT                                                    0,00                             0,00 %
+
+G-)VERGİ                                                      0,00                             0,00 %
+FON TOPLAM DEĞERİ                               1.074.978.425,15                          100,00 %
+
+
+V-AY İÇİNDE YAPILAN GİDERLER
+AÇIKLAMA                                              TUTAR                              ORAN%
+
+
+Fon Yönetim Ücreti                                       2.682.058,04                           0,2495 %
+
+Mevzuat Gereği Yapılması Zorunlu Tescil                       5.321,21                          0,0005 %
+ve İlan Giderleri
+Kayda Alma Ücreti                                          18.145,74                            0,0017 %
+
+Portföydeki Varlıkların Saklanması                        111.250,45                            0,0103 %
+Hizmetleri İçin Ödenen Ücretler
+Portföye Alımlarda ve portföyden                           79.980,26                            0,0074 %
+Satımlarda Ödenen Komisyonlar
+Fonun Mükellefi Olduğu Vergi Ödemeleri                        1.876,20                          0,0002 %
+
+Bağımsız Denetim Kuruluşlarına Ödenen                      42.920,00                            0,0040 %
+Denetim Ücreti
+Varlıkların Nakde Çevrilmesi ve                               2.152,50                          0,0002 %
+Transferinde Ödenen Ücretler
+SMMM ve Noter Hizmet Giderleri                                8.561,16                          0,0008 %
+
+                                                         2.952.265,56                           0,2746 %
+
+VI-A-GEÇEN AY İÇİNDE RÜÇHAN HAKKI KULLANIMI,BEDELSİZ HİSSE SENEDİ ALIMI, TEMMETTÜ VE ANAPARA TAHSİLATINA İLİŞKİN AÇIKLAMALAR
+Sirketin Unvani                  İşlem Tipi     BDL-BDZ Tarihi       Nominal Değeri             TUTAR
+
+ASELS                           Temmettü           26/11/26                 114.605,24              114.605,24
+
+B-Geçen Ay İçinde Yatırım Fonlarına İlişkin Mevzuatta Meydana Gelen Değişme ve Hukuki İhtilaflarla İlgili Açıklamalar
+

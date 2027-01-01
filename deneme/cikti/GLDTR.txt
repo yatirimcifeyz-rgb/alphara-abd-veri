@@ -1,0 +1,126 @@
+                                                                         FGA-QNB PORTFÖY ALTIN KATILIM BORSA YATIRIM FONU
+                                                                                           Kasım-2026
+I-FONU TANITICI BİLGİLER
+
+A-)Fonun Adı                                                               :    FGA-QNB PORTFÖY ALTIN KATILIM BORSA YATIRIM FONU
+B-)Kurucunun Ünvanı                                                        :    QNB PORTFÖY YÖNETİMİ A.Ş.
+C-)Yöneticinin Ünvanı                                                      :    QNB PORTFÖY YÖNETİMİ A.Ş.
+D-)Toplam Değer/Net Varlık Değeri                                          :    21.306.277.677,15
+E-) Katılma Payı Sayısı                                                    :    42.850.000,000
+F-)Fonun Kuruluş Tarihi                                                    :    20 Temmuz 2022
+G-)Fonun Süresi                                                            :    Süresizdir.
+
+II-FONUN PERFORMANSINA İLİŞKİN BİLGİLER
+A-)Haftalık Pay Fiyatı (TL)                                                :    497,229351
+B-)Önceki Hafta Pay Fiyatı (TL)                                            :    525,082552
+C-)Haftalik Pay Fiyatı Artış Oranı (TL)                                    :    -5,30
+D-)Yılbaşına Göre Fiyat Artış Oranı                                        :    -1,05
+E-)Yıllık Pay Fiyatı Artış Oranı                                           :
+F-)Haftalık Ortalama Portföydeki Menkul Kıymetler Yüzdesi
+     a-)Hisse Senedi                                                       :    0,00
+     b-)Hazine Bonosu                                                      :    0,00
+     c-)Devlet Tahvili                                                     :    0,00
+     d-)Özel Sektör Tahvili                                                :    0,00
+     e-)Kira Sertifikaları                                                 :    0,00
+     f-)Finansman Bonusu                                                   :    0,00
+     g-)TPP-TPP Borçlanma                                                  :    0,00
+     g2-)BPP-BPP Borçlanma                                                 :    0,00
+     h-)Opsiyon                                                            :    0,00
+     i-) Varant                                                            :    0,00
+     j-)Değerli Maden                                                      :    100,00
+     k-)Mevduat                                                            :    0,00
+     l-) Katilim Hesabı                                                    :    0,00
+     m-)Diğer                                                              :    0,00
+     n-)Teminat                                                            :    0,00
+     o-)Yatırım Fonu                                                       :    0,00
+     p-)Borsa Yatırım Fonu                                                 :    0,00
+     r-)Repo-Trepo                                                         :    0,00
+     s-)Taahhütlü Alış-Satış İşlemleri                                     :    0,00
+     t-) Vaad Sözleşmesi İşlemleri                                         :    0.00
+G-)Haftalık Ortalama Portföy Devir Hızı (TL)
+     a-)Hisse Senedi                                                       :    0,00
+     b-)Hazine Bonosu                                                      :    0,00
+     c-)Devlet Tahvili                                                     :    0,00
+     d-)Opsiyon                                                            :    0,00
+     e-)Varant                                                             :    0,00
+     f-)Diğer                                                              :    0,00
+H-)Portföyün Ortalama Vadesi                                               :
+L-)Aylık Takip Hatası                                                      :    0.01100000%
+M-)Aylık Takip Hatası Yıllıklandırılmış                                    :    0.17100000%
+N-)Aylık Takip Farkı                                                       :    -0.73000000%
+O-)Geçen Ayki Takip Hatası                                                 :    0.00800000%
+P-)Geçen Ayki Takip Hatası Yıllıklandırılmış                               :    0.13300000%
+R-)Geçen Ayki Takip Farkı                                                  :    -0.94000000%
+I-)Katılma Payı İhraçlarından Kaynaklanan Nakit Girişleri (TL)             :    0,00
+İ-)Katılma Payı İadelerinden Kaynaklanan Nakit Çıkışları (TL)              :    0,00
+III-FON PORTFÖY DEĞERİ TABLOSU
+
+
+
+                                               VADEYE               NOMİNAL FAİZ                                       SATIN         İÇ                       BORSA                                                            TOPLAM TOPLAM
+                   DÖVİZ İHRAÇCI      VADE                                                               BİRİM ALIŞ                           REPO TEMİNAT             NET DÖNÜŞ   GÜNLÜK BR                          GRUP
+ MENKUL KIYMET                                  KALAN   ISIN KODU     FAİZ ÖDEME     NOMİNAL DEĞER                      ALIŞ      İSKONTO                    SÖZLEŞM                              TOPLAM DEĞER                   (FPD  (FTD
+                   CİNSİ KURUM        TARİHİ                                                               FİYATI                                TUTARI                  TUTARI      DEĞER                             (%)
+                                                 GÜN                 ORANI  SAYISI                                     TARİHİ     ORANI (%)                    E NO                                                             GÖRE) GÖRE)
+
+DİĞER
+D.Maden
+XGOLDTL                TL                               XGOLDTL                                3.556,55 2.766.150,1317 23/10/26                                                    5.918.004,7900 21.047.679.935,87   100,00    100,00   98,79
+                                                                                                                    46                                                                         00
+ GRUP TOPLAMI                                                                                 3.556,55                                                                                          21.047.679.935,87     100,00 100,00      98,79
+GRUP TOPLAMI                                                                                  3.556,55                                                                                       21.047.679.935,87 100,00 100,00 98,79
+FON PORTFÖY DEĞERİ                                                                                                                                                                           21.047.679.935,87                 100,00
+
+IV-FON TOPLAM DEĞERİ TABLOSU
+AÇIKLAMA                                                      TUTAR                                      ORAN%
+                                                            FGA-QNB PORTFÖY ALTIN KATILIM BORSA YATIRIM FONU
+                                                                              Kasım-2026
+IV-FON TOPLAM DEĞERİ TABLOSU
+AÇIKLAMA                                          TUTAR                                 ORAN%
+
+
+
+A-)FON PORTFÖY DEĞERİ                           21.047.679.935,87                               98,79 %
+
+B-)HAZIR DEĞERLER                                  269.930.203,00                                1,27 %
+
+C-)ALACAKLAR                                                 0,00                                0,00 %
+
+D-)DİĞER VARLIKLAR                                           0,00                                0,00 %
+
+E-)BORÇLAR                                         -11.332.461,72                               -0,05 %
+
+F-)İHTİYAT                                                    0,00                               0,00 %
+
+G-)VERGİ                                                      0,00                               0,00 %
+FON TOPLAM DEĞERİ                               21.306.277.677,15                          100,00 %
+
+
+V-HAFTA İÇİNDE YAPILAN GİDERLER
+AÇIKLAMA                                              TUTAR                               ORAN%
+
+
+Portföye Alımlarda ve portföyden                                    0,00                          0,0000 %
+Satımlarda Ödenen Komisyonlar
+Fon Yönetim Ücreti                                        8.064.712,16                            0,0379 %
+
+Mevzuat Gereği Yapılması Zorunlu Tescil                       3.915,00                            0,0000 %
+ve İlan Giderleri
+Kayda Alma Ücreti                                          357.862,56                             0,0017 %
+
+Portföydeki Varlıkların Saklanması                        3.838.491,96                            0,0180 %
+Hizmetleri İçin Ödenen Ücretler
+Fonun Mükellefi Olduğu Vergi Ödemeleri                        1.876,20                            0,0000 %
+
+Bağımsız Denetim Kuruluşlarına Ödenen                       17.883,43                             0,0001 %
+Denetim Ücreti
+Diğer Harcamalar                                              1.566,00                            0,0000 %
+
+                                                        12.286.307,31                             0,0577 %
+
+VI-A-GEÇEN HAFTA İÇİNDE RÜÇHAN HAKKI KULLANIMI,BEDELSİZ HİSSE SENEDİ ALIMI, TEMMETTÜ VE ANAPARA TAHSİLATINA İLİŞKİN AÇIKLAMALAR
+Sirketin Unvani                    İşlem Tipi    BDL-BDZ Tarihi        Nominal Değeri             TUTAR
+
+
+B-Geçen Hafta İçinde Yatırım Fonlarına İlişkin Mevzuatta Meydana Gelen Değişme ve Hukuki İhtilaflarla İlgili Açıklamalar
+

@@ -1,0 +1,930 @@
+                                          YAPI KREDİ PORTFÖY YÖNETİMİ A.Ş.
+      (YAY) YAPI KREDI PORTFOY YABANCI TEKNOLOJI SEKTORU HISSE SENEDI FONU
+                               01.11.2026 - 30.11.2026 PORTFÖY DAĞILIM RAPORUDUR.
+
+
+
+I- FONU TANITICI BİLGİLER
+ A. FONUN ADI                         :        (YAY) YAPI KREDI PORTFOY YABANCI TEKNOLOJI SEKTORU HISSE SENEDI FONU
+
+ B. KURUCUNUN UNVANI                  :        YAPI KREDİ PORTFÖY YÖNETİMİ A.Ş.
+
+ C. YÖNETİCİNİN UNVANI                :        YAPI KREDİ PORTFÖY YÖNETİMİ A.Ş.
+
+ Ç. TOPLAM DEĞER/NET              :              9,981,531,831.36
+VARLIK DEĞERİ
+
+ D. KATILMA PAYI SAYISI           :                 6,474,674.00
+
+ E. FONUN KURULUŞ TARİHİ          :                   24.05.1990
+
+ F. FONUN SÜRESİ                  :                       Süresiz
+
+
+
+
+II- FONUN PERFORMANSINA                                       TL
+İLİŞKİN BİLGİLER
+
+
+
+ A. DÖNEM SONU KATILMA            :                 1541.626935
+PAYI FİYATI
+
+ B. ÖNCEKİ DÖNEM                  :                 1748.859944
+KATILMA PAYI FİYATI
+
+ C. DÖNEMSEL KATILMA              :                      -11.85%
+PAYI FİYATI ARTIŞ ORANI
+
+ Ç. YILBAŞINA GÖRE FİYAT          :                      19.34%
+ARTIŞ ORANI
+
+ D. YILLIK KATILMA PAYI           :                      24.32%
+FİYATI ARTIŞ ORANI
+
+ E. DÖNEMSEL ORTALAMA
+PORTFÖYDEKİ
+
+ MENKUL KIYMETLER                 :
+YÜZDESİ
+
+ Yabancı Hisse Senetleri                                 96.19%
+
+ Vadeli Mevduat/Yabancı Para                               1.05%
+
+ Yatırım Fonu Katılma Payı                                 2.61%
+
+ Borsa Yatırım Fonu /ETF                                   0.15%
+
+ F. DÖNEMSEL ORTALAMA             :                        8.20%
+PORTFÖY DEVİR HIZI
+
+ G. PORTFÖYÜN ORTALAMA            :                         0.86
+VADESİ (GÜN)
+
+ Ğ. KATILMA PAYI                  :               777,477,849.49
+İHRAÇLARINDAN
+KAYNAKLANAN NAKİT
+GİRİŞLERİ
+
+ H. KATILMA PAYI                  :               402,674,594.83
+İADELERİNDEN
+KAYNAKLANAN NAKİT
+ÇIKIŞLARI
+
+
+
+
+III- FON PORTFÖY DEĞERİ           :
+TABLOSU
+
+                                                       Isin Kodu                   Vade                       İhraçcı   Nominal Değeri     Rayiç Değeri                    %
+
+Ğ) YABANCI HİSSE                  :
+SENETLERİ
+
+AAPL.O                                            US0378331005                                            APPLE US           10,766.00   195,746,619.19                  1.96
+
+ADI                                               US0326541051                                     Analog Devices Inc        18,909.00   337,164,425.71                  3.38
+
+ALAB.O                                            US04626A1034                              ASTERA LABS, INC. CMN            31,640.00   344,908,927.62                  3.45
+
+
+04/12/2026 11:36:28                                                                                                                                       Sayfa 1 / 10
+AMD                            US0079031078         Advanced Micro Devices, Inc.          15,118.00    331,444,899.02                    3.32
+
+AMZN                           US0231351067                     Amazon.com, Inc.         34,891.00     454,048,994.16                    4.55
+
+ANT.O                          US03703U1079                       Anthropic, PBC         41,232.00     203,781,365.42                    2.04
+
+APP.O                         US03831W1080          APPLOVIN CORP-CLASS A                 11,806.00    240,161,470.80                    2.41
+
+ASML                           USN070592100                  ASML Holding N.V.             4,084.00    275,919,377.75                    2.76
+
+AVGO.O                         US11135F1012                     BROADCOM Ltd             20,546.00     336,051,918.58                    3.37
+
+GOOGL.O                        US02079K3059           GOOGLE-ALPHABET INC                39,071.00     555,537,026.94                    5.56
+
+LITE.OQ                        US55024U1097       LUMENTUM HOLDINGS INC                  12,516.00     342,126,391.54                    3.43
+
+LRCX                           US5128073062            Lam Research Corporation          32,536.00     325,541,808.68                    3.26
+
+META.O                        US30303M1027                    Meta Platforms Inc.        10,470.00     335,528,526.01                    3.36
+
+MPWR.O                         US6098391054       Monolithic Power Systems Inc. -          4,278.00    283,028,300.37                    2.83
+                                                                 Common Stock
+
+MRVL.O                         US5738741041                     MERVELL TECH             45,880.00     340,032,105.68                    3.41
+
+MSFT                           US5949181045                 Microsoft Corporation        22,667.00     567,816,533.92                    5.69
+
+MU                             US5951121038       MICRON TECHNOLOGY INC                  19,421.00     669,929,196.15                    6.71
+
+NVDA                           US67066G1040                  NVIDIA Corporation          65,025.00     490,064,987.19                    4.91
+
+PLTR.K                         US69608A1088             Palantir Technologies Inc.       38,155.00     335,740,220.83                    3.36
+
+SMSN.L                         US7960508882          Samsung Electronics Co.Ltd.           1,600.00    289,566,714.43                    2.90
+
+SNDK                           US80004C2008                  SanDisk Corporation        118,135.00     553,008,393.89                    5.54
+
+SPCX.O                         US84615Q1031       Space Exploration Technologies         47,694.00     320,442,189.37                    3.21
+                                                                           Corp
+
+STX.O                         IE00BKVD2N49                    Seagate Technology         14,858.00     411,382,700.92                    4.12
+
+TER.OQ                         US8807701029                     TERADYNE INC             28,630.00     334,207,910.94                    3.35
+
+TSM                            US8740391003                Taiwan Semiconductor          10,850.00     201,522,267.77                    2.02
+                                                           Manufacturing Co.Ltd.
+
+TXN.O                          US8825081040               TEXAS INSTRUMENT               20,646.00     300,084,197.33                    3.01
+
+WDC                            US9581021055                  Western Digital Corp        25,814.00     409,947,832.47                    4.11
+
+TOPLAM                                                                                  747,238.00    9,784,735,302.70                  97.99
+
+Ş) YATIRIM FONU KATILMA   :
+PAYI
+
+YHG                                              redi Portföy Yönetimi A.Ş. Frwrd      5,964,506.00     12,446,426.93                    0.12
+                                                 Birinci Girişim Sermayesi Yatırım
+                                                                             Fonu
+
+YIK                                               redi Portföy İkinci Para Piyasası    4,480,000.00      7,595,302.40                    0.08
+                                                                  Serbest (TL) Fon
+
+YLB                                               YAPI KREDI PORTFOY PARA             88,298,837.00    176,798,907.05                    1.77
+                                                            PIYASASI FONU
+
+YSH                                                    REDİ PORTFÖY BÜYÜK              5,000,000.00      4,221,190.00                    0.04
+                                                        ÖLÇEKLİ ŞİRKETLER
+                                                              DEĞİŞKEN FON
+
+TOPLAM                                                                                                 201,061,826.38                    2.01
+
+AF) SERTIFIKALAR          :
+
+
+TOPLAM
+
+
+
+
+IV- FON TOPLAM DEĞERİ     :
+TABLOSU
+
+
+
+ A. FON PORTFÖY DEĞERİ    :   9,985,797,129.08
+TABLOSU
+
+ B. HAZIR DEĞERLER (+)    :        476,720.66
+
+ C. ALACAKLAR (+)         :     73,904,876.63
+
+ D. DİĞER VARLIKLAR (+)   :              0.00
+
+ E. BORÇLAR (-)           :     78,646,895.01
+
+
+
+
+04/12/2026 11:36:28                                                                                                      Sayfa 2 / 10
+ FON TOPLAM DEĞERI               :                      9,981,531,831.36
+
+
+
+
+V- DÖNEM İÇİNDE YAPILAN          :
+GİDERLER
+
+Açıklama                                                          Tutarı
+
+37001       Fon Yönetim Ücreti                            26,882,641.27
+
+37002       Denetim Ücreti                                    14,085.88
+
+370034    Yabancı Menkul                                    4,588,457.13
+Komisyonu
+
+37005       Vergi, Resim ve                                 1,542,973.78
+Harçlar
+
+37006       Saklama Giderleri                                490,046.34
+
+37010       Kap Gideri                                          3,489.86
+
+37021       Ödenen SPK Kayda                                 167,812.95
+Alma Ücreti
+
+37028       Portföy Saklama                                   49,227.50
+Hizmeti
+
+37098       Küsürat farkları                                        0.21
+
+37099       Diğer Giderler                                      2,201.10
+
+Toplam                                                    33,740,936.02
+
+
+
+
+VI-A-GEÇEN DÖNEM İÇİNDE
+RÜÇHAN HAKKI
+
+KULLANIMI, BEDELSİZ
+HİSSE SENEDİ ALIMI,
+
+TEMETTÜ VE ANAPARA
+TAHSİLATINA
+
+İLİŞKİN AÇIKLAMALAR              :
+
+
+Açıklama                                                     Giriş Tarihi          Stok    Kazanılan Nominal
+
+B- GEÇEN DÖNEM İÇİNDE
+YATIRIM FONLARINA
+İLİŞKİN
+
+MEVZUATTA MEYDANA
+GELEN
+
+DEĞİŞME VE HUKUKİ
+İHTİLAFLARLA
+
+İLGİLİ AÇIKLAMALAR:              :
+
+
+
+
+VII- PORTFÖYDEN SATIŞLAR         :
+
+
+Menkul Kıymet Türü                                        İhraçcı Kurum     Satış Tarihi               Vade     Nominal    Satış Değeri
+
+Borsa Yatırım Fonu /ETF                  Direxion Daily MU Bull 2X ETF      04.11.2026            31.12.2050   53,308.00   1,128,530.36
+
+Borsa Yatırım Fonu /ETF               GraniteShares 2x Long NVDA Daily      05.11.2026            31.12.2050   77,400.00   1,933,833.27
+                                                                  ETF
+
+Borsa Yatırım Fonu /ETF              DireNxion Daily Semiconductors Bull    11.11.2026            31.12.2050   61,190.00   3,744,345.39
+                                                              3X Shares
+
+Döviz                                                              USD      03.11.2026            31.12.2050        0.00   3,400,000.00
+
+Döviz                                                              USD      11.11.2026            31.12.2050        0.00   1,200,000.00
+
+Döviz                                                              USD      17.11.2026            31.12.2050        0.00   3,100,000.00
+
+Döviz                                                              USD      24.11.2026            31.12.2050        0.00   4,000,000.00
+
+Döviz                                                              USD      25.11.2026            31.12.2050        0.00   4,450,000.00
+
+Döviz                                                              USD      26.11.2026            31.12.2050        0.00   2,000,000.00
+
+Döviz                                                              USD      27.11.2026            31.12.2050        0.00   3,500,000.00
+
+Yabancı Hisse                             MICRON TECHNOLOGY INC             02.11.2026            31.12.2050      12.00      10,529.52
+
+Yabancı Hisse                             MICRON TECHNOLOGY INC             02.11.2026            31.12.2050    1,550.00   1,364,258.85
+
+Yabancı Hisse                                       SanDisk Corporation     02.11.2026            31.12.2050    1,361.00   1,534,582.62
+
+
+
+
+04/12/2026 11:36:28                                                                                                                       Sayfa 3 / 10
+Yabancı Hisse                        SanDisk Corporation     02.11.2026   31.12.2050     500.00     581,712.65
+
+Yabancı Hisse                        SanDisk Corporation     02.11.2026   31.12.2050     530.00     619,046.68
+
+Yabancı Hisse                         Seagate Technology     02.11.2026   31.12.2050    2,116.00   1,305,839.89
+
+Yabancı Hisse                         Seagate Technology     02.11.2026   31.12.2050    2,185.00   1,431,068.59
+
+Yabancı Hisse                         Seagate Technology     02.11.2026   31.12.2050     895.00     587,120.90
+
+Yabancı Hisse                        Western Digital Corp    02.11.2026   31.12.2050    4,358.00   1,555,825.18
+
+Yabancı Hisse                        Western Digital Corp    02.11.2026   31.12.2050    1,575.00    585,900.00
+
+Yabancı Hisse                        Western Digital Corp    02.11.2026   31.12.2050     955.00     356,215.00
+
+Yabancı Hisse                                 APPLE US       03.11.2026   31.12.2050    2,978.00    979,015.42
+
+Yabancı Hisse                          BROADCOM Ltd          03.11.2026   31.12.2050    4,654.00   1,531,973.62
+
+Yabancı Hisse             Monolithic Power Systems Inc. -    03.11.2026   31.12.2050     796.00    1,022,312.87
+                                         Common Stock
+
+Yabancı Hisse                   Palantir Technologies Inc.   03.11.2026   31.12.2050    9,552.00   1,591,921.90
+
+Yabancı Hisse             Regeneron Pharmaceuticals, Inc.    03.11.2026   31.12.2050    2,215.00   2,117,109.67
+
+Yabancı Hisse                         Analog Devices Inc     04.11.2026   31.12.2050    1,938.00    801,347.77
+
+Yabancı Hisse                        ASML Holding N.V.       04.11.2026   31.12.2050     112.00     169,724.96
+
+Yabancı Hisse                   Lam Research Corporation     04.11.2026   31.12.2050     984.00     222,804.26
+
+Yabancı Hisse             Monolithic Power Systems Inc. -    04.11.2026   31.12.2050     155.00     200,884.70
+                                         Common Stock
+
+Yabancı Hisse              MICRON TECHNOLOGY INC             04.11.2026   31.12.2050     860.00     705,837.40
+
+Yabancı Hisse                   Palantir Technologies Inc.   04.11.2026   31.12.2050    1,149.00    192,769.39
+
+Yabancı Hisse             Regeneron Pharmaceuticals, Inc.    04.11.2026   31.12.2050     289.00     284,356.33
+
+Yabancı Hisse                        SanDisk Corporation     04.11.2026   31.12.2050     804.00     866,397.42
+
+Yabancı Hisse                         Seagate Technology     04.11.2026   31.12.2050     224.00     126,964.20
+
+Yabancı Hisse                     TEXAS INSTRUMENT           04.11.2026   31.12.2050    3,163.00    986,863.35
+
+Yabancı Hisse                        Western Digital Corp    04.11.2026   31.12.2050    1,221.00    409,584.23
+
+Yabancı Hisse               Advanced Micro Devices, Inc.     05.11.2026   31.12.2050    3,472.00   1,549,374.27
+
+Yabancı Hisse                          BROADCOM Ltd          05.11.2026   31.12.2050     186.00      57,998.52
+
+Yabancı Hisse                        NVIDIA Corporation      05.11.2026   31.12.2050   11,438.00   2,227,951.42
+
+Yabancı Hisse                   Palantir Technologies Inc.   05.11.2026   31.12.2050     813.00     132,787.00
+
+Yabancı Hisse                        SanDisk Corporation     05.11.2026   31.12.2050     422.00     398,543.63
+
+Yabancı Hisse                          TERADYNE INC          05.11.2026   31.12.2050     630.00     149,685.73
+
+Yabancı Hisse         Taiwan Semiconductor Manufacturing     05.11.2026   31.12.2050    5,479.00   2,074,062.45
+                                                 Co.Ltd.
+
+Yabancı Hisse                                 APPLE US       06.11.2026   31.12.2050    5,346.00   1,819,671.03
+
+Yabancı Hisse                          Amazon.com, Inc.      06.11.2026   31.12.2050    4,048.00   1,057,086.76
+
+Yabancı Hisse                APPLOVIN CORP-CLASS A           06.11.2026   31.12.2050    3,963.00   1,402,481.60
+
+Yabancı Hisse                                     INTEL      06.11.2026   31.12.2050   18,284.00   1,012,296.46
+
+Yabancı Hisse                       Microsoft Corporation    06.11.2026   31.12.2050    1,786.00    946,734.06
+
+Yabancı Hisse                 ASTERA LABS, INC. CMN          09.11.2026   31.12.2050     550.00     107,274.65
+
+Yabancı Hisse                        ASML Holding N.V.       09.11.2026   31.12.2050     153.00     225,069.22
+
+Yabancı Hisse                                     INTEL      09.11.2026   31.12.2050   19,340.00   1,079,786.64
+
+Yabancı Hisse              LUMENTUM HOLDINGS INC             09.11.2026   31.12.2050    2,137.00   1,131,488.33
+
+Yabancı Hisse             Monolithic Power Systems Inc. -    09.11.2026   31.12.2050     228.00     266,170.49
+                                         Common Stock
+
+Yabancı Hisse              MICRON TECHNOLOGY INC             09.11.2026   31.12.2050    1,663.00   1,139,172.06
+
+Yabancı Hisse                        NVIDIA Corporation      09.11.2026   31.12.2050    4,640.00    823,600.50
+
+
+
+
+04/12/2026 11:36:28                                                                                               Sayfa 4 / 10
+Yabancı Hisse                   Palantir Technologies Inc.   09.11.2026   31.12.2050    1,475.00    237,089.31
+
+Yabancı Hisse             Regeneron Pharmaceuticals, Inc.    09.11.2026   31.12.2050     156.00     142,138.17
+
+Yabancı Hisse                        SanDisk Corporation     09.11.2026   31.12.2050    1,205.00    988,753.72
+
+Yabancı Hisse         Space Exploration Technologies Corp    09.11.2026   31.12.2050   11,232.00   1,529,831.09
+
+Yabancı Hisse         Taiwan Semiconductor Manufacturing     09.11.2026   31.12.2050     684.00     259,654.66
+                                                 Co.Ltd.
+
+Yabancı Hisse                                 APPLE US       11.11.2026   31.12.2050    2,894.00   1,001,353.23
+
+Yabancı Hisse                         Analog Devices Inc     11.11.2026   31.12.2050     485.00     195,834.37
+
+Yabancı Hisse                 ASTERA LABS, INC. CMN          11.11.2026   31.12.2050    2,400.00    555,314.16
+
+Yabancı Hisse                          Amazon.com, Inc.      11.11.2026   31.12.2050    2,615.00    704,895.16
+
+Yabancı Hisse                          Amazon.com, Inc.      11.11.2026   31.12.2050    1,160.00    313,853.08
+
+Yabancı Hisse                APPLOVIN CORP-CLASS A           11.11.2026   31.12.2050    9,057.00   3,498,422.03
+
+Yabancı Hisse                        ASML Holding N.V.       11.11.2026   31.12.2050     557.00     873,913.51
+
+Yabancı Hisse                         Meta Platforms Inc.    11.11.2026   31.12.2050    1,200.00    771,781.88
+
+Yabancı Hisse             Monolithic Power Systems Inc. -    11.11.2026   31.12.2050     417.00     587,750.28
+                                         Common Stock
+
+Yabancı Hisse                   Palantir Technologies Inc.   11.11.2026   31.12.2050    4,500.00    786,996.88
+
+Yabancı Hisse             Regeneron Pharmaceuticals, Inc.    11.11.2026   31.12.2050    7,642.00   6,732,973.40
+
+Yabancı Hisse                           TERADYNE INC         11.11.2026   31.12.2050    1,318.00    345,854.80
+
+Yabancı Hisse             Monolithic Power Systems Inc. -    12.11.2026   31.12.2050     220.00     317,761.43
+                                         Common Stock
+
+Yabancı Hisse                       NEBIUS GROUP NV          12.11.2026   31.12.2050   16,150.00   2,091,778.59
+
+Yabancı Hisse                        NVIDIA Corporation      12.11.2026   31.12.2050    6,500.00   1,002,305.16
+
+Yabancı Hisse                        NVIDIA Corporation      12.11.2026   31.12.2050    5,600.00    865,572.13
+
+Yabancı Hisse               Advanced Micro Devices, Inc.     13.11.2026   31.12.2050    1,000.00    557,830.00
+
+Yabancı Hisse               Advanced Micro Devices, Inc.     13.11.2026   31.12.2050     826.00     470,844.78
+
+Yabancı Hisse                          BROADCOM Ltd          13.11.2026   31.12.2050    1,692.00    605,033.82
+
+Yabancı Hisse                 GOOGLE-ALPHABET INC            13.11.2026   31.12.2050      90.00      27,418.05
+
+Yabancı Hisse              LUMENTUM HOLDINGS INC             13.11.2026   31.12.2050     313.00     194,326.05
+
+Yabancı Hisse                   Lam Research Corporation     13.11.2026   31.12.2050     775.00     179,761.25
+
+Yabancı Hisse                          MERVELL TECH          13.11.2026   31.12.2050    1,214.00    198,142.40
+
+Yabancı Hisse              MICRON TECHNOLOGY INC             13.11.2026   31.12.2050     820.00     644,880.80
+
+Yabancı Hisse                        NVIDIA Corporation      13.11.2026   31.12.2050    8,190.00   1,389,930.63
+
+Yabancı Hisse                        SanDisk Corporation     13.11.2026   31.12.2050     310.00     280,567.05
+
+Yabancı Hisse                           TERADYNE INC         13.11.2026   31.12.2050    1,083.00    283,516.95
+
+Yabancı Hisse                     TEXAS INSTRUMENT           13.11.2026   31.12.2050    3,516.00   1,087,968.54
+
+Yabancı Hisse               Advanced Micro Devices, Inc.     16.11.2026   31.12.2050     800.00     402,890.31
+
+Yabancı Hisse              MICRON TECHNOLOGY INC             16.11.2026   31.12.2050    1,415.00   1,031,565.32
+
+Yabancı Hisse                        NVIDIA Corporation      16.11.2026   31.12.2050    1,273.00    198,337.03
+
+Yabancı Hisse                        SanDisk Corporation     16.11.2026   31.12.2050     465.00     381,478.33
+
+Yabancı Hisse                         Seagate Technology     16.11.2026   31.12.2050    1,880.00    932,480.00
+
+Yabancı Hisse                        Western Digital Corp    16.11.2026   31.12.2050    2,515.00    697,259.25
+
+Yabancı Hisse                                     INTEL      18.11.2026   31.12.2050   54,388.00   2,939,638.77
+
+Yabancı Hisse              MICRON TECHNOLOGY INC             18.11.2026   31.12.2050    1,124.00    800,393.54
+
+Yabancı Hisse                        SanDisk Corporation     18.11.2026   31.12.2050     146.00     116,362.77
+
+Yabancı Hisse                         Seagate Technology     18.11.2026   31.12.2050     831.00     417,170.31
+
+Yabancı Hisse                        Western Digital Corp    18.11.2026   31.12.2050    1,636.00    461,810.08
+
+
+04/12/2026 11:36:28                                                                                               Sayfa 5 / 10
+Yabancı Hisse             Monolithic Power Systems Inc. -    20.11.2026   31.12.2050     350.00     476,085.65
+                                         Common Stock
+
+Yabancı Hisse          Take-Two Interactive Software, Inc.   20.11.2026   31.12.2050    4,850.00   1,013,214.80
+
+Yabancı Hisse          Take-Two Interactive Software, Inc.   20.11.2026   31.12.2050   10,400.00   2,193,723.82
+
+Yabancı Hisse                                 APPLE US       23.11.2026   31.12.2050     711.00     247,728.81
+
+Yabancı Hisse                         Analog Devices Inc     23.11.2026   31.12.2050    1,075.00    399,821.31
+
+Yabancı Hisse                         Analog Devices Inc     23.11.2026   31.12.2050    2,840.00   1,071,676.27
+
+Yabancı Hisse                 ASTERA LABS, INC. CMN          23.11.2026   31.12.2050    1,016.00    203,479.40
+
+Yabancı Hisse                 ASTERA LABS, INC. CMN          23.11.2026   31.12.2050    2,220.00    477,773.33
+
+Yabancı Hisse               Advanced Micro Devices, Inc.     23.11.2026   31.12.2050    2,626.00   1,200,187.04
+
+Yabancı Hisse                           Amazon.com, Inc.     23.11.2026   31.12.2050    1,357.00    347,435.25
+
+Yabancı Hisse                        ASML Holding N.V.       23.11.2026   31.12.2050     210.00     289,816.34
+
+Yabancı Hisse                           BROADCOM Ltd         23.11.2026   31.12.2050    9,458.00   2,996,070.52
+
+Yabancı Hisse                           BROADCOM Ltd         23.11.2026   31.12.2050     628.00     210,675.16
+
+Yabancı Hisse                 GOOGLE-ALPHABET INC            23.11.2026   31.12.2050    1,569.00    426,773.96
+
+Yabancı Hisse             LUMENTUM HOLDINGS INC              23.11.2026   31.12.2050    1,000.00    544,560.00
+
+Yabancı Hisse                         Meta Platforms Inc.    23.11.2026   31.12.2050    1,485.00    857,655.66
+
+Yabancı Hisse                         Meta Platforms Inc.    23.11.2026   31.12.2050    1,618.00    956,670.86
+
+Yabancı Hisse             Monolithic Power Systems Inc. -    23.11.2026   31.12.2050     540.00     704,270.05
+                                         Common Stock
+
+Yabancı Hisse                          MERVELL TECH          23.11.2026   31.12.2050    1,163.00    152,620.49
+
+Yabancı Hisse                          MERVELL TECH          23.11.2026   31.12.2050    4,029.00    582,591.93
+
+Yabancı Hisse             MICRON TECHNOLOGY INC              23.11.2026   31.12.2050     800.00     517,761.28
+
+Yabancı Hisse             MICRON TECHNOLOGY INC              23.11.2026   31.12.2050    3,059.00   2,006,887.54
+
+Yabancı Hisse                        NVIDIA Corporation      23.11.2026   31.12.2050   15,583.00   2,213,643.07
+
+Yabancı Hisse                   Palantir Technologies Inc.   23.11.2026   31.12.2050    1,079.00    171,369.14
+
+Yabancı Hisse         Space Exploration Technologies Corp    23.11.2026   31.12.2050    6,452.00    843,276.40
+
+Yabancı Hisse         Space Exploration Technologies Corp    23.11.2026   31.12.2050    2,858.00    403,012.58
+
+Yabancı Hisse                         Seagate Technology     23.11.2026   31.12.2050    2,308.00   1,139,690.40
+
+Yabancı Hisse                           TERADYNE INC         23.11.2026   31.12.2050    2,795.00    667,212.37
+
+Yabancı Hisse                        Western Digital Corp    23.11.2026   31.12.2050    4,508.00   1,266,695.71
+
+Yabancı Hisse               Advanced Micro Devices, Inc.     24.11.2026   31.12.2050    3,450.00   1,401,342.05
+
+Yabancı Hisse                             Anthropic, PBC     24.11.2026   31.12.2050    9,570.00    785,470.19
+
+Yabancı Hisse             MICRON TECHNOLOGY INC              24.11.2026   31.12.2050    3,390.00   2,268,035.77
+
+Yabancı Hisse                        NVIDIA Corporation      24.11.2026   31.12.2050   12,700.00   1,995,505.28
+
+Yabancı Hisse                         Seagate Technology     24.11.2026   31.12.2050    1,340.00    654,134.40
+
+Yabancı Hisse                        Western Digital Corp    24.11.2026   31.12.2050    3,000.00    843,254.10
+
+Yabancı Hisse                             Anthropic, PBC     25.11.2026   31.12.2050   12,465.00    982,668.30
+
+Yabancı Hisse                 GOOGLE-ALPHABET INC            25.11.2026   31.12.2050    2,760.00    728,935.87
+
+Yabancı Hisse             MICRON TECHNOLOGY INC              25.11.2026   31.12.2050    1,180.00    678,433.45
+
+Yabancı Hisse             MICRON TECHNOLOGY INC              25.11.2026   31.12.2050     650.00     390,000.00
+
+Yabancı Hisse                        NVIDIA Corporation      25.11.2026   31.12.2050    5,440.00    773,187.20
+
+Yabancı Hisse                        NVIDIA Corporation      25.11.2026   31.12.2050    4,870.00    723,935.24
+
+Yabancı Hisse                        SanDisk Corporation     25.11.2026   31.12.2050   10,150.00    750,598.59
+
+Yabancı Hisse               Advanced Micro Devices, Inc.     27.11.2026   31.12.2050     960.00     409,223.79
+
+Yabancı Hisse                           BROADCOM Ltd         27.11.2026   31.12.2050    3,488.00   1,089,584.46
+
+
+04/12/2026 11:36:28                                                                                               Sayfa 6 / 10
+Yabancı Hisse                                Palantir Technologies Inc.   27.11.2026     31.12.2050         4,490.00      758,363.96
+
+Yabancı Hisse                                      Meta Platforms Inc.    30.11.2026     31.12.2050         1,925.00     1,214,756.81
+
+Yabancı Hisse                                    NVIDIA Corporation       30.11.2026     31.12.2050         1,650.00      242,372.63
+
+Yatırım Fonu Katılma Payı              YAPI KREDI PORTFOY PARA            04.11.2026     31.12.2050    33,000,000.00    64,550,739.00
+                                                 PIYASASI FONU
+
+Yatırım Fonu Katılma Payı              YAPI KREDI PORTFOY PARA            05.11.2026     31.12.2050    61,295,000.00   120,033,569.44
+                                                 PIYASASI FONU
+
+Yatırım Fonu Katılma Payı              YAPI KREDI PORTFOY PARA            09.11.2026     31.12.2050    39,600,000.00    77,841,482.40
+                                                 PIYASASI FONU
+
+Yatırım Fonu Katılma Payı              YAPI KREDI PORTFOY PARA            10.11.2026     31.12.2050    18,665,000.00    36,726,075.26
+                                                 PIYASASI FONU
+
+Yatırım Fonu Katılma Payı              YAPI KREDI PORTFOY PARA            12.11.2026     31.12.2050     7,970,000.00    15,713,396.96
+                                                 PIYASASI FONU
+
+Yatırım Fonu Katılma Payı              YAPI KREDI PORTFOY PARA            16.11.2026     31.12.2050     7,109,292.00    14,069,999.80
+                                                 PIYASASI FONU
+
+Yatırım Fonu Katılma Payı              YAPI KREDI PORTFOY PARA            18.11.2026     31.12.2050      340,000.00       674,171.72
+                                                 PIYASASI FONU
+
+Yatırım Fonu Katılma Payı              YAPI KREDI PORTFOY PARA            19.11.2026     31.12.2050    70,760,000.00   140,443,457.36
+                                                 PIYASASI FONU
+
+Yatırım Fonu Katılma Payı              YAPI KREDI PORTFOY PARA            20.11.2026     31.12.2050    23,250,000.00    46,190,728.50
+                                                 PIYASASI FONU
+
+Yatırım Fonu Katılma Payı              YAPI KREDI PORTFOY PARA            30.11.2026     31.12.2050   156,120,000.00   312,595,797.48
+                                                 PIYASASI FONU
+
+
+
+
+VIII- İTFALAR                 :
+
+
+Menkul Kıymet Türü                                      İhraçcı Kurum      İtfa Tarihi     Nominal
+
+
+
+
+IX- PORTFÖYE ALIŞLAR          :
+
+
+Menkul Kıymet Türü                                      İhraçcı Kurum     Alış Tarihi         Vade          Nominal       Alış Değeri
+
+Borsa Yatırım Fonu /ETF               Direxion Daily MU Bull 2X ETF       03.11.2026     31.12.2050        53,308.00     1,220,155.94
+
+Borsa Yatırım Fonu /ETF            GraniteShares 2x Long NVDA Daily       04.11.2026     31.12.2050        77,400.00     2,278,646.71
+                                                               ETF
+
+Borsa Yatırım Fonu /ETF           DireNxion Daily Semiconductors Bull     10.11.2026     31.12.2050        40,590.00     2,284,607.26
+                                                           3X Shares
+
+Borsa Yatırım Fonu /ETF           DireNxion Daily Semiconductors Bull     10.11.2026     31.12.2050        20,600.00     1,192,556.82
+                                                           3X Shares
+
+Döviz                                                             USD     05.11.2026     31.12.2050             0.00     2,590,000.00
+
+Döviz                                                             USD     09.11.2026     31.12.2050             0.00     1,640,000.00
+
+Döviz                                                             USD     19.11.2026     31.12.2050             0.00     2,710,000.00
+
+Döviz                                                             USD     20.11.2026     31.12.2050             0.00     1,850,000.00
+
+Döviz                                                             USD     30.11.2026     31.12.2050             0.00     6,470,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     02.11.2026     03.11.2026     3,400,000.00     3,400,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     04.11.2026     05.11.2026      620,000.00       620,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     10.11.2026     11.11.2026     7,160,000.00     7,160,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     11.11.2026     12.11.2026     5,970,000.00     5,970,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     12.11.2026     13.11.2026     2,400,000.00     2,400,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     13.11.2026     16.11.2026      400,000.00       400,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     16.11.2026     17.11.2026      410,000.00       410,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     17.11.2026     18.11.2026     3,640,000.00     3,640,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     18.11.2026     19.11.2026      550,000.00       550,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     23.11.2026     24.11.2026     7,150,000.00     7,150,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     24.11.2026     25.11.2026     4,440,000.00     4,440,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     25.11.2026     26.11.2026     5,720,000.00     5,720,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     26.11.2026     27.11.2026     3,720,000.00     3,720,000.00
+
+Vadeli Mevduat/Yabancı Para                                       USD     27.11.2026     30.11.2026      240,000.00       240,000.00
+
+
+04/12/2026 11:36:28                                                                                                                     Sayfa 7 / 10
+Yabancı Hisse                      Amazon.com, Inc.      02.11.2026   31.12.2050    3,802.00    951,119.35
+
+Yabancı Hisse                  Microsoft Corporation     02.11.2026   31.12.2050    3,934.00   2,055,572.04
+
+Yabancı Hisse                   NVIDIA Corporation       02.11.2026   31.12.2050    4,977.00   1,038,943.77
+
+Yabancı Hisse               Palantir Technologies Inc.   02.11.2026   31.12.2050    7,362.00   1,355,715.98
+
+Yabancı Hisse               Palantir Technologies Inc.   02.11.2026   31.12.2050    7,250.00   1,338,416.70
+
+Yabancı Hisse            ASTERA LABS, INC. CMN           03.11.2026   31.12.2050    2,302.00    556,671.07
+
+Yabancı Hisse           Advanced Micro Devices, Inc.     03.11.2026   31.12.2050    3,474.00   1,658,526.06
+
+Yabancı Hisse            GOOGLE-ALPHABET INC             03.11.2026   31.12.2050    1,744.00    489,756.20
+
+Yabancı Hisse         LUMENTUM HOLDINGS INC              03.11.2026   31.12.2050    1,349.00    917,340.29
+
+Yabancı Hisse                     Meta Platforms Inc.    03.11.2026   31.12.2050    1,362.00    835,343.86
+
+Yabancı Hisse                    SanDisk Corporation     03.11.2026   31.12.2050     965.00    1,081,610.14
+
+Yabancı Hisse                    SanDisk Corporation     03.11.2026   31.12.2050     900.00    1,030,905.15
+
+Yabancı Hisse                     Seagate Technology     03.11.2026   31.12.2050     725.00     444,857.05
+
+Yabancı Hisse                      TERADYNE INC          03.11.2026   31.12.2050    3,504.00    945,791.26
+
+Yabancı Hisse                   Western Digital Corp     03.11.2026   31.12.2050    1,806.00    633,528.92
+
+Yabancı Hisse                             APPLE US       04.11.2026   31.12.2050    5,891.00   2,033,523.22
+
+Yabancı Hisse           Advanced Micro Devices, Inc.     04.11.2026   31.12.2050    1,305.00    655,607.80
+
+Yabancı Hisse                      Amazon.com, Inc.      04.11.2026   31.12.2050     396.00     106,307.38
+
+Yabancı Hisse            GOOGLE-ALPHABET INC             04.11.2026   31.12.2050    2,977.00    859,525.68
+
+Yabancı Hisse                     Meta Platforms Inc.    04.11.2026   31.12.2050    2,777.00   1,765,085.42
+
+Yabancı Hisse                  Microsoft Corporation     04.11.2026   31.12.2050    2,923.00   1,597,476.86
+
+Yabancı Hisse                             APPLE US       05.11.2026   31.12.2050     977.00     345,260.33
+
+Yabancı Hisse            ASTERA LABS, INC. CMN           05.11.2026   31.12.2050      32.00        6,567.52
+
+Yabancı Hisse                      Amazon.com, Inc.      05.11.2026   31.12.2050    3,331.00    901,304.55
+
+Yabancı Hisse           APPLOVIN CORP-CLASS A            05.11.2026   31.12.2050   11,787.00   4,136,976.79
+
+Yabancı Hisse            GOOGLE-ALPHABET INC             05.11.2026   31.12.2050    4,945.00   1,453,591.04
+
+Yabancı Hisse                  Microsoft Corporation     05.11.2026   31.12.2050     419.00     231,443.42
+
+Yabancı Hisse         MICRON TECHNOLOGY INC              05.11.2026   31.12.2050     500.00     376,437.74
+
+Yabancı Hisse                     Analog Devices Inc     06.11.2026   31.12.2050    1,084.00    397,788.39
+
+Yabancı Hisse            ASTERA LABS, INC. CMN           06.11.2026   31.12.2050    4,456.00    844,650.96
+
+Yabancı Hisse           Advanced Micro Devices, Inc.     06.11.2026   31.12.2050    1,525.00    696,978.64
+
+Yabancı Hisse         LUMENTUM HOLDINGS INC              06.11.2026   31.12.2050    1,735.00    931,494.98
+
+Yabancı Hisse                     Meta Platforms Inc.    06.11.2026   31.12.2050     982.00     604,877.85
+
+Yabancı Hisse         Monolithic Power Systems Inc. -    06.11.2026   31.12.2050     227.00     263,424.61
+                                     Common Stock
+
+Yabancı Hisse         MICRON TECHNOLOGY INC              06.11.2026   31.12.2050     784.00     542,637.83
+
+Yabancı Hisse                   NVIDIA Corporation       06.11.2026   31.12.2050    4,034.00    774,888.07
+
+Yabancı Hisse         Regeneron Pharmaceuticals, Inc.    06.11.2026   31.12.2050      76.00      68,641.68
+
+Yabancı Hisse                    SanDisk Corporation     06.11.2026   31.12.2050     488.00     416,581.93
+
+Yabancı Hisse                    SanDisk Corporation     06.11.2026   31.12.2050    1,360.00   1,168,118.28
+
+Yabancı Hisse                     Seagate Technology     06.11.2026   31.12.2050    1,433.00    680,857.17
+
+Yabancı Hisse                      TERADYNE INC          06.11.2026   31.12.2050    2,888.00    647,311.90
+
+Yabancı Hisse                   Western Digital Corp     06.11.2026   31.12.2050    3,318.00    899,307.20
+
+Yabancı Hisse                      MERVELL TECH          09.11.2026   31.12.2050    5,414.00    759,042.80
+
+Yabancı Hisse           Advanced Micro Devices, Inc.     11.11.2026   31.12.2050    2,493.00   1,366,162.01
+
+
+
+04/12/2026 11:36:28                                                                                           Sayfa 8 / 10
+Yabancı Hisse                           BROADCOM Ltd         11.11.2026   31.12.2050    2,031.00    704,745.63
+
+Yabancı Hisse             LUMENTUM HOLDINGS INC              11.11.2026   31.12.2050    1,551.00    989,460.45
+
+Yabancı Hisse                          MERVELL TECH          11.11.2026   31.12.2050   10,000.00   1,632,850.85
+
+Yabancı Hisse             MICRON TECHNOLOGY INC              11.11.2026   31.12.2050   10,500.00   8,131,097.10
+
+Yabancı Hisse                       NEBIUS GROUP NV          11.11.2026   31.12.2050   16,150.00   2,490,499.58
+
+Yabancı Hisse                        NVIDIA Corporation      11.11.2026   31.12.2050    8,134.00   1,443,785.00
+
+Yabancı Hisse                        SanDisk Corporation     11.11.2026   31.12.2050    1,482.00   1,380,707.82
+
+Yabancı Hisse                         Seagate Technology     11.11.2026   31.12.2050    2,001.00   1,084,526.59
+
+Yabancı Hisse                        Western Digital Corp    11.11.2026   31.12.2050    3,216.00    994,514.55
+
+Yabancı Hisse               Advanced Micro Devices, Inc.     12.11.2026   31.12.2050    1,490.00    831,008.80
+
+Yabancı Hisse                           BROADCOM Ltd         12.11.2026   31.12.2050    9,900.00   3,486,382.74
+
+Yabancı Hisse                        NVIDIA Corporation      12.11.2026   31.12.2050   11,100.00   1,692,914.44
+
+Yabancı Hisse         Space Exploration Technologies Corp    12.11.2026   31.12.2050    1,890.00    275,427.90
+
+Yabancı Hisse                           Amazon.com, Inc.     13.11.2026   31.12.2050    2,014.00    539,456.75
+
+Yabancı Hisse                         Meta Platforms Inc.    13.11.2026   31.12.2050    2,621.00   1,649,631.19
+
+Yabancı Hisse         Space Exploration Technologies Corp    13.11.2026   31.12.2050    7,294.00   1,030,319.81
+
+Yabancı Hisse               Advanced Micro Devices, Inc.     18.11.2026   31.12.2050    2,816.00   1,426,895.36
+
+Yabancı Hisse                           Amazon.com, Inc.     18.11.2026   31.12.2050    1,032.00    266,808.12
+
+Yabancı Hisse                           BROADCOM Ltd         18.11.2026   31.12.2050     632.00     212,026.33
+
+Yabancı Hisse                 GOOGLE-ALPHABET INC            18.11.2026   31.12.2050    4,079.00   1,152,029.11
+
+Yabancı Hisse             LUMENTUM HOLDINGS INC              18.11.2026   31.12.2050     813.00     456,075.11
+
+Yabancı Hisse                          MERVELL TECH          18.11.2026   31.12.2050    6,184.00    916,960.43
+
+Yabancı Hisse                        NVIDIA Corporation      18.11.2026   31.12.2050   12,856.00   2,019,046.37
+
+Yabancı Hisse                   Palantir Technologies Inc.   18.11.2026   31.12.2050    5,136.00    833,161.92
+
+Yabancı Hisse         Space Exploration Technologies Corp    18.11.2026   31.12.2050    3,937.00    549,900.48
+
+Yabancı Hisse          Take-Two Interactive Software, Inc.   18.11.2026   31.12.2050   15,250.00   3,254,364.55
+
+Yabancı Hisse             MICRON TECHNOLOGY INC              20.11.2026   31.12.2050    2,270.00   1,695,316.99
+
+Yabancı Hisse                        NVIDIA Corporation      20.11.2026   31.12.2050    3,800.00    586,530.00
+
+Yabancı Hisse                        SanDisk Corporation     20.11.2026   31.12.2050    1,630.00   1,336,600.00
+
+Yabancı Hisse                         Seagate Technology     20.11.2026   31.12.2050    1,680.00    918,958.40
+
+Yabancı Hisse                        Western Digital Corp    20.11.2026   31.12.2050    3,250.00    993,048.88
+
+Yabancı Hisse                             Anthropic, PBC     23.11.2026   31.12.2050   13,469.00   1,164,550.01
+
+Yabancı Hisse                             Anthropic, PBC     23.11.2026   31.12.2050   19,873.00   1,755,335.11
+
+Yabancı Hisse                             Anthropic, PBC     23.11.2026   31.12.2050   12,200.00   1,078,473.27
+
+Yabancı Hisse                             Anthropic, PBC     23.11.2026   31.12.2050   11,300.00   1,004,334.96
+
+Yabancı Hisse             MICRON TECHNOLOGY INC              23.11.2026   31.12.2050      62.00      42,513.92
+
+Yabancı Hisse                        NVIDIA Corporation      23.11.2026   31.12.2050   30,300.00   4,817,363.67
+
+Yabancı Hisse                         Seagate Technology     23.11.2026   31.12.2050    1,186.00    641,794.22
+
+Yabancı Hisse                           TERADYNE INC         23.11.2026   31.12.2050    2,030.00    441,412.20
+
+Yabancı Hisse                        Western Digital Corp    23.11.2026   31.12.2050    2,293.00    697,818.75
+
+Yabancı Hisse                                 APPLE US       24.11.2026   31.12.2050    2,180.00    764,645.90
+
+Yabancı Hisse                         Meta Platforms Inc.    24.11.2026   31.12.2050    1,035.00    612,008.64
+
+Yabancı Hisse                       Microsoft Corporation    24.11.2026   31.12.2050    1,710.00    841,251.60
+
+Yabancı Hisse                        SanDisk Corporation     24.11.2026   31.12.2050   73,269.00          0.07
+
+
+
+04/12/2026 11:36:28                                                                                               Sayfa 9 / 10
+Yabancı Hisse                      SanDisk Corporation    24.11.2026   31.12.2050        8,294.00      790,618.82
+
+Yabancı Hisse                APPLOVIN CORP-CLASS A        25.11.2026   31.12.2050        1,414.00      515,841.34
+
+Yabancı Hisse                       Analog Devices Inc    27.11.2026   31.12.2050        4,225.00     1,462,900.02
+
+Yabancı Hisse                 ASTERA LABS, INC. CMN       27.11.2026   31.12.2050        1,040.00      214,167.82
+
+Yabancı Hisse                APPLOVIN CORP-CLASS A        27.11.2026   31.12.2050        2,200.00      888,902.44
+
+Yabancı Hisse               LUMENTUM HOLDINGS INC         27.11.2026   31.12.2050         525.00       272,260.23
+
+Yabancı Hisse               MICRON TECHNOLOGY INC         27.11.2026   31.12.2050        6,060.00     3,878,260.29
+
+Yabancı Hisse                      NVIDIA Corporation     27.11.2026   31.12.2050      12,700.00      1,975,420.38
+
+Yabancı Hisse                      SanDisk Corporation    27.11.2026   31.12.2050      23,330.00      1,900,985.23
+
+Yabancı Hisse                      SanDisk Corporation    27.11.2026   31.12.2050      12,925.00      1,055,604.06
+
+Yabancı Hisse                       Seagate Technology    27.11.2026   31.12.2050        1,620.00      816,460.00
+
+Yabancı Hisse                        TERADYNE INC         27.11.2026   31.12.2050         670.00       152,283.63
+
+Yabancı Hisse                      Western Digital Corp   27.11.2026   31.12.2050        2,910.00      850,498.64
+
+Yabancı Hisse                          Anthropic, PBC     30.11.2026   31.12.2050        6,425.00      614,230.00
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       02.11.2026   31.12.2050    2,084,464.00     4,069,999.34
+                                      PIYASASI FONU
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       03.11.2026   31.12.2050   84,999,071.00   166,099,999.60
+                                      PIYASASI FONU
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       06.11.2026   31.12.2050    1,311,126.00     2,569,998.38
+                                      PIYASASI FONU
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       11.11.2026   31.12.2050   30,564,333.00    60,199,999.31
+                                      PIYASASI FONU
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       13.11.2026   31.12.2050    4,844,224.00     9,559,998.56
+                                      PIYASASI FONU
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       17.11.2026   31.12.2050   82,356,189.00   163,149,998.74
+                                      PIYASASI FONU
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       23.11.2026   31.12.2050    3,077,014.00     6,129,999.60
+                                      PIYASASI FONU
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       24.11.2026   31.12.2050   16,460,253.00    32,819,999.70
+                                      PIYASASI FONU
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       25.11.2026   31.12.2050   10,809,402.00    21,569,999.55
+                                      PIYASASI FONU
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       26.11.2026   31.12.2050   50,697,021.00   101,219,999.13
+                                      PIYASASI FONU
+
+Yatırım Fonu Katılma Payı   YAPI KREDI PORTFOY PARA       27.11.2026   31.12.2050   84,625,676.00   169,069,999.18
+                                      PIYASASI FONU
+
+
+
+
+04/12/2026 11:36:28                                                                                                  Sayfa 10 / 10
+
