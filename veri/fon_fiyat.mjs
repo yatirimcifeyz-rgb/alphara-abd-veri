@@ -1,11 +1,11 @@
 // Yatırım fonlarının günlük fiyatı, pay sayısı, yatırımcı sayısı ve varlık dağılımı (TEFAS).
 // data/fon/f/KOD.json : {t:tip, g0:ilk gün, g:[gün farkları], p:[fiyat], a:[[yyyymm, büyüklük mn TL, yatırımcı, o ayki net giriş mn TL]], d:[[yyyymm,{varlık kodu:%}]]}
-// data/fon/gun.json   : {kes, t:[günler], f:{KOD:[tip,[fiyat],[pay sayısı],[yatırımcı]]}, ad:{KOD:unvan}} : f dosyalarının bittiği günden sonrası.
+// data/fon/gun.json + gun/HARF.json : f dosyalarının bittiği günden sonrası (bkz. fon_ortak gunOku).
 // f dosyaları ayda bir (gun.json 55 günü geçince) yenilenir; böylece depo her gün binlerce dosya değiştirmez.
 import fs from "node:fs";
-import { KOK, TIP, bekle, oku, yaz, gun, gs, bugun, ab, tefas, aralik } from "./fon_ortak.mjs";
+import { KOK, TIP, gunOku, gunYaz, bekle, oku, yaz, gun, gs, bugun, ab, tefas, aralik } from "./fon_ortak.mjs";
 const YIL = +process.env.YIL || 5, FD = KOK + "f/", bg = bugun(), ayNo = g => +gs(g).slice(0, 7).replace("-", "");
-let G = oku("gun.json", null);
+let G = gunOku();
 const ilk = !G, bas = ilk ? Math.round(bg - YIL * 365.25) : (G.t.at(-1) ?? G.kes) - 6;
 // 1) Eksik günler
 const H = new Map(), adlar = G?.ad || {}, hata = [];// KOD → Map(gün → [fiyat, pay, kişi])
@@ -30,17 +30,9 @@ export function duzelt(D) { // D: [[gün, fiyat, pay, kişi]]
   }
   return { o, n };
 }
-// 3) Ay sonu varlık dağılımları (ilk kurulumda bütün aylar, sonra yeni biten ay)
-async function dagilim(aylar) { // aylar: [gün]
-  const S = new Map(); for (const g of aylar) for (const tip of TIP) {
-    let L = []; try { L = await tefas("dagilimSiraliGetirDosya", aralik(tip, g, g)); } catch (e) { console.log("dağılım", gs(g), tip, e.message); }
-    for (const x of L) { const o = {}; for (const k in x) if (typeof x[k] == "number" && x[k] && k != "bilFiyat") o[k] = +x[k].toFixed(1); if (!Object.keys(o).length) continue; let s = S.get(x.fonKodu); if (!s) S.set(x.fonKodu, s = []); s.push([ayNo(g), o]); } await bekle(500);
-  } return S;
-}
-const aySon = new Map(); for (const g of T) aySon.set(ayNo(g), g);
-const ayListe = [...aySon].filter(([a]) => a < ayNo(bg)).map(x => x[1]);
+// 3) Uzun geçmiş dosyaları (ilk kurulum ve ayda bir)
 if (yeniKes != kes) {
-  const DG = await dagilim(ilk ? ayListe : ayListe.filter(g => ayNo(g) >= ayNo(kes) && ayNo(g) <= ayNo(yeniKes))); let n = 0, duz = 0;
+  let n = 0, duz = 0;
   for (const [k, h] of H) {
     const e = ilk ? null : oku("f/" + k + ".json", null); let D = [...h.m].filter(x => x[0] <= yeniKes).sort((a, b) => a[0] - b[0]).map(x => [x[0], ...x[1]]);
     if (!D.length) continue;
@@ -56,7 +48,7 @@ if (yeniKes != kes) {
     for (const x of D) if (x[0] > son) { const a = ayNo(x[0]), o = M.get(a); M.set(a, [a, ab(x[1] * x[2] / 1e6, 5), x[3], o && akis.get(a) != null && o._ != 1 ? ab((o[3] || 0) + akis.get(a) / 1e6, 4) : ab((akis.get(a) || 0) / 1e6, 4)]); const q = M.get(a); Object.defineProperty(q, "_", { value: 1, enumerable: false }); }
     let P = [...esk, ...D.filter(x => x[0] > son).map(x => [x[0], x[1]])];
     for (let i = P.length - 1; i > 0; i--) if (P[i][0] - P[i - 1][0] > 75) { P = P.slice(i); break; }// kapanıp yeniden kullanılan kod
-    const g0 = P[0][0], dg = [...(e?.d || []), ...(DG.get(k) || [])], dm = new Map(dg);
+    const g0 = P[0][0], dm = new Map(e?.d || []);
     yaz("f/" + k + ".json", { t: h.t, g0, g: P.map((x, i) => i ? x[0] - P[i - 1][0] : 0), p: P.map(x => ab(x[1])), a: [...M.values()].filter(x => x[0] >= ayNo(g0)).sort((a, b) => a[0] - b[0]), d: [...dm].sort((a, b) => a[0] - b[0]) }); n++;
   }
   console.log("f dosyası", n, "düzeltme", duz);
@@ -69,5 +61,14 @@ for (const tip of TIP) for (const g of T2.slice(-4).reverse()) { const L = await
   for (const x of L) { const o = {}; for (const k in x) if (typeof x[k] == "number" && x[k] && k != "bilFiyat") o[k] = +x[k].toFixed(2); if (Object.keys(o).length) { dn[x.fonKodu] = o; n++; } } if (n > (tip == "BYF" ? 15 : 200)) break; }
 if (!T2.length || Object.keys(F).length < 1500) throw new Error("fon sayısı az: " + Object.keys(F).length);
 for (const k in adlar) if (!F[k] && !fs.existsSync(FD + k + ".json")) delete adlar[k];
-yaz("gun.json", { kes: yeniKes, guncel: new Date().toISOString(), t: T2, ad: adlar, f: F }); yaz("dagilim.json", { t: son, f: dn });
+gunYaz({ kes: yeniKes, guncel: new Date().toISOString(), t: T2, ad: adlar, f: F, dm: G?.dm || [] }); yaz("dagilim.json", { t: son, f: dn });
 console.log("gun.json", T2.length, "gün", gs(son), Object.keys(F).length, "fon; dağılım", Object.keys(dn).length);
+// 5) Ay sonu varlık dağılımları: eksik aylar yeniden eskiye tamamlanır (son 12 ay her ay, öncesi üç ayda bir). Her çalışmada en çok DAG ay.
+{ let ref = []; for (const x of fs.readdirSync(FD)) { const e = oku("f/" + x, null); if (e && e.g.length > ref.length) { let g = e.g0; ref = e.g.map(d => g += d); } }
+  const dm = new Set(G?.dm || []), aySon = new Map(); for (const g of [...ref, ...T2].sort((a, b) => a - b)) aySon.set(ayNo(g), g);
+  const ay = [...aySon].filter(([a]) => a < ayNo(bg)).reverse().filter(([a], i) => !dm.has(a) && (i < 12 || a % 100 % 3 == 0)).slice(0, +process.env.DAG || 2), S = new Map();
+  for (const [a, g] of ay) { let tam = 1; for (const tip of TIP) try {
+    for (const x of await tefas("dagilimSiraliGetirDosya", aralik(tip, g, g))) { const o = {}; for (const k in x) if (typeof x[k] == "number" && x[k] && k != "bilFiyat") o[k] = +x[k].toFixed(1); if (!Object.keys(o).length) continue; let s = S.get(x.fonKodu); if (!s) S.set(x.fonKodu, s = []); s.push([a, o]); }
+  } catch (e) { tam = 0; console.log("dağılım", a, tip, e.message); } if (tam) dm.add(a); }
+  for (const [k, d] of S) { const e = oku("f/" + k + ".json", null); if (!e) continue; e.d = [...new Map([...(e.d || []), ...d])].sort((a, b) => a[0] - b[0]); yaz("f/" + k + ".json", e); }
+  const g = oku("gun.json", null); g.dm = [...dm].sort(); yaz("gun.json", g); console.log("dağılım ayları", ay.map(x => x[0]).join(), "fon", S.size); }

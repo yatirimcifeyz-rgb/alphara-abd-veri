@@ -5,30 +5,21 @@ on:
     paths: ["deneme/*.mjs"]
 permissions: {contents: write}
 jobs:
+  hiz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: node deneme/hiz.mjs
   fiyat:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: {fetch-depth: 1}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: {node-version: 22}
-      - run: node veri/fon_fiyat.mjs
       - run: |
           git config user.name "alphara-veri"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/fon; git commit -qm "Fon verisi ilk kurulum" && for i in 1 2 3; do git pull --rebase -q && git push && break; done
-  pdr:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: {fetch-depth: 1}
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with: {node-version: 22}
-      - run: (which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)) >/dev/null
-      - run: node deneme/fon_pdr.mjs
-      - if: always()
-        run: |
-          mkdir -p deneme; tar -C /tmp -cJf deneme/pdr.tar.xz t; ls -la deneme
-          git config user.name "alphara-veri"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A deneme; git commit -qm "PDR metinleri (geçici)" && for i in 1 2 3; do git pull --rebase -q && git push && break; done
+          kaydet() { git add -A data/fon; git commit -qm "$1" && for i in 1 2 3; do git pull --rebase -q && git push && break; done; }
+          DAG=1 node veri/fon_fiyat.mjs && kaydet "Fon fiyat geçmişi"
+          DAG=40 node veri/fon_fiyat.mjs && kaydet "Fon varlık dağılımı geçmişi"
