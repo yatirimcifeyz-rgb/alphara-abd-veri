@@ -9,6 +9,9 @@ on:
       hepsi:
         description: "Künyeler baştan okunsun (1 = evet)"
         default: "0"
+      sure:
+        description: "Fon içerikleri için ayrılan süre (dakika)"
+        default: "20"
 permissions:
   contents: write
 concurrency:
@@ -17,7 +20,7 @@ concurrency:
 jobs:
   veri:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -39,9 +42,11 @@ jobs:
         env:
           ELLE: ${{ github.event.inputs.hepsi }}
       - name: Fonların içeriği (KAP portföy dağılım raporları)
-        timeout-minutes: 25
+        timeout-minutes: 240
         continue-on-error: true
         run: node veri/fon_icerik.mjs
+        env:
+          SURE: ${{ github.event.inputs.sure || '20' }}
       - name: Ölçüler, geçmiş ve tür endeksleri
         run: node veri/fon_olcu.mjs
       - name: Kaydet
