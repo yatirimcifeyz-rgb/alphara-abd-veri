@@ -2,22 +2,9 @@
 // liste.json  {g, kat:[], kur:[], s:[kod], ad:[], tip:[0 yatırım,1 emeklilik,2 borsa], k:[kategori no], r:[kurucu no], dur:{kod:durum}, V:{ölçü:[değer]}}
 // gecmis.json {ay:[yyyymm], f:{kod:[tip, kategori no, ilk ay sırası, [aylık getiri %], [yıllık oynaklık %], [büyüklük mn], [yatırımcı], [net giriş mn]]}} : ay sonu değerleri, kapanan fonlar dahil
 // piyasa.json {t:[haftalık gün], e:{kategori:[endeks]}, ay:[...], b:{kategori:[büyüklük]}, a:{kategori:[net giriş]}, y:{kategori:[yatırımcı]}}
-import fs from "node:fs"; import { KOK, oku, yaz, gunOku, seri, gs, gun, ab } from "./fon_ortak.mjs";
+import fs from "node:fs"; import { KAT, katNo } from "./fon_tur.mjs"; import { KOK, oku, yaz, gunOku, seri, gs, gun, ab } from "./fon_ortak.mjs";
 const G = gunOku(), B = oku("bilgi.json", { f: {} }).f, DG = oku("dagilim.json", { f: {} }).f, TS = oku("tasfiye.json", []), son = G.t.at(-1);
-export const KAT = ["Hisse senedi", "Endeks (hisse)", "Yabancı hisse", "Değişken", "Serbest", "Serbest döviz", "Para piyasası", "Borçlanma araçları", "Eurobond ve dış borçlanma", "Altın ve kıymetli maden", "Katılım", "Fon sepeti", "Karma ve çoklu varlık", "Diğer"];
 const U = s => String(s || "").toLocaleUpperCase("tr-TR");
-// Kategori: önce fonun resmî unvanı ve şemsiye türü, sonra TEFAS kategorisi
-export function katNo(ad, b = {}, dg = {}, tip = "YAT") { const a = U(ad), s = U(b.sem), k = U(b.kat), h = (dg.hs || 0), yh = (dg.yhs || 0) + (dg.ybyf || 0) + (dg.ymk || 0), v = a + " " + s + " " + k, yab = /YABANCI|AMERİKA|ABD |NASDAQ|S&P|AVRUPA|KÜRESEL|GLOBAL|DÜNYA/.test(a);
-  if ((/PARA PİYASASI|LİKİT/.test(a + " " + s) || tip == "BYF" && /TLREF/.test(a)) && !/SERBEST/.test(a + " " + s)) return 6;
-  if (/ALTIN(?!CI)|GÜMÜŞ|KIYMETLİ MADEN|EMTİA/.test(a) || /KIYMETLİ MADEN|ALTIN(?!CI)/.test(s + k) && !/SERBEST/.test(s)) return 9;
-  if (/SERBEST/.test(s) || /SERBEST/.test(a)) return /DÖVİZ|\(USD\)|\(EURO?\)|DOLAR|AVRO/.test(a) ? 5 : 4;
-  if (/FON SEPET/.test(a + " " + s)) return 11;
-  if (/EUROBOND|DIŞ BORÇLANMA|DÖVİZ CİNSİNDEN BORÇ/.test(v)) return 8;
-  if (/HİSSE/.test(a + " " + s) || tip == "BYF" && h + yh > 60) return yab || yh > h && yh > 40 ? 2 : /ENDEKS|BİST ?\d|BIST ?\d/.test(a) ? 1 : 0;
-  if (/KATILIM|KİRA SERTİFİKA|FAİZSİZ/.test(a + " " + s)) return 10;
-  if (/BORÇLANMA|TAHVİL|BONO|KAMU|KATKI|STANDART/.test(a + " " + s)) return 7;
-  if (/DEĞİŞKEN|DENGELİ|ATAK|AGRESİF|DİNAMİK|BÜYÜME/.test(a + " " + s)) return 3;
-  if (/KARMA|ÇOKLU VARLIK/.test(v)) return 12; if (yab && yh > 30) return 2; if (h > 50) return 0; return 13; }
 const GR = { hisse: ["hs"], yhisse: ["yhs", "ybyf", "ymk"], tahvil: ["dt", "hb", "ost", "fb", "bb", "vdm", "osdb0"], doviz: ["db", "dot", "eut", "kba", "kibd", "osdb", "yba", "ybkb", "ybosb"], kira: ["kks", "kkstl", "kksd", "kksyd", "osks", "oksyd"], nakit: ["r", "tr", "tpp", "bpp", "vm", "vmtl", "vmd", "vmau", "kh", "khtl", "khd", "khau", "btaa", "btas", "vint"], maden: ["km", "kmbyf", "kmkba", "kmkks"], fon: ["yyf", "fkb", "byf", "gsykb", "gykb"] };
 const med = L => { const a = L.filter(v => v != null && isFinite(v)).sort((x, y) => x - y); return a.length ? a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2 : null; };
 const ayOnce = (g, n) => { const d = new Date(g * 864e5), h = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - n, 1)), sg = new Date(Date.UTC(h.getUTCFullYear(), h.getUTCMonth() + 1, 0)).getUTCDate(); return Math.round(Date.UTC(h.getUTCFullYear(), h.getUTCMonth(), Math.min(sg, d.getUTCDate())) / 864e5); };

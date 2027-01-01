@@ -1,4 +1,4 @@
-// Tek seferlik: 5 yıllık günlük pay sayısından fon başına haftalık özet. Çıktı: akis_ham.json.gz {w:[hafta], f:{KOD:[tip, ilk hafta sırası, [fiyat], [pay], [kişi], [akış mn: günlük toplam]]}, gun:{gün:{tip:[büyüklük, net]}}}
+// Tek seferlik (TEFAS hız sınırı yüzünden ~45 dk; yalnız GitHub Actions'tan açılır): 5 yıllık pay sayısından fon başına haftalık özet akis_ham.json.gz. Ardından HAM=akis_ham.json.gz node veri/fon_akis.mjs akis.json'u baştan kurar. Biçim: {w:[hafta], f:{KOD:[tip, ilk hafta sırası, [fiyat], [pay], [kişi], [net giriş mn]]}}
 import fs from "node:fs"; import zlib from "node:zlib"; import { TIP, tefas, aralik, gun, gs, bugun, ab } from "./fon_ortak.mjs";
 const bg = bugun(), bas = Math.round(bg - 5 * 365.25), H = new Map(), hata = [];
 for (const tip of TIP) for (let a = bas; a <= bg; a += 28) { let L = []; try { L = await tefas("fonGnlBlgSiraliGetirDosya", aralik(tip, a, Math.min(bg, a + 27))); } catch (e) { hata.push(tip + gs(a) + e.message); continue; }

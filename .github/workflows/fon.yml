@@ -49,6 +49,8 @@ jobs:
           SURE: ${{ github.event.inputs.sure || '20' }}
       - name: Ölçüler, geçmiş ve tür endeksleri
         run: node veri/fon_olcu.mjs
+      - name: Haftalık ve günlük para akışı
+        run: node veri/fon_akis.mjs
       - name: Kaydet
         run: |
           git config user.name "alphara-veri"
