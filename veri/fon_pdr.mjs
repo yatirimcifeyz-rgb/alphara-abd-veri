@@ -35,7 +35,8 @@ export function pdrAyir(metin) {
       if (!kod || sayi(kod.split(" ")[0]) != null && !isin || /^(TL|TRY|USD|EUR)$/.test(kod)) { kod = isin || ""; if (!kod) { const a = ilkler.find(x => /[A-ZÇĞİÖŞÜ]{3}/i.test(x) && !/^(TL|TRY|USD|EUR)$/.test(x)); kod = a || ""; } }
       if (adsiz) kod = "";
       const k1 = kod.split(/\s+/)[0], vadeli = /^F_|^O_/.test(k1);
-      if (vadeli || sn == "turev" && w == null) { const b = Math.max(...N.map(Math.abs)); if (vadeli && b / F < 20) { const e = N.some(v => v < 0 && Math.abs(v) >= 1) ? -1 : yon; V.set(k1, (V.get(k1) || 0) + e * b / F * 100); } if (w == null || Math.abs(w) > 20) { continue; } }
+      if (vadeli || sn == "turev" && w == null) { const no = new Set(t.split(/\s+/).filter(x => /^\d{7,}$/.test(x)).map(Number)), b = Math.max(0, ...N.filter(x => !no.has(x)).map(Math.abs)); // 80105125 gibi düz rakam dizisi sözleşme numarasıdır, tutar değil
+        if (vadeli && b / F < 20) { const e = N.some(v => v < 0 && Math.abs(v) >= 1) ? -1 : yon; V.set(k1, (V.get(k1) || 0) + e * b / F * 100); } if (w == null || Math.abs(w) > 20) { continue; } }
       if (w == null) { // hesap tutmadı: son yüzde sütunu (şablona göre)
         if (!/[.,]\d{2,}\s*%?$/.test(t) || /^(ARA )?GRUP/.test(u) || t.split(/\s+/).filter(x => sayi(x) != null).length < 3) continue;
         const P = N.slice(-3).filter(v => Math.abs(v) <= 105); if (!P.length) continue; w = P.length > 2 ? P[1] : P.at(-1); if (Math.abs(w) < 0.005) continue; }
@@ -49,7 +50,7 @@ export function pdrAyir(metin) {
   for (const l of S) if (/(FON TOPLAM|TOPLAM) DE.{1,2}ER/i.test(l)) { const k = kuyruk(l.replace(/%?\s*[\d.,]+\s*%/g, "")).filter(v => v > 1000); if (k.length) ADAY.push(k.at(-1)); }
   let R = { K: new Map(), V: new Map(), n: 0, tutan: 0 }, uz = 1e9; for (const f of new Set(ADAY)) { const r = dene(f), t = Math.abs([...r.K].reduce((a, x) => a + x[1], 0) - 100); if (t < uz - 0.5 || !R.n) { R = r; uz = t; fpd = f; } if (uz < 1) break; }
   // Vadeli ve swap büyüklükleri toplamı bozuyorsa içerikten çıkarılıp vadeli listesine yazılır
-  { const t = [...R.K].reduce((a, x) => a + x[1], 0), D = [...R.K].filter(x => x[0].startsWith("turev|")), q = D.reduce((a, x) => a + x[1], 0); if (Math.abs(t - 100) > 3 && Math.abs(t - q - 100) < 3) for (const [a, w] of D) { R.K.delete(a); const ad = a.slice(6).split(" (")[0]; if (/^F_|^O_/.test(ad) ? !R.V.has(ad) : ad) R.V.set(ad, w); } }
+  { const t = [...R.K].reduce((a, x) => a + x[1], 0), D = [...R.K].filter(x => x[0].startsWith("turev|")), q = D.reduce((a, x) => a + x[1], 0); if (Math.abs(t - 100) > 3 && Math.abs(t - q - 100) < 3) for (const [a, w] of D) { R.K.delete(a); const ad = a.slice(6).split(" (")[0].replace(/^(Uzun|Kısa)$/, "Forward ve swap"); if (/^F_|^O_/.test(ad) ? !R.V.has(ad) : ad) R.V.set(ad, w); } }
   const k = [...R.K].map(([a, w]) => { const i = a.indexOf("|"); return [a.slice(i + 1), a.slice(0, i), Math.round(w * 100) / 100]; }).filter(x => Math.abs(x[2]) >= 0.01).sort((a, b) => b[2] - a[2]), top = Math.round(k.reduce((a, x) => a + x[2], 0) * 100) / 100;
   return { d, fpd, top, k, v: [...R.V].map(([a, w]) => [a, Math.round(w * 100) / 100]).filter(x => Math.abs(x[1]) >= 0.05).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), n: R.n, tutan: R.tutan };
 }
