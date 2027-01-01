@@ -1,0 +1,17 @@
+name: Akış ham (geçici)
+on:
+  push:
+    branches: [claude/project-thread-1qkrg8]
+    paths: [.github/workflows/akis_ham.yml]
+permissions:
+  contents: write
+jobs:
+  ham:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: node veri/fon_akis_ham.mjs
+      - run: |
+          git config user.name "alphara-veri"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f akis_ham.json.gz; git commit -qm "akış ham (geçici)"; git pull --rebase -q; git push

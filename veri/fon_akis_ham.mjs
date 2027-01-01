@@ -1,0 +1,10 @@
+// Tek seferlik: 5 yıllık günlük pay sayısından fon başına haftalık özet. Çıktı: akis_ham.json.gz {w:[hafta], f:{KOD:[tip, ilk hafta sırası, [fiyat], [pay], [kişi], [akış mn: günlük toplam]]}, gun:{gün:{tip:[büyüklük, net]}}}
+import fs from "node:fs"; import zlib from "node:zlib"; import { TIP, tefas, aralik, gun, gs, bugun, ab } from "./fon_ortak.mjs";
+const bg = bugun(), bas = Math.round(bg - 5 * 365.25), H = new Map(), hata = [];
+for (const tip of TIP) for (let a = bas; a <= bg; a += 28) { let L = []; try { L = await tefas("fonGnlBlgSiraliGetirDosya", aralik(tip, a, Math.min(bg, a + 27))); } catch (e) { hata.push(tip + gs(a) + e.message); continue; }
+  for (const x of L) { const p = +x.fiyat; if (!x.fonKodu || !(p > 0)) continue; let h = H.get(x.fonKodu); if (!h) H.set(x.fonKodu, h = { t: tip, m: new Map() }); h.m.set(gun(x.tarih), [p, +x.tedPaySayisi || 0, x.kisiSayisi ?? null]); } console.log(tip, gs(a), L.length); }
+console.log("hata", hata.join("|")); const W0 = Math.floor((bas + 3) / 7), o = {}, N = Math.floor((bg + 3) / 7) - W0 + 1;
+for (const [k, h] of H) { const D = [...h.m].sort((a, b) => a[0] - b[0]).filter(x => { const d = new Date(x[0] * 864e5).getUTCDay(); return d && d != 6; }), S = new Map(); let e = null;
+  for (const [g, [p, n, y]] of D) { const w = Math.floor((g + 3) / 7) - W0, q = S.get(w) || [0, 0, 0, 0]; let f = 0; if (e) { const r = p / e[0], s = n / e[1]; if (!((r < .6 || r > 1.67) && Math.abs(r * s - 1) < .18)) f = (n - e[1]) * p / 1e6; } S.set(w, [p, n, y, q[3] + f]); e = [p, n]; }
+  if (!S.size) continue; const i0 = Math.min(...S.keys()), i1 = Math.max(...S.keys()), al = (j, c) => Array.from({ length: i1 - i0 + 1 }, (_, i) => { const v = S.get(i0 + i); return v ? ab(v[j], c) : null; }); o[k] = [h.t, i0, al(0, 6), al(1, 7), al(2, 9), al(3, 5)]; }
+fs.writeFileSync("akis_ham.json.gz", zlib.gzipSync(JSON.stringify({ w: Array.from({ length: N }, (_, i) => (W0 + i) * 7 - 3), f: o }))); console.log(Object.keys(o).length, fs.statSync("akis_ham.json.gz").size);
