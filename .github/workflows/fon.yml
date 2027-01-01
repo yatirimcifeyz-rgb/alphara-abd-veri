@@ -1,0 +1,59 @@
+name: Fon verisi
+on:
+  schedule:
+    - cron: "10 8 * * 1-5"    # 11:10 (TR): TEFAS fiyatları sabah açıklanır
+    - cron: "40 16 * * 1-5"   # 19:40 (TR): geciken fiyatlar ve gün içinde gelen KAP portföy raporları
+    - cron: "20 9 * * 0"      # pazar 12:20 (TR): risk değeri, valör, kategori gibi künye alanlarının tamamı
+  workflow_dispatch:
+    inputs:
+      hepsi:
+        description: "Künyeler baştan okunsun (1 = evet)"
+        default: "0"
+      sure:
+        description: "Fon içerikleri için ayrılan süre (dakika)"
+        default: "20"
+permissions:
+  contents: write
+concurrency:
+  group: fon-veri
+  cancel-in-progress: false
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: PDF okuyucu
+        run: (which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)) >/dev/null
+      - name: Fiyat, pay sayısı, yatırımcı ve varlık dağılımı (TEFAS)
+        timeout-minutes: 20
+        run: node veri/fon_fiyat.mjs
+      - name: Künye, ücret, risk değeri, valör (TEFAS)
+        timeout-minutes: 20
+        continue-on-error: true
+        run: |
+          if [ "$ELLE" = "1" ] || [ "$(date -u +%u)" = "7" ]; then export HEPSI=1; fi
+          node veri/fon_bilgi.mjs
+        env:
+          ELLE: ${{ github.event.inputs.hepsi }}
+      - name: Fonların içeriği (KAP portföy dağılım raporları)
+        timeout-minutes: 240
+        continue-on-error: true
+        run: node veri/fon_icerik.mjs
+        env:
+          SURE: ${{ github.event.inputs.sure || '20' }}
+      - name: Ölçüler, geçmiş ve tür endeksleri
+        run: node veri/fon_olcu.mjs
+      - name: Kaydet
+        run: |
+          git config user.name "alphara-veri"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/fon
+          if git diff --cached --quiet; then echo "değişiklik yok"; exit 0; fi
+          git commit -q -m "Fon verisi $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase -q; done; exit 1

@@ -19,6 +19,7 @@ Alphara uygulamasının ABD borsası bölümü için herkese açık veri deposu.
 - `veri/olcu_cekirdek.mjs`: uygulamadaki hesap fonksiyonlarının aynısı; elle değiştirilmez, `bist-tarama` deposunda `node veri/cekirdek.mjs` ile üretilir
 - `veri/test.mjs`: hesap testleri (ağa çıkmaz)
 - `data/f/SEMBOL.json`: 10 yıllık günlük fiyat (bu aydan önceki kısım), temettü ve bölünmeler
+- `data/fon/`: Türkiye yatırım, emeklilik ve borsa yatırım fonları (`veri/fon_*.mjs`, iş akışı `fon.yml`). `gun.json` + `gun/HARF.json` son günlerin fiyat/pay/yatırımcı verisi, `f/KOD.json` uzun geçmiş (TEFAS), `bilgi.json` künye, `icerik/KOD.json` KAP portföy dağılım raporları, `ters.json` hisseyi tutan fonlar; `liste.json`, `gecmis.json`, `piyasa.json`, `filtre.txt` hesaplanan ölçüler; `tasfiye.json` SPK kararıyla tasfiye edilen fonlar (elle)
 
 Fiyatlar dolar cinsinden, bölünmeye göre düzeltilmiş, temettü düzeltmesi yok. Kaynaklar: Yahoo Finance (fiyat), Wikipedia (S&P 500 ve Nasdaq 100 listeleri). Kişisel kullanım içindir; yatırım tavsiyesi değildir.
 
