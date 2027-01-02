@@ -1,5 +1,5 @@
 // KENDİLİĞİNDEN ÜRETİLDİ (bist-tarama: node veri/cekirdek.mjs). Elle değiştirme: hesaplar uygulamadaki fonksiyonların aynısıdır.
-const MAKRO={usd:null,xu:null},ARSIV={ev:{},meta:null},DATA=[],METRICS={},OZEL=[],BT_CACHE={};
+const USD_FAIZ=[[24168,0.07],[24191,0.24],[24199,0.4],[24204,0.66],[24207,0.89],[24209,1.04],[24215,1.3],[24218,1.52],[24219,1.69],[24222,1.91],[24225,2.19],[24228,2.4],[24235,2.13],[24237,1.83],[24238,1.56],[24242,0.61],[24243,0.05],[24266,0.21],[24268,0.83],[24269,1.21],[24270,1.73],[24271,2.33],[24272,2.63],[24273,3.08],[24274,3.83],[24275,4.13],[24276,4.33],[24277,4.58],[24279,4.83],[24280,5.08],[24283,5.33],[24296,5.08],[24297,4.83],[24298,4.63],[24299,4.46],[24308,4.21],[24309,4.05],[24310,3.88],[24312,3.64],[24321,3.88],[24323,4.06]],MAKRO={usd:null,xu:null,faiz:t=>{const d=new Date(t),k=d.getUTCFullYear()*12+d.getUTCMonth();let f=USD_FAIZ[0][1];for(const [a,y] of USD_FAIZ){if(a>k)break;f=y}return f}},ARSIV={ev:{},meta:null},DATA=[],METRICS={},OZEL=[],BT_CACHE={};
 let ENF=()=>1;const tufeT=t=>ENF(t),tufeAyar=f=>{ENF=f},ls=(k,d)=>d,ozelIndSon=()=>({}),taEnf=undefined,sinifAl=()=>null,$=()=>null,KCV={},KC_F_M={};
 const sma=(a,n)=>a.length<n?null:a.slice(-n).reduce((x,y)=>x+y,0)/n;
 function emaSeries(a,n){const k=2/(n+1);let e=a[0];return a.map((v,i)=>i?(e=v*k+e*(1-k)):e)}
@@ -77,11 +77,15 @@ const FX=(()=>{
 const POZ_SART=new Set(["fk","pddd","fdFavok","fdSatis","fdEbit","pdSatis","pdFcf","pdNakit","peg"]);
 const mr=v=>v>=1000?n1(v/1000,1)+" mr":n1(v,0)+" mn";
 const medyan=a=>{a=a.filter(v=>v!=null&&isFinite(v)).sort((x,y)=>x-y);if(!a.length)return null;const i=a.length>>1;return a.length%2?a[i]:(a[i-1]+a[i])/2};
+const taOk=v=>v!=null&&isFinite(v),taBol=(a,b)=>taOk(a)&&taOk(b)&&b!==0?a/b:null,taYz=v=>taOk(v)?v*100:null,taF=(v,n=1,y)=>arF(taOk(v)&&Math.abs(v)<0.5*Math.pow(10,-n)?0:v,n,y),taAb=v=>taOk(v)?Math.abs(v):null;
+function ekSon12(raw,k,d){const E=raw?._ek;if(!E||!d)return null;if(d.slice(5,7)=="12")return E[d]?.[k]??null;const o=(+d.slice(0,4)-1)+"-12-31",p=(+d.slice(0,4)-1)+d.slice(4),a=E[d]?.[k],b=E[o]?.[k],c=E[p]?.[k],e=(x,y)=>raw._tms&&x>="2023"?taEnf(x,y):1;
+  return taOk(a)&&taOk(b)&&taOk(c)?a+(b-c*e(p,o))*e(o,d):null}
 const ceyK=(raw,d0,d1)=>raw?._tms&&d0>="2023-01"&&d0!=d1&&raw._e?.[d0]>0&&raw._e[d1]>0?raw._e[d1]/raw._e[d0]:1;
 const son12T=(raw,q,i)=>{if(i<3||Date.parse(q[i][0])-Date.parse(q[i-3][0])>=300*864e5)return null;let s=0;for(let j=i-3;j<=i;j++)s+=q[j][1]*ceyK(raw,q[j][0],q[i][0]);return s};
 const bilAcik=(raw,d,gun,t)=>{const f=raw?.f?.[d];return (f?Date.parse(f):Date.parse(d)+gun*864e5)<=t};
 const dovizOran=(fx,ozk,va)=>fx&&isFinite(fx)&&ozk>0&&va>0&&Math.abs(fx)<=va?fx/ozk*100:null;
 const disPay=(ic,dis)=>ic>=0&&dis>=0&&ic!=null&&dis!=null&&ic+dis>0?dis/(ic+dis)*100:null;
+const taAz=(top,ana)=>top!=null&&ana!=null&&isFinite(top)&&isFinite(ana)?Math.max(0,top-ana):null;
 const QS_FAK={qsDeger:[["fk",-1,1],["pddd",-1,1],["fdFavok",-1,1],["fcfVerim",1],["karVerim",1]],
   qsKalite:[["roe",1],["roic",1],["netMarj",1],["piotroski",1],["altman",1],["karKalite",1],["borcOzk",-1]],
   qsBuyume:[["yillikSatis",1],["yillikKar",1],["ceyrekSatis",1],["ceyrekKar",1],["satisCagr3",1]],
@@ -169,12 +173,12 @@ function oranPit(F,P,ek){const {A,Q,sonA,ttm,taze,raw,t}=F,ok=v=>v!=null&&isFini
   const ort=k=>{const a=bs(k),b=bs1(k);return ok(a)&&ok(b)?(a+b)/2:a};
   const T=k=>{const x=ttm(k);return taze(x)?x[1]:null};
   const satis=T("TotalRevenue"),smm=ab(T("CostOfRevenue")),brut=T("GrossProfit")??(ok(satis)&&ok(smm)?satis-smm:null),ebit=T("EBIT"),net=T("NetIncome"),vo=T("PretaxIncome"),vergi=ab(T("TaxProvision"));
-  const amort=ab(T("Depreciation")),favok=ok(ebit)&&ok(amort)?ebit+amort:null,faiz=ab(T("InterestExpense")),cfo=T("OperatingCashFlow"),capex=ab(T("Capex"));
+  const amort=ab(T("Depreciation")),favok=ok(ebit)&&ok(amort)?ebit+amort:null,cfo=T("OperatingCashFlow"),capex=ab(T("Capex")),sd=son("TotalAssets")?.[0],faiz=ekSon12(raw,"fin",sd)??ab(T("InterestExpense")),kira=ekSon12(raw,"kira",sd),fis=ekSon12(raw,"fis",sd);
   const fcf=T("FreeCashFlow")??(ok(cfo)&&ok(capex)?cfo-capex:null),tem=ab(T("Dividends")),gyg=ok(T("MarketingExp"))||ok(T("GAExp"))?(ab(T("MarketingExp"))||0)+(ab(T("GAExp"))||0):null;
   const varlik=bs("TotalAssets"),donen=bs("CurrentAssets"),kv=bs("CurrentLiabilities"),nakit=ok(bs("CashAndCashEquivalents"))?bs("CashAndCashEquivalents")+(bs("ShortTermInvestments")||0):null;
   const stok=bs("Inventory"),ozk=bs("StockholdersEquity"),yuk=ok(varlik)&&ok(bs("TotalEquity"))?varlik-bs("TotalEquity"):null,finBorc=ok(bs("CurrentDebt"))||ok(bs("LongTermFinDebt"))?(bs("CurrentDebt")||0)+(bs("LongTermFinDebt")||0):null;
   const netBorc=ok(finBorc)?finBorc-(nakit||0):null,mdv=bs("NetPPE"),seref=bs("Intangibles"),isSer=ok(donen)&&ok(kv)?donen-kv:null;
-  const vOran=dv(vergi,vo),nopat=ok(ebit)?ebit*(1-(ok(vOran)&&vOran>0&&vOran<0.6?vOran:0.25)):null,yat=ok(ozk)?ozk+(netBorc||0):null;
+  const vOran=dv(vergi,vo),nopat=ok(ebit)?ebit*(1-(ok(vOran)&&vOran>0&&vOran<0.6?vOran:0.25)):null,az=taAz(bs("TotalEquity"),ozk),yat=ok(ozk)?ozk+(netBorc||0)+(az||0):null;
   const yil=k=>{const a=sonA(k),b=sonA(k,2);return ok(a)&&ok(b)&&b>0?(a-b)/b*100:null};
   const cagr=(k,n)=>{const a=A(k);if(a.length<n+1)return null;const x=a.at(-1)[1],y=a.at(-1-n)[1];return x>0&&y>0?(Math.pow(x/y,1/n)-1)*100:null};
   const yoyB=k=>{const a=bs(k),b=bs1(k);return ok(a)&&ok(b)&&b>0?(a-b)/b*100:null};
@@ -208,11 +212,14 @@ function oranPit(F,P,ek){const {A,Q,sonA,ttm,taze,raw,t}=F,ok=v=>v!=null&&isFini
     springate:varlik>0&&ok(isSer)&&ok(ebit)&&ok(vo)&&kv>0&&ok(satis)?1.03*isSer/varlik+3.07*ebit/varlik+0.66*vo/kv+0.4*satis/varlik:null,
     zmijewski:ok(net)&&varlik>0&&ok(yuk)&&ok(donen)&&kv>0?-4.336-4.513*net/varlik+5.679*yuk/varlik+0.004*donen/kv:null,
     sihirliRoc:yz(dv(ebit,(isSer||0)+(mdv||0)>0?(isSer||0)+(mdv||0):null))};
-  if(ek)Object.assign(ek,{satisT:satis,favokT:favok,ebitT:ebit,netT:net,fcfT:fcf,cfoT:cfo,nakitT:nakit,finBorcT:finBorc,netBorcT:netBorc,varlikT:varlik});
-  const fd=ok(P)?P+(netBorc||0):null,ek2=ek||{};Object.assign(o,oranEk({A,Q,bs,bs1,T,dv,yz,ab,ok,raw,t,taze,net,satis,brut,ebit,cfo,fcf,varlik,nakit,finBorc,yuk,ozk,seref,donen,isSer,yat,mdv,faiz,tem,yoyB},ek2));if(ok(P))Object.assign(o,oranEkPd({...ek2,cfoT:cfo,fcfT:fcf},P,fd));
+  const reel=!!raw?._tms&&Q("TotalAssets").at(-1)?.[0]>="2022-12";
+  if(ek)Object.assign(ek,{satisT:satis,favokT:favok,ebitT:ebit,netT:net,fcfT:fcf,cfoT:cfo,nakitT:nakit,finBorcT:finBorc,netBorcT:netBorc,varlikT:varlik,azT:az,kiraT:kira,fisT:fis,reelB:reel?1:null});
+  // Sürüm 214: enflasyon muhasebesi uygulayan şirketin ROE'si enflasyondan arındırılmıştır, bankanınki (tutarlar nominal) değildir. roeReel ikisini aynı ölçeğe getirir
+  if(raw?.grup&&ok(net)&&ozk>0)o.roeReel=reel?net/ozk*100:((1+net/ozk)/(tufeT(t)/tufeT(t-365*864e5))-1)*100;
+  const fd=ok(P)?P+(netBorc||0)+(az||0):null,ek2=ek||{};Object.assign(o,oranEk({A,Q,bs,bs1,T,dv,yz,ab,ok,raw,t,taze,net,satis,brut,ebit,cfo,fcf,varlik,nakit,finBorc,yuk,ozk,seref,donen,isSer,yat,mdv,faiz,tem,yoyB},ek2));if(ok(P))Object.assign(o,oranEkPd({...ek2,cfoT:cfo,fcfT:fcf},P,fd));
   Object.assign(o,{fdMn:ok(fd)?fd/1e6:null,fdFavok:favok>0?dv(fd,favok):null,fdSatis:satis>0?dv(fd,satis):null,fdEbit:ebit>0?dv(fd,ebit):null,pdSatis:satis>0?dv(P,satis):null,
     pdFcf:fcf>0?dv(P,fcf):null,fcfVerim:yz(dv(fcf,P)),karVerim:yz(dv(net,P)),ebitVerim:fd>0?yz(dv(ebit,fd)):null,pdNakit:nakit>0?dv(P,nakit):null,netBorcPd:yz(dv(netBorc,P)),
-    tobinQ:varlik>0&&ok(P)?(P+(finBorc||0))/varlik:null,dupont:ok(o.netMarj)&&ok(o.aktifDevir)&&ok(o.ozkCarpan)?o.netMarj*o.aktifDevir*o.ozkCarpan:null});
+    tobinQ:varlik>0&&ok(P)?(P+(finBorc||0)+(az||0))/varlik:null,dupont:ok(o.netMarj)&&ok(o.aktifDevir)&&ok(o.ozkCarpan)?o.netMarj*o.aktifDevir*o.ozkCarpan:null});
   return o}
 const tl=(v,f=0)=>v==null||!isFinite(v)?"–":v.toLocaleString("tr-TR",{minimumFractionDigits:f,maximumFractionDigits:f})+" ₺";
 function pivotlar(b,k){const P=[];for(let i=k;i<b.length-k;i++){let hi=true,lo=true;for(let j=i-k;j<=i+k&&(hi||lo);j++){if(j==i)continue;if(b[j].h>b[i].h)hi=false;if(b[j].l<b[i].l)lo=false}if(hi)P.push({i,tip:"T",v:b[i].h});if(lo)P.push({i,tip:"D",v:b[i].l})}return P}
@@ -390,7 +397,7 @@ const MT_KALEM=[
   ["k_net","NetIncome","a","Net kâr (ana ortaklık)","Ana ortaklık paylarına düşen net dönem kârı."],
   ["k_iNakit","OperatingCashFlow","a","İşletme faaliyetlerinden nakit","Esas faaliyetlerin ürettiği nakit."],
   ["k_capex","Capex","a","Yatırım harcamaları","Maddi ve maddi olmayan duran varlık alımları (pozitif tutar)."],
-  ["k_snak","FreeCashFlow","a","Serbest nakit akışı","İşletme nakdi eksi yatırım harcamaları."],
+  ["k_snak","FreeCashFlow","a","Serbest nakit akışı","İşletme nakdi eksi yatırım harcamaları (varlık satışları düşülmüş)."],
   ["k_temettu","Dividends","a","Ödenen temettü","Dönemde ödenen nakit temettü (pozitif tutar)."],
   ["k_donen","CurrentAssets","b","Dönen varlıklar","Bir yıl içinde nakde dönmesi beklenen varlıklar."],
   ["k_nakit","CashAndCashEquivalents","b","Nakit ve nakit benzerleri","Kasa, banka ve 3 aydan kısa vadeli mevduat."],
@@ -462,7 +469,10 @@ function ekOlcu(bars){const c=bars.map(x=>x.c),L=c.length-1,o={};if(L<60)return 
     const u=t(L-49,L,i=>c[i]>c[i-1]?v[i]:0),d=t(L-49,L,i=>c[i]<c[i-1]?v[i]:0);o.yukHacim=d>0?yv(u/d,2):null;let a=0,n=0;for(let i=L-59;i<=L;i++){const m=v[i]*c[i]/1e8;if(m>0){a+=Math.abs(c[i]/c[i-1]-1)*100/m;n++}}o.amihud=n>=30?+(a/n).toPrecision(3):null}
   const R=[];for(let i=Math.max(1,L-251);i<=L;i++)R.push(c[i]/c[i-1]-1);const sd=A=>{const m=A.reduce((a,x)=>a+x,0)/A.length;return Math.sqrt(A.reduce((a,x)=>a+(x-m)**2,0)/(A.length-1))},Y=Math.sqrt(252);
   const o20=sd(R.slice(-20))*Y*100;o.oyn20=yv(o20);o.minGun=yv(Math.min(...R.slice(-21))*100);
-  if(R.length>=200){const m=R.reduce((a,x)=>a+x,0)/R.length,s=sd(R),as=Math.sqrt(R.reduce((a,x)=>a+Math.min(x,0)**2,0)/R.length);o.oyn1y=yv(s*Y*100);o.oynOran=s>0?yv(o20/(s*Y*100),2):null;o.asagiOyn=yv(as*Y*100);o.sharpe1y=s>0?yv(m/s*Y,2):null;o.sortino1y=as>0?yv(m/as*Y,2):null;
+  if(R.length>=200){const m=R.reduce((a,x)=>a+x,0)/R.length,s=sd(R),as=Math.sqrt(R.reduce((a,x)=>a+Math.min(x,0)**2,0)/R.length);o.oyn1y=yv(s*Y*100);o.oynOran=s>0?yv(o20/(s*Y*100),2):null;o.asagiOyn=yv(as*Y*100);
+    // Sürüm 214: risksiz faiz düşülür (önceden düşülmüyordu; faizin yüksek olduğu dönemde faizin gerisinde kalan hisse de artı görünüyordu)
+    let fz=0,fn=0;for(let i=L;i>L-R.length&&i>=0;i-=21){fz+=MAKRO.faiz(bars[i].t);fn++}const rg=Math.pow(1+fz/fn/100,1/252)-1,ax=Math.sqrt(R.reduce((a,x)=>a+Math.min(x-rg,0)**2,0)/R.length);
+    o.sharpe1y=s>0?yv((m-rg)/s*Y,2):null;o.sortino1y=ax>0?yv((m-rg)/ax*Y,2):null;
     let t=0,dd=0;for(let i=Math.max(0,L-252);i<=L;i++){t=Math.max(t,c[i]);dd=Math.min(dd,c[i]/t-1)}o.calmar1y=dd<0&&o.yil1!=null?yv(o.yil1/(-dd*100),2):null;
     const S=[...R].sort((a,x)=>a-x),q=Math.floor(S.length*0.05);o.var95=yv(S[q]*100,2);o.cvar95=yv(S.slice(0,q+1).reduce((a,x)=>a+x,0)/(q+1)*100,2);
     if(s>0){o.carpiklik=yv(R.reduce((a,x)=>a+((x-m)/s)**3,0)/R.length,2);o.basiklik=yv(R.reduce((a,x)=>a+((x-m)/s)**4,0)/R.length-3)}}
@@ -503,7 +513,7 @@ function oranEk(h,ek){const {A,Q,bs,bs1,T,dv,yz,ab,ok,raw,t,taze,net,satis,brut,
     faizSatis:satis>0?yz(dv(faiz,satis)):null,nakitVarlik:yz(dv(nakit,varlik)),mdvVarlik:yz(dv(mdv,varlik)),serefVarlik:yz(dv(seref,varlik)),stokBuyume:sb,alacakBuyume:alb,stokSatisFark:ok(sb)&&ok(st)?sb-st:null,alacakSatisFark:ok(alb)&&ok(st)?alb-st:null,
     netIsletVarlik:ok(varlik)&&ok(yuk)?yz(dv(varlik-(nakit||0)-(yuk-(finBorc||0)),varlik)):null,grover:ok(isSer)&&ok(ebit)&&ok(net)&&varlik>0?1.65*isSer/varlik+3.404*ebit/varlik-0.016*net/varlik+0.057:null}}
 function oranEkPd(x,P,fd){const ok=v=>v!=null&&isFinite(v),b=(a,p)=>ok(a)&&p>0?a/p:null;if(!ok(P))return {};
-  return {pdCfo:b(P,x.cfoT),cfoVerim:ok(x.cfoT)?x.cfoT/P*100:null,fdFcf:b(fd,x.fcfT),fdBrut:b(fd,x.brutT),maddiPddd:b(P,x.maddiT),ncavPd:ok(x.ncavT)?x.ncavT/P*100:null,fk5:b(P,x.ort5T),dagitVerim:ok(x.dagitT)?x.dagitT/P*100:null}}
+  return {pdCfo:b(P,x.cfoT),cfoVerim:ok(x.cfoT)?x.cfoT/P*100:null,fdFcf:b(fd,x.fcfT),fdBrut:b(fd,x.brutT),maddiPddd:b(P,x.maddiT),ncavPd:ok(x.ncavT)?x.ncavT/P*100:null,fk5:b(P,x.ort5T),dagitVerim:ok(x.dagitT)?x.dagitT/P*100:null,fcfKiraVerim:ok(x.fcfT)&&ok(x.kiraT)?(x.fcfT-x.kiraT)/P*100:null}}
 const lynchOran=o=>o.fk>0&&o.karCagr3!=null?(o.karCagr3+(o.temettu||0))/o.fk:null;
 function trendEk(raw,t,{Q,A,taze,seri,cagr,reel}){const o={},gun=864e5,yv=(v,k=1)=>v==null||!isFinite(v)?null:Math.round(v*10**k)/10**k,yt=a=>a.length&&t-Date.parse(a.at(-1)[0])<500*gun;
   const S=A("TotalRevenue"),sm=new Map(S.map(x=>[x[0],x[1]])),mj=k=>{const a=A(k);if(!yt(a))return null;const m=a.slice(-5).map(x=>sm.get(x[0])>0?x[1]/sm.get(x[0])*100:null).filter(v=>v!=null);return m.length>=4?m:null};
@@ -518,6 +528,7 @@ function trendEk(raw,t,{Q,A,taze,seri,cagr,reel}){const o={},gun=864e5,yv=(v,k=1
   {const s=A("OrdinarySharesNumber").filter(x=>x[1]>0),x=s.at(-1),y=x&&s.find(z=>+z[0].slice(0,4)==+x[0].slice(0,4)-5);if(y&&t-Date.parse(x[0])<500*gun){const v=(x[1]*payCarpan(raw._s,x[0],t)/(y[1]*payCarpan(raw._s,y[0],t))-1)*100;if(Math.abs(v)<2000)o.payDeg5=yv(v)}}
   o.fcfCagr5=cagr("FreeCashFlow");o.ozkCagr5=cagr("StockholdersEquity");return o}
 function ksKrHafta(H,bugunG){const bg=bugunG??Math.floor(Date.now()/864e5);let n=H.t.length;while(n>0&&H.t[n-1]+6>=bg)n--;return n}
+const arF=(v,f=1,y)=>v==null||!isFinite(v)?"–":`${y&&v>0?"+":""}${v.toLocaleString("tr-TR",{minimumFractionDigits:f,maximumFractionDigits:f})}`;
 const BANKA_M={
   krediMevduat:{ad:"Kredi / mevduat %",f:0,a:"Kredilerin toplanan mevduata (katılım bankalarında toplanan fonlara) oranı. %100'ün üstü bankanın krediyi mevduat dışı, daha pahalı kaynaklarla (tahvil, yurt dışı kredi) fonladığını gösterir; çok düşükse bilanço krediye yeterince dönmüyordur. Türk bankalarında %80-110 olağandır."},
   netFaizMarji:{ad:"Net faiz marjı %",f:2,a:"Son 12 ayın net faiz (katılımda net kâr payı) geliri / ortalama toplam aktif. Bankanın temel kazancının ne kadar güçlü olduğunu gösterir; yükselmesi faiz ortamından iyi yararlandığını gösterir."},
