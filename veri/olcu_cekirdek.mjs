@@ -80,6 +80,8 @@ const medyan=a=>{a=a.filter(v=>v!=null&&isFinite(v)).sort((x,y)=>x-y);if(!a.leng
 const ceyK=(raw,d0,d1)=>raw?._tms&&d0>="2023-01"&&d0!=d1&&raw._e?.[d0]>0&&raw._e[d1]>0?raw._e[d1]/raw._e[d0]:1;
 const son12T=(raw,q,i)=>{if(i<3||Date.parse(q[i][0])-Date.parse(q[i-3][0])>=300*864e5)return null;let s=0;for(let j=i-3;j<=i;j++)s+=q[j][1]*ceyK(raw,q[j][0],q[i][0]);return s};
 const bilAcik=(raw,d,gun,t)=>{const f=raw?.f?.[d];return (f?Date.parse(f):Date.parse(d)+gun*864e5)<=t};
+const dovizOran=(fx,ozk,va)=>fx&&isFinite(fx)&&ozk>0&&va>0&&Math.abs(fx)<=va?fx/ozk*100:null;
+const disPay=(ic,dis)=>ic>=0&&dis>=0&&ic!=null&&dis!=null&&ic+dis>0?dis/(ic+dis)*100:null;
 const QS_FAK={qsDeger:[["fk",-1,1],["pddd",-1,1],["fdFavok",-1,1],["fcfVerim",1],["karVerim",1]],
   qsKalite:[["roe",1],["roic",1],["netMarj",1],["piotroski",1],["altman",1],["karKalite",1],["borcOzk",-1]],
   qsBuyume:[["yillikSatis",1],["yillikKar",1],["ceyrekSatis",1],["ceyrekKar",1],["satisCagr3",1]],
@@ -490,7 +492,11 @@ function oranEk(h,ek){const {A,Q,bs,bs1,T,dv,yz,ab,ok,raw,t,taze,net,satis,brut,
   const st=tg("TotalRevenue"),sb=yoyB("Inventory"),alb=yoyB("AccountsReceivable"),dag=net>0&&ok(tem)?Math.min(1,tem/net):0,geri=ab(T("Buyback"));
   const payD=()=>{const s=[...A("OrdinarySharesNumber"),...Q("OrdinarySharesNumber")].filter(x=>x[1]>0).sort((a,b)=>a[0]<b[0]?-1:1),x=s.at(-1);if(!x)return null;const y=s.filter(z=>Math.abs(Date.parse(z[0])-Date.parse(x[0])+365*gun)<50*gun).at(-1);if(!y)return null;const v=(x[1]*payCarpan(raw._s,x[0],t)/(y[1]*payCarpan(raw._s,y[0],t))-1)*100;return Math.abs(v)<400?v:null};
   if(ek)Object.assign(ek,{brutT:brut,maddiT:ok(ozk)?ozk-(seref||0):null,ncavT:ok(donen)&&ok(yuk)?donen-yuk:null,dagitT:ok(tem)||ok(geri)?(tem||0)+(geri||0):null,ort5T:(()=>{const a=A("NetIncome").slice(-5);return a.length>=4?a.reduce((p,x)=>p+x[1],0)/a.length:null})()});
-  return {brutVarlik:yz(dv(brut,varlik)),netMarjC:mc("NetIncome"),faalMarjC:mc("EBIT"),brutMarjC:mc("GrossProfit"),surdBuyume:ok(net)&&ozk>0?net/ozk*(1-dag)*100:null,
+  // Sürüm 211: dipnot kalemleri (yalnız BIST sanayi tablosu); oran, pozisyonun kendi tarihindeki özkaynakla hesaplanır
+  const dvz=()=>{if(raw?.grup!="XI_29")return {};const x=Q("FxNet").filter(z=>z[1]).at(-1),al=(k,d)=>Q(k).find(z=>z[0]==d)?.[1],D=Q("DomSales").filter(z=>z[1]||al("ExpSales",z[0])).at(-1),r={};
+    if(x&&taze(x)){const z=al("StockholdersEquity",x[0]),v=al("TotalAssets",x[0]);r.dovizPozOzk=dovizOran(x[1],z,v);r.dovizPozHedge=dovizOran(al("FxNetHedge",x[0])||x[1],z,v)}
+    if(D&&taze(D))r.disSatisPay=disPay(D[1],al("ExpSales",D[0]));return r};
+  return {...dvz(),brutVarlik:yz(dv(brut,varlik)),netMarjC:mc("NetIncome"),faalMarjC:mc("EBIT"),brutMarjC:mc("GrossProfit"),surdBuyume:ok(net)&&ozk>0?net/ozk*(1-dag)*100:null,
     satisTtm:st,karTtm:tg("NetIncome"),faalTtm:tg("EBIT"),ceyrekFaal:cey("EBIT",4),ceyrekBrut:cey("GrossProfit",4),satisQoq:cey("TotalRevenue",1),karQoq:cey("NetIncome",1),
     cfoBuyume:yil("OperatingCashFlow"),fcfBuyume:yil("FreeCashFlow"),capexBuyume:mutYil("Capex"),payDeg1:payD(),
     cfoMarj:yz(dv(cfo,satis)),cfoVarlik:yz(dv(cfo,varlik)),croic:yz(dv(fcf,yat>0?yat:null)),borcFcf:fcf>0?dv(finBorc,fcf):null,cfoBorc:finBorc>0?yz(dv(cfo,finBorc)):null,nakitKvBorc:bs("CurrentDebt")>0?dv(nakit,bs("CurrentDebt")):null,uvBorcOzk:ozk>0?dv(bs("LongTermFinDebt"),ozk):null,
